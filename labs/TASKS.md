@@ -35,3 +35,9 @@ railyard was a skeleton with no way to prove itself. This session gives it a bat
 - **Docs** - README (layout + battery), AGENTS (layout, a "the battery has teeth" house rule, commands), CHANGELOG (0.9.0 Added).
 - **No version bump** (0.9.0 = 0.9.0); the battery is the first code in the repo, but the product version still tracks the skeleton release.
 - **Still open** (unchanged): land the monoforge payload (owner-driven tar), then flowforge Phase 1 follow-through. railyard's own site + deploy target remain open PRD questions.
+
+---
+
+### 2026-10-29 - promotion: staging -> main
+
+Promoted `staging` to `main` (fast-forward - `main` held only the skeleton and the owner's logo drop, no conflicting work). Brings the validator (`scripts/check-railyard.cjs` with its `--root` override), the negative test (`scripts/check-railyard.test.cjs` - the family law), the CI battery (`.github/workflows/test.yml` on `main` + `staging`), and the receipts. Per DEPLOY.md section 3, `staging` stays even with `main` after a fast-forward promotion.
