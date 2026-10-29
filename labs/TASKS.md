@@ -67,3 +67,24 @@ converges. Two sections land, plus a rename note.
 - **Section 8 - the battery gains the new laws** (drift, rename-in-progress,
   registered-but-unlanded is a state). Fixtures to follow when the checks land.
 - **Next:** land the monoforge payload (owner-driven tar), then the door verbs.
+
+---
+
+### 2026-10-29 - session: the ecosystem gaps land in the PRD
+
+Owner asked every gap to be captured in the PRDs. govstruct's twelve gaps
+(section 18) are folded into govstruct's normative sections; four of them are
+railyard's to answer, so section 8.5 names them.
+
+- **Receipts read** (dhaupin/govstruct@main): `labs/prd-govstruct.md` section 18
+  (the twelve gaps), section 6.5 (the write path), section 10 S6 (credential
+  delegation), section 6.4 (the refusal vocabulary), section 5.1 (the roll-up
+  cache contract).
+- **Section 8.5 - the gaps that land here.** G1 (a stamp opens a PR, never
+  commits to main), G5 (a stamp spends a scoped single-use grant, logged), G10
+  (railyard's refusals are registered codes), G12 (railyard reads govstruct's
+  versioned roll-up, never a copy).
+- **The stamp receipt.** A stamp returns a receipt id; the agent polls. The
+  receipt carries the mount, the gate verdicts, the spent grant, and the refusal
+  code if any gate refused.
+- **Next:** the door verbs (section 6), then the receipt shape.

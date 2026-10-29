@@ -1,6 +1,6 @@
 # PRD: railyard (the forge yard)
 
-**Status:** draft v0.2 (2026-10-29) - expanded with the govstruct meeting and the stamp loop
+**Status:** draft v0.3 (2026-10-29) - the govstruct meeting, the stamp loop, and the ecosystem gaps
 **Owner:** dhaupin
 **Siblings:** [dhaupin/flowforge](https://github.com/dhaupin/flowforge) (the site shell, being renamed **coreforge**), [dhaupin/monoforge](https://github.com/dhaupin/monoforge) (the fleet factory)
 **Companions:** [govstruct](https://github.com/dhaupin/govstruct) (the governor), dhaupin/vant (the Agent OS)
@@ -119,6 +119,38 @@ The new sections add checks, each with a fixture that breaks it (house rule 5):
   drift;
 - a `flowforge`/`coreforge` split (both present) = a rename in progress, refused;
 - a registered mount with no landed payload is a **state**, reported, not a fail.
+
+## 8.5 The ecosystem gaps that land here
+
+govstruct's gap list (govstruct PRD section 18) names twelve; four of them are
+railyard's to answer, because railyard is the **write side** of the roster.
+
+| gap | what railyard owes | section |
+|---|---|---|
+| **G1** write-path concurrency | `railyard_stamp` **opens a PR**, never commits to `main`; CI is the serializer (govstruct PRD 6.5) | 6 |
+| **G5** credential delegation | a stamp runs under a **scoped, single-use grant** (vant's escrow pattern); the grant is logged to the same ledger as the mint | 6 |
+| **G10** shared refusal vocabulary | every railyard refusal is a **registered code** (namespaced `railyard_*`), so govstruct's doctor can report it portably | 6 |
+| **G12** roll-up address + cache | railyard reads govstruct's versioned roll-up (ETag + checksum), never a re-derived copy | 5 |
+
+The pair that matters most is **G1 + G5**: they are what make an agent-minted
+repo safe. A stamp that opens a PR (G1) and spends only a scoped grant (G5) is a
+write that a human reviews and a ledger records - the machine is governed exactly
+like a person.
+
+### The stamp receipt (G1 + G5 together)
+
+A stamp is slow and multi-gate, so it returns a **receipt id** and the agent
+polls (the traveler shape, section 6). The receipt carries:
+
+- the mount id, the tier, the tree, and the repo it will register;
+- the gate verdicts (`monoforge doctor`, then `govstruct doctor --suite`);
+- the **grant** it spent (kind + scope + the ledger row), so the credential is
+  auditable after the fact;
+- the refusal code if any gate refused (G10), typed and nameable.
+
+A receipt with an unspent grant and a green suite is a landed member. A receipt
+with a refused gate is a typed refusal, and **nothing was written** - the PR was
+never opened.
 
 ## 9. Open questions
 - Does the door live in railyard (a verb family) or in vant (a connector that
