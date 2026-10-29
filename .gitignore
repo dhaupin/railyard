@@ -1,0 +1,22 @@
+# node_modules (each mount carries its own when it lands)
+node_modules/
+
+# build output
+dist/
+
+# env
+.env
+*.local
+
+# Local docs-preview toolchain: a scratch build must never taint the tree.
+docs/.bundle/
+docs/vendor/
+docs/_site/
+docs/Gemfile.lock
+
+# --- the mounts tiers -----------------------------------------------------
+# public/ ships upstream. private/ and local/ flip private LATER.
+# Visible on purpose right now so dev happens in-repo (owner call 2026-10-29):
+# uncomment these two lines on the day those tiers must stop pushing anywhere.
+# mounts/private/
+# mounts/local/

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-10-29",
+  "tiers": [
+    "public",
+    "private",
+    "local"
+  ],
+  "mounts": {
+    "flowforge": {
+      "tier": "public",
+      "tree": "flowforge-staging/",
+      "repo": "dhaupin/flowforge",
+      "boot": {}
+    },
+    "monoforge": {
+      "tier": "public",
+      "tree": "monoforge-staging/",
+      "repo": "dhaupin/monoforge",
+      "boot": {}
+    }
+  }
+}
