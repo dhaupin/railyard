@@ -1,0 +1,41 @@
+name: test
+
+# railyard's battery. railyard is a service, not an npm package (AGENTS.md,
+# "Release"), so there is no npm test/check to run here - the battery is the
+# zero-dependency validator over the two machine-readable truth surfaces
+# (factory.json, mounts/state.json) plus the prose tree, and its own
+# self-test (the negative test is the product: a validator that never bites
+# proves nothing). Shape receipts: the family test lane
+# (dhaupin/eyestruct@4e2b552 .github/workflows/test.yml) and the staging
+# rule (dhaupin/poststruct#32): staging is the permanent integration branch,
+# CI covers BOTH branches.
+on:
+  push:
+    branches: [main, staging]
+  pull_request:
+    branches: [main, staging]
+
+permissions:
+  contents: read
+
+jobs:
+  battery:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '20'
+
+      # The registry + identity + prose validator (zero deps, no install
+      # step: the whole point of a service-shaped repo).
+      - name: Validate the registry and identity
+        run: node scripts/check-railyard.cjs
+
+      # The self-test drives the validator against broken fixture trees and
+      # asserts each law bites, so a green run above means something.
+      - name: Self-test the validator
+        run: node scripts/check-railyard.test.cjs

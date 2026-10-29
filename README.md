@@ -12,7 +12,18 @@ two forges are registered as public mounts. A web interface comes later.
 
     factory.json        the product identity (name, species, pitch, version)
     mounts/             the mount registry: public/private/local tiers + state.json
+    scripts/            the battery (check-railyard.cjs + its self-test)
     labs/               the rolling work log + the PRD
+
+## The battery
+
+railyard is a service, not an npm package, so the battery is zero-dependency
+and needs no install step:
+
+    node scripts/check-railyard.cjs         # validate identity + registry + prose
+    node scripts/check-railyard.test.cjs    # prove the validator bites
+
+`.github/workflows/test.yml` runs both on `main` and `staging`.
 
 ## The mounts registry
 

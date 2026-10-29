@@ -1,0 +1,96 @@
+#!/usr/bin/env node
+'use strict'
+
+// scripts/check-railyard.test.cjs - railyard's self-test, zero dependencies.
+//
+// The family law (monoforge's own framing): the negative test IS the
+// product. A green validator on the live tree proves nothing about whether
+// the validator bites. So this drives scripts/check-railyard.cjs against
+// throwaway fixture trees and asserts each law FAILS when broken and PASSES
+// when whole. Run in CI on every push, and locally with
+// `node scripts/check-railyard.test.cjs`.
+
+const { spawnSync } = require('child_process')
+const fs = require('fs')
+const os = require('os')
+const path = require('path')
+
+const CHECK = path.join(__dirname, 'check-railyard.cjs')
+const fails = []
+
+function run(root) {
+  const r = spawnSync('node', [CHECK, '--root', root], { encoding: 'utf8' })
+  return { code: r.status, out: `${r.stdout}\n${r.stderr}` }
+}
+
+function writeTree(root, overrides = {}) {
+  fs.mkdirSync(path.join(root, 'mounts', 'public', 'flowforge', 'boot'), { recursive: true })
+  fs.mkdirSync(path.join(root, 'mounts', 'public', 'monoforge', 'boot'), { recursive: true })
+  fs.mkdirSync(path.join(root, 'mounts', 'private'), { recursive: true })
+  fs.mkdirSync(path.join(root, 'mounts', 'local'), { recursive: true })
+  fs.writeFileSync(path.join(root, 'factory.json'), overrides.factory ?? JSON.stringify({ name: 'railyard', species: 'the forge yard', pitch: 'p', description: 'd', siteDomain: 'https://railyard.creadev.org', version: '0.9.0' }, null, 2))
+  fs.writeFileSync(path.join(root, 'mounts', 'state.json'), overrides.state ?? JSON.stringify({ schemaVersion: 1, tiers: ['public', 'private', 'local'], mounts: { flowforge: { tier: 'public', tree: 'flowforge-staging/', repo: 'dhaupin/flowforge', boot: {} }, monoforge: { tier: 'public', tree: 'monoforge-staging/', repo: 'dhaupin/monoforge', boot: {} } } }, null, 2))
+  fs.writeFileSync(path.join(root, 'CHANGELOG.md'), overrides.changelog ?? '# Changelog\n\n## [0.9.0] - 2026-10-29\n\n### Added\n- x\n')
+  fs.writeFileSync(path.join(root, 'mounts', 'public', 'flowforge', 'boot', 'README.md'), '# flowforge boot\n')
+  fs.writeFileSync(path.join(root, 'mounts', 'public', 'monoforge', 'boot', 'README.md'), '# monoforge boot\n')
+  fs.writeFileSync(path.join(root, 'README.md'), overrides.readme ?? '# railyard\n')
+}
+
+function fixture(overrides) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'railyard-check-'))
+  writeTree(root, overrides)
+  return root
+}
+
+const assert = (cond, label) => { if (!cond) fails.push(label) }
+
+// 0. the whole tree passes
+{
+  const r = run(fixture({}))
+  assert(r.code === 0 && /PASS/.test(r.out), `whole tree should PASS (got ${r.code}):\n${r.out}`)
+}
+
+// 1. bad factory.json refused (missing key)
+{
+  const r = run(fixture({ factory: JSON.stringify({ name: 'railyard', species: 's', pitch: 'p', description: 'd', version: '0.9.0' }) }))
+  assert(r.code === 1 && /siteDomain/.test(r.out), `missing siteDomain should FAIL naming it:\n${r.out}`)
+}
+
+// 2. non-kebab name refused
+{
+  const r = run(fixture({ factory: JSON.stringify({ name: 'Railyard', species: 's', pitch: 'p', description: 'd', siteDomain: 'https://x.creadev.org', version: '0.9.0' }) }))
+  assert(r.code === 1 && /kebab/.test(r.out), `non-kebab name should FAIL naming the law:\n${r.out}`)
+}
+
+// 3. a mount naming a tier not in tiers[] refused
+{
+  const bad = JSON.stringify({ schemaVersion: 1, tiers: ['public', 'private'], mounts: { flowforge: { tier: 'public', tree: 'flowforge-staging/', repo: 'dhaupin/flowforge', boot: {} }, monoforge: { tier: 'shadow', tree: 'monoforge-staging/', repo: 'dhaupin/monoforge', boot: {} } } })
+  const r = run(fixture({ state: bad }))
+  assert(r.code === 1 && /shadow/.test(r.out), `a mount with an undeclared tier should FAIL naming it:\n${r.out}`)
+}
+
+// 4. a public mount missing its boot README refused
+{
+  const root = fixture({})
+  fs.rmSync(path.join(root, 'mounts', 'public', 'monoforge', 'boot', 'README.md'))
+  const r = run(root)
+  assert(r.code === 1 && /monoforge\/boot\/README\.md/.test(r.out), `a public mount with no boot README should FAIL naming the path:\n${r.out}`)
+}
+
+// 5. dash law bites
+{
+  const r = run(fixture({ readme: '# railyard \u2014 the yard\n' }))
+  assert(r.code === 1 && /dash/.test(r.out), `an em dash should FAIL naming the law:\n${r.out}`)
+}
+
+// 6. version drift refused
+{
+  const r = run(fixture({ changelog: '# Changelog\n\n## [0.8.0] - 2026-01-01\n\n### Added\n- x\n' }))
+  assert(r.code === 1 && /0\.8\.0/.test(r.out), `a changelog/factory version drift should FAIL naming both:\n${r.out}`)
+}
+
+if (fails.length) {
+  console.error('RAILYARD SELF-TEST FAIL:\n  ' + fails.join('\n  '))
+  process.exit(1)
+}
+console.log('railyard self-test: whole tree PASS, missing key / non-kebab / bad tier / missing boot README / em dash / version drift all refused - PASS')

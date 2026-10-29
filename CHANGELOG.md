@@ -9,3 +9,14 @@ All notable changes to railyard. Keep a Changelog format; the version lives in
 - The skeleton: `factory.json`, the `mounts/{public,private,local}` registry
   with `state.json`, and the PRD stub. flowforge and monoforge register as the
   first two public mounts.
+- `scripts/check-railyard.cjs` - the zero-dependency battery: it validates the
+  two machine-readable truth surfaces (`factory.json`, `mounts/state.json`)
+  plus the prose tree, and enforces the family's version-truth rule
+  (`factory.json` version == the newest CHANGELOG heading) and the dash law.
+  railyard is a service, not an npm package, so the battery needs no install
+  step.
+- `scripts/check-railyard.test.cjs` - the validator's self-test (the family
+  law: the negative test is the product). It drives the validator against
+  broken fixture trees and asserts every law bites.
+- `.github/workflows/test.yml` - the battery on `main` and `staging` (the
+  permanent integration branch), receipt `dhaupin/eyestruct@4e2b552`.

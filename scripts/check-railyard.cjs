@@ -1,0 +1,154 @@
+#!/usr/bin/env node
+'use strict'
+
+// scripts/check-railyard.cjs - railyard's own battery, zero dependencies.
+//
+// railyard is a service, not an npm package (AGENTS.md, "Release"), so it
+// carries no package.json and no npm toolchain. What it DOES carry is two
+// machine-readable truth surfaces (factory.json, mounts/state.json) and a
+// prose tree, so the battery validates exactly those and refuses to pretend
+// about the rest. Shape receipts: the mounts proto-spec
+// (mounts/README.md + mounts/state.json, dhaupin/gistory@main) and the
+// family's version-truth rule (flowforge#28, eyestruct@3d8a822).
+//
+//   1. factory.json parses; required keys present, non-empty; name kebab;
+//      siteDomain an absolute https URL.
+//   2. mounts/state.json parses; schemaVersion present; tiers is a non-empty
+//      array; every registered mount names a tier that is in tiers, and a
+//      non-empty tree + repo; boot is an object.
+//   3. every registered PUBLIC mount has mounts/public/<mount>/boot/README.md
+//      on disk, and the three tier directories exist.
+//   4. dash law: no em/en dash in any committed prose (house law, none ever).
+//   5. version truth: factory.json version == the newest `## [x.y.z]`
+//      heading in CHANGELOG.md.
+//
+// Exit 1 on any violation, evidence inline (file:line where a line exists).
+
+const fs = require('fs')
+const path = require('path')
+
+// --root <dir> lets the self-test point the same checks at a fixture tree
+// (the family gate convention, flowforge lib/root.*). Default: this repo.
+const rootArg = process.argv.indexOf('--root')
+const ROOT = rootArg !== -1 ? path.resolve(process.argv[rootArg + 1]) : path.resolve(__dirname, '..')
+const problems = []
+const notes = []
+const rel = (p) => path.relative(ROOT, p)
+
+function readJson(p) {
+  const text = fs.readFileSync(p, 'utf8')
+  try { return JSON.parse(text) } catch (e) { problems.push(`${rel(p)}: not valid JSON - ${e.message}`); return null }
+}
+
+// --- 1. factory.json ------------------------------------------------------
+const factoryPath = path.join(ROOT, 'factory.json')
+let factory = null
+if (!fs.existsSync(factoryPath)) {
+  problems.push('factory.json: missing (the product identity is the first truth surface)')
+} else {
+  factory = readJson(factoryPath)
+  if (factory) {
+    const required = ['name', 'species', 'pitch', 'description', 'siteDomain', 'version']
+    for (const k of required) {
+      const v = factory[k]
+      if (typeof v !== 'string' || !v.trim()) problems.push(`factory.json: missing or empty "${k}"`)
+    }
+    if (typeof factory.name === 'string' && !/^[a-z0-9][a-z0-9-]*$/.test(factory.name)) {
+      problems.push(`factory.json: name "${factory.name}" is not kebab-case`)
+    }
+    if (typeof factory.siteDomain === 'string' && !/^https:\/\//.test(factory.siteDomain)) {
+      problems.push(`factory.json: siteDomain "${factory.siteDomain}" is not an absolute https URL`)
+    }
+    if (typeof factory.version === 'string' && !/^\d+\.\d+(\.\d+)?$/.test(factory.version)) {
+      problems.push(`factory.json: version "${factory.version}" is not semver`)
+    }
+  }
+}
+
+// --- 2. mounts/state.json -------------------------------------------------
+const statePath = path.join(ROOT, 'mounts', 'state.json')
+let state = null
+if (!fs.existsSync(statePath)) {
+  problems.push('mounts/state.json: missing (the registry is the single source of truth for the mounts)')
+} else {
+  state = readJson(statePath)
+  if (state) {
+    if (typeof state.schemaVersion !== 'number') problems.push('mounts/state.json: schemaVersion must be a number')
+    const tiers = state.tiers
+    if (!Array.isArray(tiers) || !tiers.length) {
+      problems.push('mounts/state.json: tiers must be a non-empty array')
+    } else {
+      const mounts = state.mounts
+      if (!mounts || typeof mounts !== 'object' || Array.isArray(mounts)) {
+        problems.push('mounts/state.json: mounts must be an object keyed by mount name')
+      } else {
+        const names = Object.keys(mounts)
+        if (!names.length) problems.push('mounts/state.json: no mounts registered')
+        for (const name of names) {
+          const m = mounts[name]
+          if (!m || typeof m !== 'object') { problems.push(`mounts/state.json: mount "${name}" is not an object`); continue }
+          if (!tiers.includes(m.tier)) problems.push(`mounts/state.json: mount "${name}" tier "${m.tier}" is not one of [${tiers.join(', ')}]`)
+          if (typeof m.tree !== 'string' || !m.tree.trim()) problems.push(`mounts/state.json: mount "${name}" has no tree`)
+          if (typeof m.repo !== 'string' || !/^[^/]+\/[^/]+$/.test(m.repo)) problems.push(`mounts/state.json: mount "${name}" repo "${m.repo}" is not owner/name`)
+          if (!m.boot || typeof m.boot !== 'object' || Array.isArray(m.boot)) problems.push(`mounts/state.json: mount "${name}" boot must be an object`)
+        }
+      }
+    }
+  }
+}
+
+// --- 3. tier dirs + public boot READMEs -----------------------------------
+for (const tier of ['public', 'private', 'local']) {
+  const dir = path.join(ROOT, 'mounts', tier)
+  if (!fs.existsSync(dir)) problems.push(`mounts/${tier}/: tier directory missing`)
+}
+if (state && state.mounts && typeof state.mounts === 'object' && !Array.isArray(state.mounts)) {
+  for (const [name, m] of Object.entries(state.mounts)) {
+    if (m && m.tier === 'public') {
+      const boot = path.join(ROOT, 'mounts', 'public', name, 'boot', 'README.md')
+      if (!fs.existsSync(boot)) problems.push(`mounts/public/${name}/boot/README.md: missing (a registered public mount lands its boot README)`)
+    }
+  }
+}
+
+// --- 4. dash law ----------------------------------------------------------
+function walk(dir) {
+  const out = []
+  for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (f.name === '.git' || f.name === 'node_modules') continue
+    const p = path.join(dir, f.name)
+    if (f.isDirectory()) out.push(...walk(p))
+    else if (f.name.endsWith('.md')) out.push(p)
+  }
+  return out
+}
+let proseFiles = 0
+for (const p of walk(ROOT)) {
+  proseFiles++
+  const lines = fs.readFileSync(p, 'utf8').split('\n')
+  lines.forEach((line, i) => {
+    if (/[\u2014\u2013]/.test(line)) problems.push(`${rel(p)}:${i + 1}: em/en dash in prose (house law: none, ever)`)
+  })
+}
+
+// --- 5. version truth -----------------------------------------------------
+const changelogPath = path.join(ROOT, 'CHANGELOG.md')
+if (!factory || typeof factory.version !== 'string') {
+  problems.push('CHANGELOG.md: version truth not checked (factory.json version unreadable)')
+} else if (!fs.existsSync(changelogPath)) {
+  problems.push('CHANGELOG.md: missing (factory.json version has nothing to agree with)')
+} else {
+  const headings = fs.readFileSync(changelogPath, 'utf8').match(/^##\s+\[(\d+\.\d+\.\d+)\]/gm) || []
+  const newest = headings.length ? headings[0].match(/\[(\d+\.\d+\.\d+)\]/)[1] : null
+  if (!newest) problems.push('CHANGELOG.md: no `## [x.y.z]` release heading found')
+  else if (newest !== factory.version) problems.push(`CHANGELOG.md: newest release ${newest} disagrees with factory.json ${factory.version}`)
+  else notes.push(`version truth: factory.json ${factory.version} == CHANGELOG newest heading`)
+}
+
+notes.unshift(`prose: ${proseFiles} markdown file(s) scanned`)
+if (problems.length) {
+  console.error(`RAILYARD: FAIL (${problems.length} issue${problems.length === 1 ? '' : 's'})`)
+  for (const p of problems) console.error('  ' + p)
+  process.exit(1)
+}
+console.log('RAILYARD: PASS (' + notes.join('; ') + ')')
