@@ -1,6 +1,6 @@
 # PRD: railyard (the forge yard)
 
-**Status:** draft v0.3 (2026-10-29) - the govstruct meeting, the stamp loop, and the ecosystem gaps
+**Status:** draft v0.4 (2026-10-29) - the govstruct meeting, the stamp loop, the ecosystem gaps, the fleet meter, and the audit ledger
 **Owner:** dhaupin
 **Siblings:** [dhaupin/flowforge](https://github.com/dhaupin/flowforge) (the site shell, being renamed **coreforge**), [dhaupin/monoforge](https://github.com/dhaupin/monoforge) (the fleet factory)
 **Companions:** [govstruct](https://github.com/dhaupin/govstruct) (the governor), dhaupin/vant (the Agent OS)
@@ -131,6 +131,8 @@ railyard's to answer, because railyard is the **write side** of the roster.
 | **G5** credential delegation | a stamp runs under a **scoped, single-use grant** (vant's escrow pattern); the grant is logged to the same ledger as the mint | 6 |
 | **G10** shared refusal vocabulary | every railyard refusal is a **registered code** (namespaced `railyard_*`), so govstruct's doctor can report it portably | 6 |
 | **G12** roll-up address + cache | railyard reads govstruct's versioned roll-up (ETag + checksum), never a re-derived copy | 5 |
+| **G13** fleet drift meter | the yard is where the meter runs at fleet scale: `railyard doctor --fleet` reads every mounted repo and reports drift on one page | 8.6 |
+| **G14** audit ledger | every railyard action (stamp, mount, cut) appends one chained ledger entry; the grant spend is a row | 8.6 |
 
 The pair that matters most is **G1 + G5**: they are what make an agent-minted
 repo safe. A stamp that opens a PR (G1) and spends only a scoped grant (G5) is a
@@ -151,6 +153,27 @@ polls (the traveler shape, section 6). The receipt carries:
 A receipt with an unspent grant and a green suite is a landed member. A receipt
 with a refused gate is a typed refusal, and **nothing was written** - the PR was
 never opened.
+
+## 8.6 The fleet meter and the ledger (G13, G14)
+
+govstruct's case study 16.10 measured the fleet and found drift everywhere: 23 of
+35 repos with no engines floor, four floors where they exist, `poststruct`
+declared by no repo, CI ranging from 0 to 22 workflows. Railyard is where that
+meter runs at fleet scale - it already knows every mount, so it is the natural
+place to point the meter.
+
+- **The fleet meter (G13).** `railyard doctor --fleet` walks every mount, reads
+  each repo's live surfaces (engines, pins, workflows, lockfile, published
+  version), and prints one page of drift. The per-repo `govstruct doctor` stays
+  the authority; railyard is the fleet-scale reader.
+- **The audit ledger (G14).** Every railyard action appends one entry to the
+  chain (govstruct PRD 19): a stamp, a mount, a cut. The entry points at the
+  receipt the action already produced - the stamp receipt, the grant spend - and
+  chains to the prior hash. `railyard audit verify` and `govstruct audit verify`
+  read the same shape, so a stranger verifies the yard's history offline.
+
+The loop railyard already runs - **meter, refuse, migrate, record** - is the
+golden case (govstruct PRD 16.10) with the yard as the operator's console.
 
 ## 9. Open questions
 - Does the door live in railyard (a verb family) or in vant (a connector that

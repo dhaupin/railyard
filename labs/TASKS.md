@@ -88,3 +88,22 @@ railyard's to answer, so section 8.5 names them.
   receipt carries the mount, the gate verdicts, the spent grant, and the refusal
   code if any gate refused.
 - **Next:** the door verbs (section 6), then the receipt shape.
+
+---
+
+### 2026-10-29 - session: the fleet meter and the audit ledger
+
+Owner asked two things: everything must be auditable, and the golden case is
+sanity-running a fleet. Both landed in govstruct first (G13, G14), then here.
+
+- **Receipts read** (dhaupin/govstruct@staging): `labs/prd-govstruct.md` section
+  16.10 (the fleet measured live: 23 of 35 repos with no engines floor, four
+  floors where they exist, poststruct in 0 repos, CI from 0 to 22 workflows),
+  section 19 (the audit ledger).
+- **Section 8.6 - the meter and the ledger.** `railyard doctor --fleet` reads
+  every mount and prints one page of drift (G13); every railyard action appends
+  one chained ledger entry, pointing at the receipt it already produced (G14).
+- **The loop the yard already runs** - meter, refuse, migrate, record - is the
+  golden case (govstruct 16.10) with the yard as the operator console.
+- **Next:** the door verbs (section 6), then the receipt shape, then the meter.
+
