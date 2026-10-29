@@ -107,3 +107,21 @@ sanity-running a fleet. Both landed in govstruct first (G13, G14), then here.
   golden case (govstruct 16.10) with the yard as the operator console.
 - **Next:** the door verbs (section 6), then the receipt shape, then the meter.
 
+---
+
+### 2026-10-29 - session: source consistency (G15)
+
+Owner: a variety of agents and platforms built on Creadev repos, so there is no
+testing, hygiene, style, naming, namespace, comments, or tone consistency. Asked
+whether govstruct can enforce it without a fifth packs-based app.
+
+- **Receipts read** (dhaupin/govstruct@staging): `labs/prd-govstruct.md` section
+  16.11 (the ruling: a pack, not an app), section 11 (check-profile packs), section
+  10 S7 (the five source packs).
+- **Section 8.7 - source consistency at stamp time.** The S7 packs (tests,
+  hygiene, naming, style, comment presence) run in the stamp gate, so a repo
+  minted here is born consistent. Meter time (section 8.6) catches later drift.
+- **Tone is not the yard's.** The comment pack checks presence only; voice is
+  poststruct's leg. The yard enforces structure, never style opinion.
+- **Next:** the door verbs (section 6), then the receipt shape, then the meter.
+

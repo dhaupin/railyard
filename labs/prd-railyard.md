@@ -1,6 +1,6 @@
 # PRD: railyard (the forge yard)
 
-**Status:** draft v0.4 (2026-10-29) - the govstruct meeting, the stamp loop, the ecosystem gaps, the fleet meter, and the audit ledger
+**Status:** draft v0.5 (2026-10-29) - the govstruct meeting, the stamp loop, the ecosystem gaps, the fleet meter, the audit ledger, and source consistency
 **Owner:** dhaupin
 **Siblings:** [dhaupin/flowforge](https://github.com/dhaupin/flowforge) (the site shell, being renamed **coreforge**), [dhaupin/monoforge](https://github.com/dhaupin/monoforge) (the fleet factory)
 **Companions:** [govstruct](https://github.com/dhaupin/govstruct) (the governor), dhaupin/vant (the Agent OS)
@@ -133,6 +133,7 @@ railyard's to answer, because railyard is the **write side** of the roster.
 | **G12** roll-up address + cache | railyard reads govstruct's versioned roll-up (ETag + checksum), never a re-derived copy | 5 |
 | **G13** fleet drift meter | the yard is where the meter runs at fleet scale: `railyard doctor --fleet` reads every mounted repo and reports drift on one page | 8.6 |
 | **G14** audit ledger | every railyard action (stamp, mount, cut) appends one chained ledger entry; the grant spend is a row | 8.6 |
+| **G15** source consistency | the stamp gate runs the S7 source packs, so a repo minted here is **born consistent** (tests, hygiene, naming, style, comment presence) | 8.7 |
 
 The pair that matters most is **G1 + G5**: they are what make an agent-minted
 repo safe. A stamp that opens a PR (G1) and spends only a scoped grant (G5) is a
@@ -174,6 +175,24 @@ place to point the meter.
 
 The loop railyard already runs - **meter, refuse, migrate, record** - is the
 golden case (govstruct PRD 16.10) with the yard as the operator's console.
+
+## 8.7 Source consistency at stamp time (G15)
+
+govstruct ruled that source-level consistency is a **pack, not a fifth app**
+(govstruct PRD 16.11): five `check` packs under surface S7 - tests, hygiene,
+naming, style, comment presence. Railyard is where they run at **stamp time**,
+and that is the whole point of the two-tier model:
+
+- a repo minted through the yard is **born consistent** - the S7 packs are part
+  of the stamp gate, alongside `monoforge doctor` and `govstruct doctor`;
+- a repo that later drifts is caught at **meter time** (`railyard doctor --fleet`,
+  section 8.6) - the same packs, the same verdicts;
+- **tone is not here.** The comment pack checks presence only; voice is
+  poststruct's leg (govstruct PRD 16.11). The yard enforces structure, never
+  style opinion - the packs are data (govstruct PRD 11).
+
+So the yard's promise grows from "mints a correct repo" to "mints a correct,
+**consistent** repo" - the pattern enforced at birth, not hoped for after.
 
 ## 9. Open questions
 - Does the door live in railyard (a verb family) or in vant (a connector that
