@@ -41,3 +41,29 @@ railyard was a skeleton with no way to prove itself. This session gives it a bat
 ### 2026-10-29 - promotion: staging -> main
 
 Promoted `staging` to `main` (fast-forward - `main` held only the skeleton and the owner's logo drop, no conflicting work). Brings the validator (`scripts/check-railyard.cjs` with its `--root` override), the negative test (`scripts/check-railyard.test.cjs` - the family law), the CI battery (`.github/workflows/test.yml` on `main` + `staging`), and the receipts. Per DEPLOY.md section 3, `staging` stays even with `main` after a fast-forward promotion.
+
+---
+
+### 2026-10-29 - session: the PRD grows the govstruct meeting + the stamp loop
+
+Owner asked railyard's PRD to be updated with the case studies as the family
+converges. Two sections land, plus a rename note.
+
+- **Receipts read** (dhaupin/govstruct@main): `labs/prd-govstruct.md` sections
+  3.3 (the composer), 16.5 (the flowforge -> coreforge rename), 16.6 (the
+  gistory -> railyard factory delegation), 16.8 (the vant handshake), 16.9
+  (vant stamps through railyard). Verified against the code, not the docs.
+- **Section 5 - the govstruct meeting.** railyard's `mounts/state.json` and
+  govstruct's `apps.json` are the same roster from two sides, meeting at
+  `repo` + `tier`/`role`. The division of labour is stated (govstruct owns
+  identity, railyard owns payload), plus the `home` field and the home-drift
+  rule.
+- **Section 6 - the stamp loop.** The agent face: mint -> doctor -> lock ->
+  register, with the door verb family (`railyard_mount_list`,
+  `railyard_mount_status`, `railyard_stamp`, `railyard_ferry`). A stamp that
+  hits an unfilled `FORGE-TODO` slot refuses typed.
+- **Section 7 - the rename lands here first.** The flowforge -> coreforge rename
+  moves this registry's operational half (tree, repo, mount id).
+- **Section 8 - the battery gains the new laws** (drift, rename-in-progress,
+  registered-but-unlanded is a state). Fixtures to follow when the checks land.
+- **Next:** land the monoforge payload (owner-driven tar), then the door verbs.
