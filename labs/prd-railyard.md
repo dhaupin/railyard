@@ -1,9 +1,14 @@
 # PRD: railyard (the forge yard)
 
-**Status:** draft v0.5 (2026-10-29) - the govstruct meeting, the stamp loop, the ecosystem gaps, the fleet meter, the audit ledger, and source consistency
-**Owner:** dhaupin
-**Siblings:** [dhaupin/flowforge](https://github.com/dhaupin/flowforge) (the site shell, being renamed **coreforge**), [dhaupin/monoforge](https://github.com/dhaupin/monoforge) (the fleet factory)
-**Companions:** [govstruct](https://github.com/dhaupin/govstruct) (the governor), dhaupin/vant (the Agent OS)
+**Status:** v0.6 - current (2026-10-29) · Owner: dhaupin
+**Role:** composer - the container the forges live in. It declares the suite and dispatches work across it.
+**Package:** a **service, not an npm package** (the components are the packages). `factory.json` carries the identity; version 0.9.0.
+**Core law:** the forges do the work; railyard routes it.
+**Family:** the five arms are **govstruct** (govern), **packstruct** (spec),
+**crashtest** (attack), **eyestruct** (watch), **poststruct** (audit). The forges
+are **monoforge** (the repo stamp) and **coreforge** (the site rig); railyard
+composes them. Its siblings are monoforge and coreforge (formerly flowforge);
+its companion is vant (the Agent OS).
 
 ## 1. One-line pitch
 railyard is the factory that drives the struct-family forges. It composes
@@ -15,6 +20,26 @@ coreforge and monoforge are forges; neither owns the other. railyard is the
 container they live in: a railyard is where forges sit and where staged work is
 switched and dispatched. The naming decision and the mounts proto-spec are
 recorded in dhaupin/flowforge `labs/prd-flowforge.md` sections 11.1 and 11.2.
+
+## 2.5 The suite this composer declares
+
+railyard's `mounts/state.json` and govstruct's `apps.json` are the same roster
+seen from two sides. The family the yard holds:
+
+| member | role | what it is |
+|---|---|---|
+| govstruct | arm | the governor: the manifest, the render surfaces, the doctor over suite truth |
+| packstruct | arm | the `/packs` spec every host cites |
+| crashtest | arm | adversarial in-process QA; the verdict vocabulary |
+| eyestruct | arm | deterministic capture, diff, committed visual memory |
+| poststruct | arm | audit over what shipped; the family voice |
+| monoforge | forge | stamps fleet repos from proven blocks |
+| coreforge | forge | the landing plus docs site shell (formerly flowforge) |
+| railyard | composer | this: the container the forges live in |
+| gistory | factory | holds staging trees, ferries proven blocks (superseded by railyard's mount registry) |
+
+The roster is **data**, not code. govstruct owns the governance record; railyard
+owns the operational record; they meet at `repo` plus `role`/`tier`.
 
 ## 3. Scope (draft)
 - mint, cut, create, update, push, track, download
