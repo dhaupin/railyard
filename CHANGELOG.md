@@ -3,6 +3,15 @@
 All notable changes to railyard. Keep a Changelog format; the version lives in
 `factory.json`.
 
+## [Unreleased]
+
+### Changed
+- `labs/prd-railyard.md` section 2.1 records the **two forges**: dhaupin/creadev
+  is the pub marketing forge and stays where it is; the retired gistory factory
+  (dhaupin/gistory#37) is the one that moves here. The PRD already marked
+  gistory's factory row superseded; this names the distinction so the two are
+  never conflated.
+
 ## [0.9.0] - 2026-10-29
 
 ### Added

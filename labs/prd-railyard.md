@@ -21,6 +21,20 @@ container they live in: a railyard is where forges sit and where staged work is
 switched and dispatched. The naming decision and the mounts proto-spec are
 recorded in dhaupin/flowforge `labs/prd-flowforge.md` sections 11.1 and 11.2.
 
+### 2.1 Two forges, and only one moved
+
+The family has **two distinct forges**, and only one of them is railyard's:
+
+- **dhaupin/creadev** - the **pub marketing forge**. It mints a basic site whose
+  first commit is a birth certificate (backlinks in the README and commits).
+  This forge **stays where it is**; railyard does not absorb it.
+- **the gistory factory role** - the staging-mount and ferry machinery. This one
+  is **retired** (dhaupin/gistory#37, 2026-11-02) and moves here to railyard's
+  mount registry.
+
+Do not conflate them: gistory's factory is gone and lands here; creadev's forge
+is alive and stays there.
+
 ## 2.5 The suite this composer declares
 
 railyard's `mounts/state.json` and govstruct's `apps.json` are the same roster
