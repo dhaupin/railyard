@@ -178,3 +178,41 @@ ladder v2"), which the other eight adopted by citation.
 **Receipts:** the nine `publish.yml` lanes; `scripts/verify-release.cjs`
 byte-identical across all nine; `packstruct/scripts/check-action-pins.cjs`
 PASS on all nine (was FAIL on four).
+
+---
+
+### 2026-11-04 - session: the prose-flow sweep across the nine lanes
+
+Owner asked the whole family to adopt the "living prose surfaces" convention
+(flowing prose, not hard-wrapped) across README/AGENTS/CHANGELOG/labs memory,
+and to make release-announcement coverage consistent. Continued in
+`/workspace/family`; all nine repos carry the change, committed, not pushed.
+
+- **The prose-flow tool goes family-wide.** `scripts/unwrap-prose.cjs` existed
+  only in some repos and in three different revisions. Unified all nine copies
+  plus the monoforge template (`templates/monoforge/scripts/`) to the hardened
+  reference: frontmatter only at file start, indented code and HTML blocks kept
+  verbatim, thematic breaks flush the buffer. govstruct and the monoforge
+  template had no copy at all; they have one now.
+- **The law is written where agents read it.** Added a "Prose flow" bullet to
+  all nine `AGENTS.md` (crashtest already had its section). A stamped repo now
+  inherits it through the monoforge template's AGENTS.md.
+- **The sweep.** Unwrapped hard-wrapped prose across every living surface: the
+  docs site (`docs/`), root README/AGENTS/DEPLOY/MANIFEST/LEGAL/CONTENT, the
+  pack READMEs, and the living `labs/` notes. Left alone, on purpose: dated
+  lab receipts, the byte-exact refusal corpora (`cmp`-verified), the golden
+  fixtures, and packstruct's normative `spec/SPEC.md` history. The family rule
+  is explicit: dated history keeps its era wording.
+- **Announcement coverage closed.** Added the missing 0.9.0 posts (freestruct,
+  prestruct) and prestruct's discussions index (it had none); wired nav.yml
+  and the changelog; cleared the stale draft/tag-pending markers now that
+  those versions are live on npm. Every repo's index rows now match its
+  announcement files one to one.
+- **The receipts.** All nine `npm test` batteries PASS; every docs audit and
+  language gate PASS; railyard's own battery PASS. Changes committed in each
+  repo on its working branch, nothing pushed.
+
+**Still open (owner call), not touched:** railyard itself is outside the
+nine-repo sweep, so its own prose is still hard-wrapped and it carries no
+prose-flow law. Bring it in on the next pass if the convention is meant to
+cover the yard too.
