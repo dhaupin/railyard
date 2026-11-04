@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-11-04",
+  "registry": "https://registry.npmjs.org",
+  "note": "The published-version view of the struct family: one row per package, the tree version beside the registry latest. This is the fleet's publish ledger (PRD section 8.6, G13) - railyard reads it, the forges own their cuts. Refresh with `node scripts/check-npm-tracking.cjs --live`; validate offline in CI.",
+  "packages": {
+    "prestruct": {
+      "repo": "dhaupin/prestruct",
+      "tier": "public",
+      "tree": "1.2.0",
+      "latest": "1.2.0",
+      "versions": 5,
+      "published": "2026-11-01",
+      "status": "published"
+    },
+    "freestruct": {
+      "repo": "dhaupin/freestruct",
+      "tier": "public",
+      "tree": "1.2.0",
+      "latest": "1.2.0",
+      "versions": 5,
+      "published": "2026-11-01",
+      "status": "published"
+    },
+    "crashtest": {
+      "repo": "dhaupin/crashtest",
+      "tier": "public",
+      "tree": "1.2.0",
+      "latest": "1.2.0",
+      "versions": 6,
+      "published": "2026-11-02",
+      "status": "published"
+    },
+    "packstruct": {
+      "repo": "dhaupin/packstruct",
+      "tier": "public",
+      "tree": "1.1.0",
+      "latest": "1.0.0",
+      "versions": 3,
+      "published": "2026-10-25",
+      "status": "pending",
+      "note": "1.1.0 is dated in-tree and never cut (owner call); registry latest stays 1.0.0."
+    },
+    "eyestruct": {
+      "repo": "dhaupin/eyestruct",
+      "tier": "public",
+      "tree": "1.1.0",
+      "latest": "1.0.0",
+      "versions": 3,
+      "published": "2026-10-28",
+      "status": "pending",
+      "note": "1.1.0 is dated in-tree and never cut (owner call); registry latest stays 1.0.0."
+    },
+    "govstruct": {
+      "repo": "dhaupin/govstruct",
+      "tier": "public",
+      "tree": "1.0.0",
+      "latest": "1.0.0",
+      "versions": 3,
+      "published": "2026-11-03",
+      "status": "published"
+    },
+    "monoforge": {
+      "repo": "dhaupin/monoforge",
+      "tier": "public",
+      "tree": "1.0.0",
+      "latest": "1.0.0",
+      "versions": 3,
+      "published": "2026-11-03",
+      "status": "published"
+    },
+    "poststruct": {
+      "repo": "dhaupin/poststruct",
+      "tier": "public",
+      "tree": "1.0.0",
+      "latest": "1.0.0",
+      "versions": 3,
+      "published": "2026-11-03",
+      "status": "published"
+    },
+    "gistory-sync": {
+      "repo": "dhaupin/gistory",
+      "tier": "public",
+      "tree": "1.0.0",
+      "latest": "1.0.0",
+      "versions": 3,
+      "published": "2026-11-03",
+      "status": "published"
+    },
+    "coreforge": {
+      "repo": "dhaupin/coreforge",
+      "tier": "public",
+      "tree": "0.9.0",
+      "latest": null,
+      "versions": 0,
+      "published": null,
+      "status": "held",
+      "note": "Never published; v1.0.0 is held (owner call). The name is unclaimed on the registry."
+    }
+  }
+}

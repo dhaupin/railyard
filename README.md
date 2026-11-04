@@ -19,8 +19,10 @@ railyard is a service, not an npm package, so the battery is zero-dependency and
     node scripts/check-railyard.test.cjs     # prove the validator bites
     node scripts/check-action-pins.cjs       # pins, never floats (workflow Action refs)
     node scripts/check-action-pins.test.cjs  # prove the pin guard bites
+    node scripts/check-npm-tracking.cjs      # the published-version ledger (offline)
+    node scripts/check-npm-tracking.test.cjs # prove the ledger guard bites
 
-`.github/workflows/test.yml` runs all four on `main` and `staging`.
+`.github/workflows/test.yml` runs all six on `main` and `staging`.
 
 The family canon railyard adopts: the pins-never-float guard (the `packstruct#69` rule) and the flowing-prose convention (`scripts/unwrap-prose.cjs`, house rule 6 in [AGENTS.md](./AGENTS.md)). The OIDC publish / release / phone-ship lane does not apply here - railyard mints no npm tarball; its release surface is `factory.json` + `CHANGELOG.md`.
 

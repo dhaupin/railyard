@@ -54,3 +54,13 @@ jobs:
       # Its own battery: a floating ref must fail, a pinned ref must pass.
       - name: Self-test the pin guard
         run: node scripts/check-action-pins.test.cjs
+
+      # The fleet's published-version ledger (PRD 8.6, G13): mounts/npm.json
+      # must be self-consistent - each row's status derived from the versions,
+      # never asserted. Offline here (no network in CI); refresh with --live.
+      - name: npm tracking ledger
+        run: node scripts/check-npm-tracking.cjs
+
+      # Its own battery: an honest ledger passes, every way it can lie fails.
+      - name: Self-test the npm ledger guard
+        run: node scripts/check-npm-tracking.test.cjs

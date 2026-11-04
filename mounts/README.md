@@ -9,6 +9,7 @@ This is a PROTO-SPEC the family is building alongside monoforge and coreforge, n
       private/<mount>/    # shared inside the ecosystem (install-visible, not public)
       local/<mount>/      # never pushes anywhere
       state.json          # the registry: tier, tree, repo, boot contents per mount
+      npm.json            # the published-version ledger: tree version vs registry latest
 
 All three tiers are VISIBLE at first (owner call 2026-10-29). The `.gitignore` lines for `private/` and `local/` are written but commented out, so dev happens in-repo. Uncomment them the day those tiers must stop pushing anywhere; no migration is needed.
 
@@ -23,3 +24,4 @@ Each mount's `boot/` is carry space, not content:
 - **The staging trees stay where they are.** `mounts/` holds PAYLOADS only, the boot bytes of a mount. The tree a mount derives from lives beside the registry (`monoforge-staging/`, `coreforge-staging/`), and move day untars `boot/tars/<mount>-staging-*.tar.gz` into the standalone repos.
 - **The ferry is path-blind.** A ferry resolves each mount's boot through a `boot_tars()`-style helper, and the snapshot-filename chain (today's tar is never its own seed) stays byte-deterministic.
 - **The registry is one file.** `state.json` is the single source of truth for tier, tree, repo, and boot contents. Register a mount there, then land bytes.
+- **The publish ledger is a view, not a source.** `npm.json` records what each package has actually published (tree version beside registry latest) and is validated by `scripts/check-npm-tracking.cjs` (offline in CI; `--live` checks the registry). The forges own their cuts; railyard tracks them (PRD section 8.6, G13). The ledger never invents a version - a row's status is derived from its numbers, and a `pending`/`held` row must say why.

@@ -12,8 +12,9 @@ railyard is the parent product over the struct-family forges. It composes corefo
     factory.json        the product identity
     mounts/             the mount registry (public/private/local + state.json)
     scripts/            the battery (check-railyard.cjs + its self-test) + the family tools
-      unwrap-prose.cjs      flows hard-wrapped prose in living surfaces
-      check-action-pins.cjs refuses a floating Action ref (pins, never floats)
+      unwrap-prose.cjs         flows hard-wrapped prose in living surfaces
+      check-action-pins.cjs    refuses a floating Action ref (pins, never floats)
+      check-npm-tracking.cjs   validates mounts/npm.json (the published-version ledger)
     labs/               the rolling work log + the PRD
     .github/workflows/  test.yml (the battery on main + staging)
 
@@ -33,4 +34,7 @@ railyard is the parent product over the struct-family forges. It composes corefo
     node scripts/check-railyard.test.cjs    # prove the validator bites
     node scripts/check-action-pins.cjs      # pins, never floats (workflow Action refs)
     node scripts/check-action-pins.test.cjs # prove the pin guard bites
+    node scripts/check-npm-tracking.cjs     # the published-version ledger (offline)
+    node scripts/check-npm-tracking.cjs --live  # ...and check it against the registry
+    node scripts/check-npm-tracking.test.cjs    # prove the ledger guard bites
     node scripts/unwrap-prose.cjs <file.md> # flow living prose

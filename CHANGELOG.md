@@ -4,6 +4,21 @@ All notable changes to railyard. Keep a Changelog format; the version lives in `
 
 ## [Unreleased]
 
+### The docs lanes go green - and the strict gate earns its keep (2026-11-04)
+
+The docs-lane consolidation left three repos red. All three are green now, and the failures were the strict link gate finally seeing what the old `linkCheck: false` workaround had hidden. Two were real bugs in the forges, fixed at the source (the fix belongs in the forge, never in railyard).
+
+- **coreforge** - the generated `docs/freestruct.config.yml` baked the deploy path into `site.url` and omitted `basePath` (non-canon; only coreforge and govstruct diverged). With the canon config, the strict gate then named a REAL 404 the workaround had masked: `nav.yml` links `/cli/` (a directory route) but `docs/cli.md` declared `permalink: cli`, which Jekyll resolves to `cli.html`. Fixed to `permalink: cli/` (builds `cli/index.html`), proven against a real Jekyll build; a new law holds every nav url to its page's route shape. Pushed `e709322`; docs lane green.
+- **govstruct** - the same canon config fix. Pushed `487abb3`; docs lane green.
+- **eyestruct** - re-enabling `linkCheck` (the freestruct#32 workaround's lift condition is met at 1.2.0) named a real 404: `docs/cli.md` carried `[ci](ci)`, a bare page-relative link that resolves from `cli/index.html` to `/eyestruct/cli/ci`. Fixed to `[ci](/eyestruct/ci)`; a new law refuses any bare relative docs link. Pushed `fcbead2`; docs lane green.
+- **monoforge** - the same `linkCheck` re-enable; lane green.
+
+### The publish ledger lands (follow-up: track the npms, 2026-11-04)
+
+The meter's published-version read is the first G13 surface to land: `mounts/npm.json` records each package's tree version beside its registry latest, and `scripts/check-npm-tracking.cjs` keeps it honest - offline in CI, `--live` against the registry. A row's status is DERIVED from its versions (never asserted): `published` when `latest == tree`, `pending` for a dated cut that never shipped, `held` for an unclaimed name - and a `pending`/`held` row must carry a note saying why. Its self-test proves each way the ledger can lie fails. Wired into `.github/workflows/test.yml` beside the battery.
+
+- The first sweep found the family's true publish state: seven packages published at their tree version (prestruct, freestruct, crashtest, govstruct, monoforge, poststruct, gistory-sync), two with a dated in-tree version never cut (packstruct 1.1.0, eyestruct 1.1.0 - both owner calls), and coreforge never published (the v1.0.0 hold).
+
 ### The rename lands (flowforge -> coreforge, 2026-11-03)
 
 The member `flowforge` is renamed **coreforge** (govstruct PRD section 16.5). railyard's registry is where the operational half of the rename lands: the mount id, its tree, and its repo all move.
