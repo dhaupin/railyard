@@ -125,3 +125,56 @@ whether govstruct can enforce it without a fifth packs-based app.
   poststruct's leg. The yard enforces structure, never style opinion.
 - **Next:** the door verbs (section 6), then the receipt shape, then the meter.
 
+
+---
+
+### 2026-11-04 - session: the family release-parity pass (the green tag + the nine lanes)
+
+Continued the family release prep in `/workspace/family` after the previous
+conversation broke. Two threads: move the v1.0.0 tag so the first OIDC cut
+re-runs green, and audit the rest of the family's publish lanes for parity
+with the four just-released packages (poststruct, govstruct, monoforge,
+gistory-sync). Canon is eyestruct's proven shape ("the repo-cut release
+ladder v2"), which the other eight adopted by citation.
+
+- **monoforge - the tag goes green.** The 1.0.0 cut published on the tag
+  push, then verify failed on a later workflow bug (the verify allow-list
+  had not tracked the profiles refactor). Re-firing the tag could not go
+  green while the publish step insisted on minting 1.0.0 again (npm refuses
+  "cannot publish over the previously published version"), so the lane gained
+  prestruct's idempotency guard: read the registry for the packaged version,
+  skip the publish when it is already served. Then the tag moved
+  (`7fa2c1e` -> `cb2afb6`, delete + re-push) and the run went green end to
+  end. One trap found on the way: deleting a tag turns its GH release into a
+  DRAFT, and `gh api .../releases/tags/` 404s on a draft, so the orphaned
+  draft had to be deleted before the release job could re-mint the object.
+- **prestruct - the outlier.** Its lane floated `actions/*@v7` refs (the
+  family law is "pins, never floats", packstruct#69) and carried a
+  registry-url the canon lanes do not. Pinned every ref and dropped the
+  registry-url, then re-cut v1.2.0 through the corrected lane: green, and the
+  release object now carries `prestruct-1.2.0.tgz`. Verified the served
+  tarball matches main's `npm pack` first, so moving the tag was honest.
+- **freestruct - the stuck cut.** v1.2.0 published, but the release never
+  received its served-tarball asset, so verify stayed red. Same guard, same
+  tag re-cut: green, asset attached.
+- **The guard everywhere.** Added the same idempotency guard to crashtest,
+  eyestruct, govstruct, gistory, packstruct, and poststruct, so every lane in
+  the family re-fires green instead of failing red on an already-published
+  version.
+- **Pins everywhere.** The nine lanes' release jobs were already SHA-pinned;
+  their docs/ci/test lanes still floated version tags. Pinned every ref
+  across the family (crashtest, freestruct, gistory) with the "# vN" comment.
+  freestruct's battery had a leg that read the floating `@vN` form for
+  `actions/cache`, so it was updated to read the major from the comment (and
+  still accept the floating form, so the leg keeps its teeth).
+- **crashtest - the last lane drift.** Dropped its registry-url and moved its
+  install to `npm ci` (lockfile tracked and in sync), matching the canon.
+- **Still open (owner call), not touched:** eyestruct and packstruct each
+  carry a dated, documented 1.1.0 in-tree that was never tagged or published
+  (registry latest stays 1.0.0); eyestruct's v1.0.0 release object predates
+  the asset-attach step and so carries no asset. Both want an explicit
+  decision before the next cut, not a silent agent move.
+
+**Receipts:** the nine `publish.yml` lanes; `scripts/verify-release.cjs`
+byte-identical across all nine; `packstruct/scripts/check-action-pins.cjs`
+PASS on all nine (was FAIL on four).
