@@ -130,3 +130,18 @@ The member `flowforge` is renamed **coreforge** (govstruct PRD section 16.5). ra
 - **Frozen receipts kept as written:** this log's earlier entries, `labs/prd-railyard.md`, and the `flowforge#28` citation in `check-railyard.cjs`.
 - **Receipts:** `node scripts/check-railyard.cjs` PASS (8 markdown files, version truth 0.9.0); `node scripts/check-railyard.test.cjs` PASS (whole tree + 7 refusals incl. the new rename split); `node scripts/check-action-pins.cjs` PASS (2 refs).
 - **No version bump** (0.9.0 = 0.9.0); the registry shape is unchanged, only the id it carries.
+
+---
+
+### 2026-11-04 - session: coreforge parity + the family drift sweep
+
+The forges did the work; railyard routes it. This session drove **coreforge to parity with the family** and swept the ten in-scope repos for remaining drift. The docs lanes had drifted apart (the exact class railyard exists to stop), so the family now builds docs from **ONE lane**: `dhaupin/freestruct`'s `docs-lane.yml`, pinned at `22bb7e9b2634d6cdd966963d9e25c7f892577276`.
+
+- **One lane, ten callers.** Every in-scope repo (coreforge, crashtest, eyestruct, gistory, govstruct, monoforge, packstruct, poststruct, prestruct) is now a thin caller of the lane; freestruct holds the canon. The forked `docs-build.yml` is deleted, and `coreforge`'s `MANIFEST.md` receipts now say so.
+- **coreforge delegates.** The shell stamps a thin caller (`templates/site/.github/workflows/docs-deploy.yml`) that keeps the `__LANE_REPO__` token, so a stamped repo carries the fixed `dhaupin/freestruct` ref. Its templates are clean (every action pinned).
+- **The factory ships the cure, not the disease.** `monoforge`'s `templates/monoforge-headless/.github/workflows/docs.yml` still shipped the pre-consolidation inline runbook (a stale pagefind `latest` scrape, `npx freestruct@1.1.0`, floating `@v4`/`@v3` pins). It is now a thin caller, and every action ref in the headless battery is SHA-pinned.
+- **The pin guard grew a leg.** The family pin guard scanned only `.github/workflows/`, so a floating `uses:` in a repo-root composite Action manifest went unseen. `crashtest`'s `action.yml` (the gate other repos add) carried `setup-node@v6` and `upload-artifact@v6` plus a duplicated `default:` key. Both are fixed, the guard now scans the manifest too, and each of the ten batteries proves the new leg bites.
+- **Hard constraint held:** coreforge stays `0.9.0`; **v1.0.0 was NOT cut**.
+- **Outside scope, reported not touched:** the governed members `vant` (vant-os) and `stegoframe` are not among the ten and were left alone; `vant` still runs a pre-consolidation inline runbook with floating pins (an owner call).
+- **Receipts:** `node scripts/check-railyard.cjs` and its self-test PASS; every in-scope repo's battery, docs gates, and pin guard PASS (coreforge 92, crashtest 439, eyestruct 188, freestruct 189+9, gistory 40, govstruct 256, monoforge 74+9, packstruct 45, poststruct 9, prestruct 363; 0 fail family-wide).
+- **No version bump** (0.9.0 = 0.9.0).
