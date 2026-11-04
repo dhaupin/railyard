@@ -18,6 +18,8 @@
 //      non-empty tree + repo; boot is an object.
 //   3. every registered PUBLIC mount has mounts/public/<mount>/boot/README.md
 //      on disk, and the three tier directories exist.
+//   3b. no rename split: the old and new id of a known rename (PRD 8) must
+//      not both be registered - a rename lands as one id, not two.
 //   4. dash law: no em/en dash in any committed prose (house law, none ever).
 //   5. version truth: factory.json version == the newest `## [x.y.z]`
 //      heading in CHANGELOG.md.
@@ -28,7 +30,7 @@ const fs = require('fs')
 const path = require('path')
 
 // --root <dir> lets the self-test point the same checks at a fixture tree
-// (the family gate convention, flowforge lib/root.*). Default: this repo.
+// (the family gate convention, coreforge lib/root.*). Default: this repo.
 const rootArg = process.argv.indexOf('--root')
 const ROOT = rootArg !== -1 ? path.resolve(process.argv[rootArg + 1]) : path.resolve(__dirname, '..')
 const problems = []
@@ -93,6 +95,21 @@ if (!fs.existsSync(statePath)) {
           if (!m.boot || typeof m.boot !== 'object' || Array.isArray(m.boot)) problems.push(`mounts/state.json: mount "${name}" boot must be an object`)
         }
       }
+    }
+  }
+}
+
+// --- 2b. the rename split (PRD 8) -----------------------------------------
+// A rename lands as ONE id. The window where both the old and the new name
+// are registered is a rename in progress, refused (the old id retires when
+// the new one lands). Receipt: govstruct PRD 16.5 (flowforge -> coreforge);
+// railyard's registry is where the operational half of the rename lands.
+const RENAME_PAIRS = [['flowforge', 'coreforge']]
+if (state && state.mounts && typeof state.mounts === 'object' && !Array.isArray(state.mounts)) {
+  const registered = new Set(Object.keys(state.mounts))
+  for (const [oldName, newName] of RENAME_PAIRS) {
+    if (registered.has(oldName) && registered.has(newName)) {
+      problems.push(`mounts/state.json: rename in progress - both "${oldName}" and "${newName}" are registered (retire the old id when the new one lands)`)
     }
   }
 }

@@ -24,14 +24,14 @@ function run(root) {
 }
 
 function writeTree(root, overrides = {}) {
-  fs.mkdirSync(path.join(root, 'mounts', 'public', 'flowforge', 'boot'), { recursive: true })
+  fs.mkdirSync(path.join(root, 'mounts', 'public', 'coreforge', 'boot'), { recursive: true })
   fs.mkdirSync(path.join(root, 'mounts', 'public', 'monoforge', 'boot'), { recursive: true })
   fs.mkdirSync(path.join(root, 'mounts', 'private'), { recursive: true })
   fs.mkdirSync(path.join(root, 'mounts', 'local'), { recursive: true })
   fs.writeFileSync(path.join(root, 'factory.json'), overrides.factory ?? JSON.stringify({ name: 'railyard', species: 'the forge yard', pitch: 'p', description: 'd', siteDomain: 'https://railyard.creadev.org', version: '0.9.0' }, null, 2))
-  fs.writeFileSync(path.join(root, 'mounts', 'state.json'), overrides.state ?? JSON.stringify({ schemaVersion: 1, tiers: ['public', 'private', 'local'], mounts: { flowforge: { tier: 'public', tree: 'flowforge-staging/', repo: 'dhaupin/flowforge', boot: {} }, monoforge: { tier: 'public', tree: 'monoforge-staging/', repo: 'dhaupin/monoforge', boot: {} } } }, null, 2))
+  fs.writeFileSync(path.join(root, 'mounts', 'state.json'), overrides.state ?? JSON.stringify({ schemaVersion: 1, tiers: ['public', 'private', 'local'], mounts: { coreforge: { tier: 'public', tree: 'coreforge-staging/', repo: 'dhaupin/coreforge', boot: {} }, monoforge: { tier: 'public', tree: 'monoforge-staging/', repo: 'dhaupin/monoforge', boot: {} } } }, null, 2))
   fs.writeFileSync(path.join(root, 'CHANGELOG.md'), overrides.changelog ?? '# Changelog\n\n## [0.9.0] - 2026-10-29\n\n### Added\n- x\n')
-  fs.writeFileSync(path.join(root, 'mounts', 'public', 'flowforge', 'boot', 'README.md'), '# flowforge boot\n')
+  fs.writeFileSync(path.join(root, 'mounts', 'public', 'coreforge', 'boot', 'README.md'), '# coreforge boot\n')
   fs.writeFileSync(path.join(root, 'mounts', 'public', 'monoforge', 'boot', 'README.md'), '# monoforge boot\n')
   fs.writeFileSync(path.join(root, 'README.md'), overrides.readme ?? '# railyard\n')
 }
@@ -64,7 +64,7 @@ const assert = (cond, label) => { if (!cond) fails.push(label) }
 
 // 3. a mount naming a tier not in tiers[] refused
 {
-  const bad = JSON.stringify({ schemaVersion: 1, tiers: ['public', 'private'], mounts: { flowforge: { tier: 'public', tree: 'flowforge-staging/', repo: 'dhaupin/flowforge', boot: {} }, monoforge: { tier: 'shadow', tree: 'monoforge-staging/', repo: 'dhaupin/monoforge', boot: {} } } })
+  const bad = JSON.stringify({ schemaVersion: 1, tiers: ['public', 'private'], mounts: { coreforge: { tier: 'public', tree: 'coreforge-staging/', repo: 'dhaupin/coreforge', boot: {} }, monoforge: { tier: 'shadow', tree: 'monoforge-staging/', repo: 'dhaupin/monoforge', boot: {} } } })
   const r = run(fixture({ state: bad }))
   assert(r.code === 1 && /shadow/.test(r.out), `a mount with an undeclared tier should FAIL naming it:\n${r.out}`)
 }
@@ -89,8 +89,19 @@ const assert = (cond, label) => { if (!cond) fails.push(label) }
   assert(r.code === 1 && /0\.8\.0/.test(r.out), `a changelog/factory version drift should FAIL naming both:\n${r.out}`)
 }
 
+// 7. a rename split (both old and new id registered) refused (PRD 8)
+{
+  const both = JSON.stringify({ schemaVersion: 1, tiers: ['public', 'private', 'local'], mounts: { flowforge: { tier: 'public', tree: 'flowforge-staging/', repo: 'dhaupin/flowforge', boot: {} }, coreforge: { tier: 'public', tree: 'coreforge-staging/', repo: 'dhaupin/coreforge', boot: {} }, monoforge: { tier: 'public', tree: 'monoforge-staging/', repo: 'dhaupin/monoforge', boot: {} } } }, null, 2)
+  const root = fixture({ state: both })
+  // Give the retired id its boot README too, so the ONLY failure is the split.
+  fs.mkdirSync(path.join(root, 'mounts', 'public', 'flowforge', 'boot'), { recursive: true })
+  fs.writeFileSync(path.join(root, 'mounts', 'public', 'flowforge', 'boot', 'README.md'), '# flowforge boot\n')
+  const r = run(root)
+  assert(r.code === 1 && /rename in progress/.test(r.out), `a flowforge/coreforge split should FAIL naming the rename:\n${r.out}`)
+}
+
 if (fails.length) {
   console.error('RAILYARD SELF-TEST FAIL:\n  ' + fails.join('\n  '))
   process.exit(1)
 }
-console.log('railyard self-test: whole tree PASS, missing key / non-kebab / bad tier / missing boot README / em dash / version drift all refused - PASS')
+console.log('railyard self-test: whole tree PASS, missing key / non-kebab / bad tier / missing boot README / rename split / em dash / version drift all refused - PASS')

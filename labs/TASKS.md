@@ -116,3 +116,17 @@ The owner asked railyard and flowforge/coreforge to join the nine-repo parity pa
 - **What is deliberately NOT adopted:** the OIDC publish / release / phone-ship lane. railyard carries no `package.json` and mints no tarball, so there is nothing for that lane to cut; the AGENTS.md "Release" section now says so plainly. railyard's release surface stays `factory.json` + `CHANGELOG.md`.
 - **Receipts:** `node scripts/check-railyard.cjs` PASS (8 markdown files scanned); `node scripts/check-railyard.test.cjs` PASS; `node scripts/check-action-pins.cjs` PASS; `node scripts/check-action-pins.test.cjs` 8/8 PASS.
 - **No version bump** (0.9.0 = 0.9.0); a tooling-parity pass.
+
+---
+
+### 2026-11-03 - session: the rename lands in the registry (flowforge -> coreforge)
+
+The member `flowforge` is renamed **coreforge** (govstruct PRD section 16.5). railyard's PRD section 7 called it: the operational half of the rename lands here - the mount id, its tree, and its repo all move.
+
+- **`mounts/state.json`** - the `flowforge` mount becomes `coreforge` (`"tree": "coreforge-staging/"`, `"repo": "dhaupin/coreforge"`), and `updated` -> 2026-11-03. The registry stays one file; the id it carries changed.
+- **`mounts/public/flowforge/` -> `mounts/public/coreforge/`** - the boot README follows (`# boot - coreforge`, tree `coreforge-staging/`). No payload had landed, so the move was the directory alone.
+- **Living prose** updated: `factory.json` (pitch + description), `README.md`, `AGENTS.md`, `mounts/README.md`, and the two `scripts/check-railyard.*` comment/strings that named the mount.
+- **New law (PRD section 8).** `scripts/check-railyard.cjs` gains the rename-split check: a known rename's old and new id must not both be registered - the window where both exist is a rename in progress, refused, naming the pair. `scripts/check-railyard.test.cjs` gains the fixture that breaks it (both `flowforge` and `coreforge` in `state.json`), so the law is proven to bite.
+- **Frozen receipts kept as written:** this log's earlier entries, `labs/prd-railyard.md`, and the `flowforge#28` citation in `check-railyard.cjs`.
+- **Receipts:** `node scripts/check-railyard.cjs` PASS (8 markdown files, version truth 0.9.0); `node scripts/check-railyard.test.cjs` PASS (whole tree + 7 refusals incl. the new rename split); `node scripts/check-action-pins.cjs` PASS (2 refs).
+- **No version bump** (0.9.0 = 0.9.0); the registry shape is unchanged, only the id it carries.

@@ -1,6 +1,6 @@
 # railyard
 
-The factory that drives the struct-family forges. railyard composes [flowforge](https://github.com/dhaupin/flowforge) (the site shell) and [monoforge](https://github.com/dhaupin/monoforge) (the fleet factory) into one service: mint, cut, create, update, push, track, download.
+The factory that drives the struct-family forges. railyard composes [coreforge](https://github.com/dhaupin/coreforge) (the site shell) and [monoforge](https://github.com/dhaupin/monoforge) (the fleet factory) into one service: mint, cut, create, update, push, track, download.
 
 Status: skeleton. The `mounts/{public,private,local}` registry exists and the two forges are registered as public mounts. A web interface comes later.
 
