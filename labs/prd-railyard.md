@@ -1,44 +1,25 @@
 # PRD: railyard (the forge yard)
 
-**Status:** v0.6 - current (2026-10-29) · Owner: dhaupin
-**Role:** composer - the container the forges live in. It declares the suite and dispatches work across it.
-**Package:** a **service, not an npm package** (the components are the packages). `factory.json` carries the identity; version 0.9.0.
-**Core law:** the forges do the work; railyard routes it.
-**Family:** the five arms are **govstruct** (govern), **packstruct** (spec),
-**crashtest** (attack), **eyestruct** (watch), **poststruct** (audit). The forges
-are **monoforge** (the repo stamp) and **coreforge** (the site rig); railyard
-composes them. Its siblings are monoforge and coreforge (formerly flowforge);
-its companion is vant (the Agent OS).
+**Status:** v0.6 - current (2026-10-29) · Owner: dhaupin **Role:** composer - the container the forges live in. It declares the suite and dispatches work across it. **Package:** a **service, not an npm package** (the components are the packages). `factory.json` carries the identity; version 0.9.0. **Core law:** the forges do the work; railyard routes it. **Family:** the five arms are **govstruct** (govern), **packstruct** (spec), **crashtest** (attack), **eyestruct** (watch), **poststruct** (audit). The forges are **monoforge** (the repo stamp) and **coreforge** (the site rig); railyard composes them. Its siblings are monoforge and coreforge (formerly flowforge); its companion is vant (the Agent OS).
 
 ## 1. One-line pitch
-railyard is the factory that drives the struct-family forges. It composes
-coreforge and monoforge into one service, and it is the first real home of the
-`mounts/{public,private,local}` registry.
+railyard is the factory that drives the struct-family forges. It composes coreforge and monoforge into one service, and it is the first real home of the `mounts/{public,private,local}` registry.
 
 ## 2. Relationship to the forges
-coreforge and monoforge are forges; neither owns the other. railyard is the
-container they live in: a railyard is where forges sit and where staged work is
-switched and dispatched. The naming decision and the mounts proto-spec are
-recorded in dhaupin/flowforge `labs/prd-flowforge.md` sections 11.1 and 11.2.
+coreforge and monoforge are forges; neither owns the other. railyard is the container they live in: a railyard is where forges sit and where staged work is switched and dispatched. The naming decision and the mounts proto-spec are recorded in dhaupin/flowforge `labs/prd-flowforge.md` sections 11.1 and 11.2.
 
 ### 2.1 Two forges, and only one moved
 
 The family has **two distinct forges**, and only one of them is railyard's:
 
-- **dhaupin/creadev** - the **pub marketing forge**. It mints a basic site whose
-  first commit is a birth certificate (backlinks in the README and commits).
-  This forge **stays where it is**; railyard does not absorb it.
-- **the gistory factory role** - the staging-mount and ferry machinery. This one
-  is **retired** (dhaupin/gistory#37, 2026-11-02) and moves here to railyard's
-  mount registry.
+- **dhaupin/creadev** - the **pub marketing forge**. It mints a basic site whose first commit is a birth certificate (backlinks in the README and commits). This forge **stays where it is**; railyard does not absorb it.
+- **the gistory factory role** - the staging-mount and ferry machinery. This one is **retired** (dhaupin/gistory#37, 2026-11-02) and moves here to railyard's mount registry.
 
-Do not conflate them: gistory's factory is gone and lands here; creadev's forge
-is alive and stays there.
+Do not conflate them: gistory's factory is gone and lands here; creadev's forge is alive and stays there.
 
 ## 2.5 The suite this composer declares
 
-railyard's `mounts/state.json` and govstruct's `apps.json` are the same roster
-seen from two sides. The family the yard holds:
+railyard's `mounts/state.json` and govstruct's `apps.json` are the same roster seen from two sides. The family the yard holds:
 
 | member | role | what it is |
 |---|---|---|
@@ -52,8 +33,7 @@ seen from two sides. The family the yard holds:
 | railyard | composer | this: the container the forges live in |
 | gistory | factory | holds staging trees, ferries proven blocks (superseded by railyard's mount registry) |
 
-The roster is **data**, not code. govstruct owns the governance record; railyard
-owns the operational record; they meet at `repo` plus `role`/`tier`.
+The roster is **data**, not code. govstruct owns the governance record; railyard owns the operational record; they meet at `repo` plus `role`/`tier`.
 
 ## 3. Scope (draft)
 - mint, cut, create, update, push, track, download
@@ -61,16 +41,14 @@ owns the operational record; they meet at `repo` plus `role`/`tier`.
 - a web interface later
 
 ## 4. Open questions
-- What is the first end-to-end flow (a site minted by coreforge, stamped by
-  monoforge, tracked here)?
+- What is the first end-to-end flow (a site minted by coreforge, stamped by monoforge, tracked here)?
 - Deploy target for railyard's own site?
 
 ---
 
 ## 5. The meeting with govstruct (the same roster, two sides)
 
-railyard's `mounts/state.json` and govstruct's `apps.json` are the **same roster
-seen from two sides** (govstruct PRD section 3.3):
+railyard's `mounts/state.json` and govstruct's `apps.json` are the **same roster seen from two sides** (govstruct PRD section 3.3):
 
     govstruct's apps.json          railyard's mounts/state.json
       who the member IS      <->     where the member's bytes COME FROM
@@ -84,24 +62,15 @@ seen from two sides** (govstruct PRD section 3.3):
 | who is a member, what is its role, is it live | govstruct (the governance record) |
 | where does its staged payload live, which tier, what boot bytes | railyard (the operational record) |
 
-Neither is authoritative for the other's field. govstruct does not know how a
-tar is cut; railyard does not know whether a member is `Live` or `Backburner`.
-They meet at `repo` + `tier`/`role`, and a **disagreement is drift** govstruct's
-doctor refuses (the home-drift rule, govstruct PRD section 16.6).
+Neither is authoritative for the other's field. govstruct does not know how a tar is cut; railyard does not know whether a member is `Live` or `Backburner`. They meet at `repo` + `tier`/`role`, and a **disagreement is drift** govstruct's doctor refuses (the home-drift rule, govstruct PRD section 16.6).
 
 ### The home field
 
-govstruct's manifest gains a `home` field naming the member's **ferry authority**
-(which factory owns its staging tree and bytes). railyard is the `home` for the
-mounts it holds. When a member's factory moves (gistory -> railyard, govstruct
-PRD section 16.6), the `home` flips and the doctor refuses the double-claim until
-the old registry retires its entry.
+govstruct's manifest gains a `home` field naming the member's **ferry authority** (which factory owns its staging tree and bytes). railyard is the `home` for the mounts it holds. When a member's factory moves (gistory -> railyard, govstruct PRD section 16.6), the `home` flips and the doctor refuses the double-claim until the old registry retires its entry.
 
 ## 6. The stamp loop (agent-minted repos)
 
-The owner wants a **vant agent to stamp** - mint a repo from the forges and
-register it - the way a human does at the railyard. Today the composer is
-human-driven; this section designs the agent face (govstruct PRD section 16.9).
+The owner wants a **vant agent to stamp** - mint a repo from the forges and register it - the way a human does at the railyard. Today the composer is human-driven; this section designs the agent face (govstruct PRD section 16.9).
 
     vant agent --door verb--> railyard --> monoforge new --> coreforge rig
          ^                        |              |
@@ -111,20 +80,14 @@ human-driven; this section designs the agent face (govstruct PRD section 16.9).
 
 The flow, each step riding a gate that already exists:
 
-1. **Mint** - railyard runs `monoforge new`; the tree is born with `FORGE-TODO`
-   slots, which are **failures, not warnings** (monoforge's law).
-2. **Doctor** - `monoforge doctor` refuses while any slot is unfilled. An agent
-   cannot stamp a placeholder.
-3. **Register** - on green, railyard writes the mount entry and govstruct's
-   manifest gains the member row.
-4. **Verify** - `govstruct doctor --suite` re-checks the new member like any
-   other. **A stamp the suite refuses is not a member**, however green monoforge
-   called it - two independent gates.
+1. **Mint** - railyard runs `monoforge new`; the tree is born with `FORGE-TODO` slots, which are **failures, not warnings** (monoforge's law).
+2. **Doctor** - `monoforge doctor` refuses while any slot is unfilled. An agent cannot stamp a placeholder.
+3. **Register** - on green, railyard writes the mount entry and govstruct's manifest gains the member row.
+4. **Verify** - `govstruct doctor --suite` re-checks the new member like any other. **A stamp the suite refuses is not a member**, however green monoforge called it - two independent gates.
 
 ### The door (the agent-facing verb family)
 
-railyard exposes its verbs over the same door pattern vant uses (typed refusals,
-honest absence, no sockets - the family's in-process law). The first verbs:
+railyard exposes its verbs over the same door pattern vant uses (typed refusals, honest absence, no sockets - the family's in-process law). The first verbs:
 
 | verb | class | does |
 |---|---|---|
@@ -133,36 +96,25 @@ honest absence, no sockets - the family's in-process law). The first verbs:
 | `railyard_stamp` | write | mint -> doctor -> lock -> register, refused typed at every gate |
 | `railyard_ferry` | write | cut a payload in the old home, land it in the new (the delegation) |
 
-A `railyard_stamp` that reaches step 2 with an unfilled slot refuses **typed**,
-naming the slot - it never writes a half-born mount silently.
+A `railyard_stamp` that reaches step 2 with an unfilled slot refuses **typed**, naming the slot - it never writes a half-born mount silently.
 
 ## 7. The rename lands here first
 
-The member `flowforge` is renamed **coreforge** (govstruct PRD section 16.5). The
-rename's blast radius includes this repo: `mounts/state.json` (`"flowforge"`,
-`"tree": "flowforge-staging/"`, `"repo": "dhaupin/flowforge"`), `factory.json`,
-and every prose mention. **railyard's registry is where the operational half of
-the rename lands** - the tree and repo move, and the mount id changes.
+The member `flowforge` is renamed **coreforge** (govstruct PRD section 16.5). The rename's blast radius includes this repo: `mounts/state.json` (`"flowforge"`, `"tree": "flowforge-staging/"`, `"repo": "dhaupin/flowforge"`), `factory.json`, and every prose mention. **railyard's registry is where the operational half of the rename lands** - the tree and repo move, and the mount id changes.
 
-This is the first real test of the door: a rename is a `railyard_ferry` (the
-payload moves to the new tree) plus a mount-id change, and govstruct's doctor
-refuses the window where both names exist.
+This is the first real test of the door: a rename is a `railyard_ferry` (the payload moves to the new tree) plus a mount-id change, and govstruct's doctor refuses the window where both names exist.
 
 ## 8. The battery gains the new laws
 
-`scripts/check-railyard.cjs` already validates `factory.json` and
-`mounts/state.json` (shape, tiers, public boot READMEs, dash law, version truth).
-The new sections add checks, each with a fixture that breaks it (house rule 5):
+`scripts/check-railyard.cjs` already validates `factory.json` and `mounts/state.json` (shape, tiers, public boot READMEs, dash law, version truth). The new sections add checks, each with a fixture that breaks it (house rule 5):
 
-- a mount id that collides with a govstruct member id under a different repo =
-  drift;
+- a mount id that collides with a govstruct member id under a different repo = drift;
 - a `flowforge`/`coreforge` split (both present) = a rename in progress, refused;
 - a registered mount with no landed payload is a **state**, reported, not a fail.
 
 ## 8.5 The ecosystem gaps that land here
 
-govstruct's gap list (govstruct PRD section 18) names twelve; four of them are
-railyard's to answer, because railyard is the **write side** of the roster.
+govstruct's gap list (govstruct PRD section 18) names twelve; four of them are railyard's to answer, because railyard is the **write side** of the roster.
 
 | gap | what railyard owes | section |
 |---|---|---|
@@ -174,72 +126,40 @@ railyard's to answer, because railyard is the **write side** of the roster.
 | **G14** audit ledger | every railyard action (stamp, mount, cut) appends one chained ledger entry; the grant spend is a row | 8.6 |
 | **G15** source consistency | the stamp gate runs the S7 source packs, so a repo minted here is **born consistent** (tests, hygiene, naming, style, comment presence) | 8.7 |
 
-The pair that matters most is **G1 + G5**: they are what make an agent-minted
-repo safe. A stamp that opens a PR (G1) and spends only a scoped grant (G5) is a
-write that a human reviews and a ledger records - the machine is governed exactly
-like a person.
+The pair that matters most is **G1 + G5**: they are what make an agent-minted repo safe. A stamp that opens a PR (G1) and spends only a scoped grant (G5) is a write that a human reviews and a ledger records - the machine is governed exactly like a person.
 
 ### The stamp receipt (G1 + G5 together)
 
-A stamp is slow and multi-gate, so it returns a **receipt id** and the agent
-polls (the traveler shape, section 6). The receipt carries:
+A stamp is slow and multi-gate, so it returns a **receipt id** and the agent polls (the traveler shape, section 6). The receipt carries:
 
 - the mount id, the tier, the tree, and the repo it will register;
 - the gate verdicts (`monoforge doctor`, then `govstruct doctor --suite`);
-- the **grant** it spent (kind + scope + the ledger row), so the credential is
-  auditable after the fact;
+- the **grant** it spent (kind + scope + the ledger row), so the credential is auditable after the fact;
 - the refusal code if any gate refused (G10), typed and nameable.
 
-A receipt with an unspent grant and a green suite is a landed member. A receipt
-with a refused gate is a typed refusal, and **nothing was written** - the PR was
-never opened.
+A receipt with an unspent grant and a green suite is a landed member. A receipt with a refused gate is a typed refusal, and **nothing was written** - the PR was never opened.
 
 ## 8.6 The fleet meter and the ledger (G13, G14)
 
-govstruct's case study 16.10 measured the fleet and found drift everywhere: 23 of
-35 repos with no engines floor, four floors where they exist, `poststruct`
-declared by no repo, CI ranging from 0 to 22 workflows. Railyard is where that
-meter runs at fleet scale - it already knows every mount, so it is the natural
-place to point the meter.
+govstruct's case study 16.10 measured the fleet and found drift everywhere: 23 of 35 repos with no engines floor, four floors where they exist, `poststruct` declared by no repo, CI ranging from 0 to 22 workflows. Railyard is where that meter runs at fleet scale - it already knows every mount, so it is the natural place to point the meter.
 
-- **The fleet meter (G13).** `railyard doctor --fleet` walks every mount, reads
-  each repo's live surfaces (engines, pins, workflows, lockfile, published
-  version), and prints one page of drift. The per-repo `govstruct doctor` stays
-  the authority; railyard is the fleet-scale reader.
-- **The audit ledger (G14).** Every railyard action appends one entry to the
-  chain (govstruct PRD 19): a stamp, a mount, a cut. The entry points at the
-  receipt the action already produced - the stamp receipt, the grant spend - and
-  chains to the prior hash. `railyard audit verify` and `govstruct audit verify`
-  read the same shape, so a stranger verifies the yard's history offline.
+- **The fleet meter (G13).** `railyard doctor --fleet` walks every mount, reads each repo's live surfaces (engines, pins, workflows, lockfile, published version), and prints one page of drift. The per-repo `govstruct doctor` stays the authority; railyard is the fleet-scale reader.
+- **The audit ledger (G14).** Every railyard action appends one entry to the chain (govstruct PRD 19): a stamp, a mount, a cut. The entry points at the receipt the action already produced - the stamp receipt, the grant spend - and chains to the prior hash. `railyard audit verify` and `govstruct audit verify` read the same shape, so a stranger verifies the yard's history offline.
 
-The loop railyard already runs - **meter, refuse, migrate, record** - is the
-golden case (govstruct PRD 16.10) with the yard as the operator's console.
+The loop railyard already runs - **meter, refuse, migrate, record** - is the golden case (govstruct PRD 16.10) with the yard as the operator's console.
 
 ## 8.7 Source consistency at stamp time (G15)
 
-govstruct ruled that source-level consistency is a **pack, not a fifth app**
-(govstruct PRD 16.11): five `check` packs under surface S7 - tests, hygiene,
-naming, style, comment presence. Railyard is where they run at **stamp time**,
-and that is the whole point of the two-tier model:
+govstruct ruled that source-level consistency is a **pack, not a fifth app** (govstruct PRD 16.11): five `check` packs under surface S7 - tests, hygiene, naming, style, comment presence. Railyard is where they run at **stamp time**, and that is the whole point of the two-tier model:
 
-- a repo minted through the yard is **born consistent** - the S7 packs are part
-  of the stamp gate, alongside `monoforge doctor` and `govstruct doctor`;
-- a repo that later drifts is caught at **meter time** (`railyard doctor --fleet`,
-  section 8.6) - the same packs, the same verdicts;
-- **tone is not here.** The comment pack checks presence only; voice is
-  poststruct's leg (govstruct PRD 16.11). The yard enforces structure, never
-  style opinion - the packs are data (govstruct PRD 11).
+- a repo minted through the yard is **born consistent** - the S7 packs are part of the stamp gate, alongside `monoforge doctor` and `govstruct doctor`;
+- a repo that later drifts is caught at **meter time** (`railyard doctor --fleet`, section 8.6) - the same packs, the same verdicts;
+- **tone is not here.** The comment pack checks presence only; voice is poststruct's leg (govstruct PRD 16.11). The yard enforces structure, never style opinion - the packs are data (govstruct PRD 11).
 
-So the yard's promise grows from "mints a correct repo" to "mints a correct,
-**consistent** repo" - the pattern enforced at birth, not hoped for after.
+So the yard's promise grows from "mints a correct repo" to "mints a correct, **consistent** repo" - the pattern enforced at birth, not hoped for after.
 
 ## 9. Open questions
-- Does the door live in railyard (a verb family) or in vant (a connector that
-  calls railyard's CLI)? Lean: **both** - railyard owns the verbs, vant owns the
-  connector that speaks them (govstruct PRD section 16.8).
-- Is the stamp loop synchronous (an agent waits) or a job (an agent polls a
-  receipt)? Lean: **a job** - a stamp is slow and multi-gate, so it returns a
-  receipt id and the agent polls, the same shape as a traveler.
-- What is the first end-to-end flow (a site minted by coreforge, stamped by
-  monoforge, tracked here)?
+- Does the door live in railyard (a verb family) or in vant (a connector that calls railyard's CLI)? Lean: **both** - railyard owns the verbs, vant owns the connector that speaks them (govstruct PRD section 16.8).
+- Is the stamp loop synchronous (an agent waits) or a job (an agent polls a receipt)? Lean: **a job** - a stamp is slow and multi-gate, so it returns a receipt id and the agent polls, the same shape as a traveler.
+- What is the first end-to-end flow (a site minted by coreforge, stamped by monoforge, tracked here)?
 - Deploy target for railyard's own site?

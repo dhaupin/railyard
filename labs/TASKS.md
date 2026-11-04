@@ -2,25 +2,12 @@
 
 ## 2026-10-29 - session: the railyard skeleton
 
-Owner created dhaupin/railyard (private) and asked for the skeleton: the
-`mounts/{public,private,local}` registry, a commented gitignore, `factory.json`,
-and a PRD stub.
+Owner created dhaupin/railyard (private) and asked for the skeleton: the `mounts/{public,private,local}` registry, a commented gitignore, `factory.json`, and a PRD stub.
 
-- **Receipts read** (dhaupin/gistory@main): `mounts/README.md` (the three tiers,
-  the `boot/` carry folders, the "mounts/ holds PAYLOADS only" contract),
-  `mounts/state.json` (`"tiers": ["public","private","local"]`; monoforge +
-  poststruct registered public), and `mounts/public/monoforge/boot/README.md`.
-- **Scaffolded** the skeleton: `factory.json` (0.9.0), `mounts/README.md`,
-  `mounts/state.json` (flowforge + monoforge as the first two public mounts),
-  `mounts/public/<mount>/boot/README.md`, `mounts/{private,local}/.gitkeep`, and
-  `.gitignore` with the `private/` + `local/` lines written but COMMENTED (all
-  three tiers visible while the spec is young - owner call). Plus README, AGENTS,
-  CHANGELOG, LICENSE, and the PRD stub.
-- **No payloads yet.** The mounts are registered, not landed. The flowforge and
-  monoforge trees arrive by ferry; monoforge's move out of gistory is the owner's
-  next step (an agent cuts the tar, railyard receives it).
-- **Next:** land the monoforge payload (owner-driven tar), then start flowforge
-  Phase 1 (split tool from site).
+- **Receipts read** (dhaupin/gistory@main): `mounts/README.md` (the three tiers, the `boot/` carry folders, the "mounts/ holds PAYLOADS only" contract), `mounts/state.json` (`"tiers": ["public","private","local"]`; monoforge + poststruct registered public), and `mounts/public/monoforge/boot/README.md`.
+- **Scaffolded** the skeleton: `factory.json` (0.9.0), `mounts/README.md`, `mounts/state.json` (flowforge + monoforge as the first two public mounts), `mounts/public/<mount>/boot/README.md`, `mounts/{private,local}/.gitkeep`, and `.gitignore` with the `private/` + `local/` lines written but COMMENTED (all three tiers visible while the spec is young - owner call). Plus README, AGENTS, CHANGELOG, LICENSE, and the PRD stub.
+- **No payloads yet.** The mounts are registered, not landed. The flowforge and monoforge trees arrive by ferry; monoforge's move out of gistory is the owner's next step (an agent cuts the tar, railyard receives it).
+- **Next:** land the monoforge payload (owner-driven tar), then start flowforge Phase 1 (split tool from site).
 
 ---
 
@@ -46,173 +33,86 @@ Promoted `staging` to `main` (fast-forward - `main` held only the skeleton and t
 
 ### 2026-10-29 - session: the PRD grows the govstruct meeting + the stamp loop
 
-Owner asked railyard's PRD to be updated with the case studies as the family
-converges. Two sections land, plus a rename note.
+Owner asked railyard's PRD to be updated with the case studies as the family converges. Two sections land, plus a rename note.
 
-- **Receipts read** (dhaupin/govstruct@main): `labs/prd-govstruct.md` sections
-  3.3 (the composer), 16.5 (the flowforge -> coreforge rename), 16.6 (the
-  gistory -> railyard factory delegation), 16.8 (the vant handshake), 16.9
-  (vant stamps through railyard). Verified against the code, not the docs.
-- **Section 5 - the govstruct meeting.** railyard's `mounts/state.json` and
-  govstruct's `apps.json` are the same roster from two sides, meeting at
-  `repo` + `tier`/`role`. The division of labour is stated (govstruct owns
-  identity, railyard owns payload), plus the `home` field and the home-drift
-  rule.
-- **Section 6 - the stamp loop.** The agent face: mint -> doctor -> lock ->
-  register, with the door verb family (`railyard_mount_list`,
-  `railyard_mount_status`, `railyard_stamp`, `railyard_ferry`). A stamp that
-  hits an unfilled `FORGE-TODO` slot refuses typed.
-- **Section 7 - the rename lands here first.** The flowforge -> coreforge rename
-  moves this registry's operational half (tree, repo, mount id).
-- **Section 8 - the battery gains the new laws** (drift, rename-in-progress,
-  registered-but-unlanded is a state). Fixtures to follow when the checks land.
+- **Receipts read** (dhaupin/govstruct@main): `labs/prd-govstruct.md` sections 3.3 (the composer), 16.5 (the flowforge -> coreforge rename), 16.6 (the gistory -> railyard factory delegation), 16.8 (the vant handshake), 16.9 (vant stamps through railyard). Verified against the code, not the docs.
+- **Section 5 - the govstruct meeting.** railyard's `mounts/state.json` and govstruct's `apps.json` are the same roster from two sides, meeting at `repo` + `tier`/`role`. The division of labour is stated (govstruct owns identity, railyard owns payload), plus the `home` field and the home-drift rule.
+- **Section 6 - the stamp loop.** The agent face: mint -> doctor -> lock -> register, with the door verb family (`railyard_mount_list`, `railyard_mount_status`, `railyard_stamp`, `railyard_ferry`). A stamp that hits an unfilled `FORGE-TODO` slot refuses typed.
+- **Section 7 - the rename lands here first.** The flowforge -> coreforge rename moves this registry's operational half (tree, repo, mount id).
+- **Section 8 - the battery gains the new laws** (drift, rename-in-progress, registered-but-unlanded is a state). Fixtures to follow when the checks land.
 - **Next:** land the monoforge payload (owner-driven tar), then the door verbs.
 
 ---
 
 ### 2026-10-29 - session: the ecosystem gaps land in the PRD
 
-Owner asked every gap to be captured in the PRDs. govstruct's twelve gaps
-(section 18) are folded into govstruct's normative sections; four of them are
-railyard's to answer, so section 8.5 names them.
+Owner asked every gap to be captured in the PRDs. govstruct's twelve gaps (section 18) are folded into govstruct's normative sections; four of them are railyard's to answer, so section 8.5 names them.
 
-- **Receipts read** (dhaupin/govstruct@main): `labs/prd-govstruct.md` section 18
-  (the twelve gaps), section 6.5 (the write path), section 10 S6 (credential
-  delegation), section 6.4 (the refusal vocabulary), section 5.1 (the roll-up
-  cache contract).
-- **Section 8.5 - the gaps that land here.** G1 (a stamp opens a PR, never
-  commits to main), G5 (a stamp spends a scoped single-use grant, logged), G10
-  (railyard's refusals are registered codes), G12 (railyard reads govstruct's
-  versioned roll-up, never a copy).
-- **The stamp receipt.** A stamp returns a receipt id; the agent polls. The
-  receipt carries the mount, the gate verdicts, the spent grant, and the refusal
-  code if any gate refused.
+- **Receipts read** (dhaupin/govstruct@main): `labs/prd-govstruct.md` section 18 (the twelve gaps), section 6.5 (the write path), section 10 S6 (credential delegation), section 6.4 (the refusal vocabulary), section 5.1 (the roll-up cache contract).
+- **Section 8.5 - the gaps that land here.** G1 (a stamp opens a PR, never commits to main), G5 (a stamp spends a scoped single-use grant, logged), G10 (railyard's refusals are registered codes), G12 (railyard reads govstruct's versioned roll-up, never a copy).
+- **The stamp receipt.** A stamp returns a receipt id; the agent polls. The receipt carries the mount, the gate verdicts, the spent grant, and the refusal code if any gate refused.
 - **Next:** the door verbs (section 6), then the receipt shape.
 
 ---
 
 ### 2026-10-29 - session: the fleet meter and the audit ledger
 
-Owner asked two things: everything must be auditable, and the golden case is
-sanity-running a fleet. Both landed in govstruct first (G13, G14), then here.
+Owner asked two things: everything must be auditable, and the golden case is sanity-running a fleet. Both landed in govstruct first (G13, G14), then here.
 
-- **Receipts read** (dhaupin/govstruct@staging): `labs/prd-govstruct.md` section
-  16.10 (the fleet measured live: 23 of 35 repos with no engines floor, four
-  floors where they exist, poststruct in 0 repos, CI from 0 to 22 workflows),
-  section 19 (the audit ledger).
-- **Section 8.6 - the meter and the ledger.** `railyard doctor --fleet` reads
-  every mount and prints one page of drift (G13); every railyard action appends
-  one chained ledger entry, pointing at the receipt it already produced (G14).
-- **The loop the yard already runs** - meter, refuse, migrate, record - is the
-  golden case (govstruct 16.10) with the yard as the operator console.
+- **Receipts read** (dhaupin/govstruct@staging): `labs/prd-govstruct.md` section 16.10 (the fleet measured live: 23 of 35 repos with no engines floor, four floors where they exist, poststruct in 0 repos, CI from 0 to 22 workflows), section 19 (the audit ledger).
+- **Section 8.6 - the meter and the ledger.** `railyard doctor --fleet` reads every mount and prints one page of drift (G13); every railyard action appends one chained ledger entry, pointing at the receipt it already produced (G14).
+- **The loop the yard already runs** - meter, refuse, migrate, record - is the golden case (govstruct 16.10) with the yard as the operator console.
 - **Next:** the door verbs (section 6), then the receipt shape, then the meter.
 
 ---
 
 ### 2026-10-29 - session: source consistency (G15)
 
-Owner: a variety of agents and platforms built on Creadev repos, so there is no
-testing, hygiene, style, naming, namespace, comments, or tone consistency. Asked
-whether govstruct can enforce it without a fifth packs-based app.
+Owner: a variety of agents and platforms built on Creadev repos, so there is no testing, hygiene, style, naming, namespace, comments, or tone consistency. Asked whether govstruct can enforce it without a fifth packs-based app.
 
-- **Receipts read** (dhaupin/govstruct@staging): `labs/prd-govstruct.md` section
-  16.11 (the ruling: a pack, not an app), section 11 (check-profile packs), section
-  10 S7 (the five source packs).
-- **Section 8.7 - source consistency at stamp time.** The S7 packs (tests,
-  hygiene, naming, style, comment presence) run in the stamp gate, so a repo
-  minted here is born consistent. Meter time (section 8.6) catches later drift.
-- **Tone is not the yard's.** The comment pack checks presence only; voice is
-  poststruct's leg. The yard enforces structure, never style opinion.
+- **Receipts read** (dhaupin/govstruct@staging): `labs/prd-govstruct.md` section 16.11 (the ruling: a pack, not an app), section 11 (check-profile packs), section 10 S7 (the five source packs).
+- **Section 8.7 - source consistency at stamp time.** The S7 packs (tests, hygiene, naming, style, comment presence) run in the stamp gate, so a repo minted here is born consistent. Meter time (section 8.6) catches later drift.
+- **Tone is not the yard's.** The comment pack checks presence only; voice is poststruct's leg. The yard enforces structure, never style opinion.
 - **Next:** the door verbs (section 6), then the receipt shape, then the meter.
-
 
 ---
 
 ### 2026-11-04 - session: the family release-parity pass (the green tag + the nine lanes)
 
-Continued the family release prep in `/workspace/family` after the previous
-conversation broke. Two threads: move the v1.0.0 tag so the first OIDC cut
-re-runs green, and audit the rest of the family's publish lanes for parity
-with the four just-released packages (poststruct, govstruct, monoforge,
-gistory-sync). Canon is eyestruct's proven shape ("the repo-cut release
-ladder v2"), which the other eight adopted by citation.
+Continued the family release prep in `/workspace/family` after the previous conversation broke. Two threads: move the v1.0.0 tag so the first OIDC cut re-runs green, and audit the rest of the family's publish lanes for parity with the four just-released packages (poststruct, govstruct, monoforge, gistory-sync). Canon is eyestruct's proven shape ("the repo-cut release ladder v2"), which the other eight adopted by citation.
 
-- **monoforge - the tag goes green.** The 1.0.0 cut published on the tag
-  push, then verify failed on a later workflow bug (the verify allow-list
-  had not tracked the profiles refactor). Re-firing the tag could not go
-  green while the publish step insisted on minting 1.0.0 again (npm refuses
-  "cannot publish over the previously published version"), so the lane gained
-  prestruct's idempotency guard: read the registry for the packaged version,
-  skip the publish when it is already served. Then the tag moved
-  (`7fa2c1e` -> `cb2afb6`, delete + re-push) and the run went green end to
-  end. One trap found on the way: deleting a tag turns its GH release into a
-  DRAFT, and `gh api .../releases/tags/` 404s on a draft, so the orphaned
-  draft had to be deleted before the release job could re-mint the object.
-- **prestruct - the outlier.** Its lane floated `actions/*@v7` refs (the
-  family law is "pins, never floats", packstruct#69) and carried a
-  registry-url the canon lanes do not. Pinned every ref and dropped the
-  registry-url, then re-cut v1.2.0 through the corrected lane: green, and the
-  release object now carries `prestruct-1.2.0.tgz`. Verified the served
-  tarball matches main's `npm pack` first, so moving the tag was honest.
-- **freestruct - the stuck cut.** v1.2.0 published, but the release never
-  received its served-tarball asset, so verify stayed red. Same guard, same
-  tag re-cut: green, asset attached.
-- **The guard everywhere.** Added the same idempotency guard to crashtest,
-  eyestruct, govstruct, gistory, packstruct, and poststruct, so every lane in
-  the family re-fires green instead of failing red on an already-published
-  version.
-- **Pins everywhere.** The nine lanes' release jobs were already SHA-pinned;
-  their docs/ci/test lanes still floated version tags. Pinned every ref
-  across the family (crashtest, freestruct, gistory) with the "# vN" comment.
-  freestruct's battery had a leg that read the floating `@vN` form for
-  `actions/cache`, so it was updated to read the major from the comment (and
-  still accept the floating form, so the leg keeps its teeth).
-- **crashtest - the last lane drift.** Dropped its registry-url and moved its
-  install to `npm ci` (lockfile tracked and in sync), matching the canon.
-- **Still open (owner call), not touched:** eyestruct and packstruct each
-  carry a dated, documented 1.1.0 in-tree that was never tagged or published
-  (registry latest stays 1.0.0); eyestruct's v1.0.0 release object predates
-  the asset-attach step and so carries no asset. Both want an explicit
-  decision before the next cut, not a silent agent move.
+- **monoforge - the tag goes green.** The 1.0.0 cut published on the tag push, then verify failed on a later workflow bug (the verify allow-list had not tracked the profiles refactor). Re-firing the tag could not go green while the publish step insisted on minting 1.0.0 again (npm refuses "cannot publish over the previously published version"), so the lane gained prestruct's idempotency guard: read the registry for the packaged version, skip the publish when it is already served. Then the tag moved (`7fa2c1e` -> `cb2afb6`, delete + re-push) and the run went green end to end. One trap found on the way: deleting a tag turns its GH release into a DRAFT, and `gh api .../releases/tags/` 404s on a draft, so the orphaned draft had to be deleted before the release job could re-mint the object.
+- **prestruct - the outlier.** Its lane floated `actions/*@v7` refs (the family law is "pins, never floats", packstruct#69) and carried a registry-url the canon lanes do not. Pinned every ref and dropped the registry-url, then re-cut v1.2.0 through the corrected lane: green, and the release object now carries `prestruct-1.2.0.tgz`. Verified the served tarball matches main's `npm pack` first, so moving the tag was honest.
+- **freestruct - the stuck cut.** v1.2.0 published, but the release never received its served-tarball asset, so verify stayed red. Same guard, same tag re-cut: green, asset attached.
+- **The guard everywhere.** Added the same idempotency guard to crashtest, eyestruct, govstruct, gistory, packstruct, and poststruct, so every lane in the family re-fires green instead of failing red on an already-published version.
+- **Pins everywhere.** The nine lanes' release jobs were already SHA-pinned; their docs/ci/test lanes still floated version tags. Pinned every ref across the family (crashtest, freestruct, gistory) with the "# vN" comment. freestruct's battery had a leg that read the floating `@vN` form for `actions/cache`, so it was updated to read the major from the comment (and still accept the floating form, so the leg keeps its teeth).
+- **crashtest - the last lane drift.** Dropped its registry-url and moved its install to `npm ci` (lockfile tracked and in sync), matching the canon.
+- **Still open (owner call), not touched:** eyestruct and packstruct each carry a dated, documented 1.1.0 in-tree that was never tagged or published (registry latest stays 1.0.0); eyestruct's v1.0.0 release object predates the asset-attach step and so carries no asset. Both want an explicit decision before the next cut, not a silent agent move.
 
-**Receipts:** the nine `publish.yml` lanes; `scripts/verify-release.cjs`
-byte-identical across all nine; `packstruct/scripts/check-action-pins.cjs`
-PASS on all nine (was FAIL on four).
+**Receipts:** the nine `publish.yml` lanes; `scripts/verify-release.cjs` byte-identical across all nine; `packstruct/scripts/check-action-pins.cjs` PASS on all nine (was FAIL on four).
 
 ---
 
 ### 2026-11-04 - session: the prose-flow sweep across the nine lanes
 
-Owner asked the whole family to adopt the "living prose surfaces" convention
-(flowing prose, not hard-wrapped) across README/AGENTS/CHANGELOG/labs memory,
-and to make release-announcement coverage consistent. Continued in
-`/workspace/family`; all nine repos carry the change, committed, not pushed.
+Owner asked the whole family to adopt the "living prose surfaces" convention (flowing prose, not hard-wrapped) across README/AGENTS/CHANGELOG/labs memory, and to make release-announcement coverage consistent. Continued in `/workspace/family`; all nine repos carry the change, committed, not pushed.
 
-- **The prose-flow tool goes family-wide.** `scripts/unwrap-prose.cjs` existed
-  only in some repos and in three different revisions. Unified all nine copies
-  plus the monoforge template (`templates/monoforge/scripts/`) to the hardened
-  reference: frontmatter only at file start, indented code and HTML blocks kept
-  verbatim, thematic breaks flush the buffer. govstruct and the monoforge
-  template had no copy at all; they have one now.
-- **The law is written where agents read it.** Added a "Prose flow" bullet to
-  all nine `AGENTS.md` (crashtest already had its section). A stamped repo now
-  inherits it through the monoforge template's AGENTS.md.
-- **The sweep.** Unwrapped hard-wrapped prose across every living surface: the
-  docs site (`docs/`), root README/AGENTS/DEPLOY/MANIFEST/LEGAL/CONTENT, the
-  pack READMEs, and the living `labs/` notes. Left alone, on purpose: dated
-  lab receipts, the byte-exact refusal corpora (`cmp`-verified), the golden
-  fixtures, and packstruct's normative `spec/SPEC.md` history. The family rule
-  is explicit: dated history keeps its era wording.
-- **Announcement coverage closed.** Added the missing 0.9.0 posts (freestruct,
-  prestruct) and prestruct's discussions index (it had none); wired nav.yml
-  and the changelog; cleared the stale draft/tag-pending markers now that
-  those versions are live on npm. Every repo's index rows now match its
-  announcement files one to one.
-- **The receipts.** All nine `npm test` batteries PASS; every docs audit and
-  language gate PASS; railyard's own battery PASS. Changes committed in each
-  repo on its working branch, nothing pushed.
+- **The prose-flow tool goes family-wide.** `scripts/unwrap-prose.cjs` existed only in some repos and in three different revisions. Unified all nine copies plus the monoforge template (`templates/monoforge/scripts/`) to the hardened reference: frontmatter only at file start, indented code and HTML blocks kept verbatim, thematic breaks flush the buffer. govstruct and the monoforge template had no copy at all; they have one now.
+- **The law is written where agents read it.** Added a "Prose flow" bullet to all nine `AGENTS.md` (crashtest already had its section). A stamped repo now inherits it through the monoforge template's AGENTS.md.
+- **The sweep.** Unwrapped hard-wrapped prose across every living surface: the docs site (`docs/`), root README/AGENTS/DEPLOY/MANIFEST/LEGAL/CONTENT, the pack READMEs, and the living `labs/` notes. Left alone, on purpose: dated lab receipts, the byte-exact refusal corpora (`cmp`-verified), the golden fixtures, and packstruct's normative `spec/SPEC.md` history. The family rule is explicit: dated history keeps its era wording.
+- **Announcement coverage closed.** Added the missing 0.9.0 posts (freestruct, prestruct) and prestruct's discussions index (it had none); wired nav.yml and the changelog; cleared the stale draft/tag-pending markers now that those versions are live on npm. Every repo's index rows now match its announcement files one to one.
+- **The receipts.** All nine `npm test` batteries PASS; every docs audit and language gate PASS; railyard's own battery PASS. Changes committed in each repo on its working branch, nothing pushed.
 
-**Still open (owner call), not touched:** railyard itself is outside the
-nine-repo sweep, so its own prose is still hard-wrapped and it carries no
-prose-flow law. Bring it in on the next pass if the convention is meant to
-cover the yard too.
+**Still open (owner call), not touched:** railyard itself is outside the nine-repo sweep, so its own prose is still hard-wrapped and it carries no prose-flow law. Bring it in on the next pass if the convention is meant to cover the yard too.
+
+---
+
+### 2026-11-04 - session: railyard takes the family canon it can carry
+
+The owner asked railyard and flowforge/coreforge to join the nine-repo parity pass (prose + CI/publish/release/phone), then issues filed on vant and creadev. railyard is a service, not an npm package, so the tarball lane does not apply - but two pieces of the canon do.
+
+- **Pins, never floats.** `scripts/check-action-pins.cjs` landed byte-identical with packstruct's guard (packstruct#69), with its self-test (`scripts/check-action-pins.test.cjs`, both ways: a floating `@vN`/branch/`docker://` ref fails, a SHA-pinned ref passes, and the live tree is fully pinned - 2 refs, 1 workflow). Wired into `.github/workflows/test.yml` beside the battery.
+- **Prose flow.** `scripts/unwrap-prose.cjs` landed (the hardened canon, byte-identical across the family) and house rule 6 in `AGENTS.md` names the convention. Living prose flowed across README/AGENTS/CHANGELOG/labs/mounts (TASKS 181 -> 70 non-blank lines, prd 191 -> 111, mounts README 34 -> 17, and the two boot READMEs).
+- **What is deliberately NOT adopted:** the OIDC publish / release / phone-ship lane. railyard carries no `package.json` and mints no tarball, so there is nothing for that lane to cut; the AGENTS.md "Release" section now says so plainly. railyard's release surface stays `factory.json` + `CHANGELOG.md`.
+- **Receipts:** `node scripts/check-railyard.cjs` PASS (8 markdown files scanned); `node scripts/check-railyard.test.cjs` PASS; `node scripts/check-action-pins.cjs` PASS; `node scripts/check-action-pins.test.cjs` 8/8 PASS.
+- **No version bump** (0.9.0 = 0.9.0); a tooling-parity pass.

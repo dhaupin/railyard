@@ -9,6 +9,12 @@ name: test
 # (dhaupin/eyestruct@4e2b552 .github/workflows/test.yml) and the staging
 # rule (dhaupin/poststruct#32): staging is the permanent integration branch,
 # CI covers BOTH branches.
+#
+# The family canon railyard adopts (it carries no npm toolchain, so the OIDC
+# publish / release / phone-ship lane - which mints an npm tarball - does not
+# apply): the pins-never-float guard (`scripts/check-action-pins.cjs`, the
+# packstruct#69 rule) and the flowing-prose convention (`scripts/unwrap-prose.cjs`
+# + the AGENTS.md prose-flow law).
 on:
   push:
     branches: [main, staging]
@@ -39,3 +45,12 @@ jobs:
       # asserts each law bites, so a green run above means something.
       - name: Self-test the validator
         run: node scripts/check-railyard.test.cjs
+
+      # The family pins-never-float guard (packstruct#69): every workflow
+      # `uses:` must name a 40-hex commit SHA, never a floating @vN/branch.
+      - name: Action pins (pins, never floats)
+        run: node scripts/check-action-pins.cjs
+
+      # Its own battery: a floating ref must fail, a pinned ref must pass.
+      - name: Self-test the pin guard
+        run: node scripts/check-action-pins.test.cjs
