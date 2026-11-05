@@ -194,3 +194,19 @@ The forges did the work; railyard routes it. Two threads this session: close the
 - **Hard constraint held:** coreforge stays `0.9.0`; **v1.0.0 was NOT cut**.
 - **Receipts:** railyard `node scripts/check-npm-tracking.cjs` PASS (offline) and PASS (`--live`, 10 packages confirmed); its self-test 9/9; coreforge `npm test` 107/107; eyestruct `npm run check` green (DOCS LINKS PASS); every docs lane green family-wide.
 - **No version bump** (0.9.0 = 0.9.0).
+
+---
+
+### 2026-11-04 - session: the coreforge parity sweep (link gate + ruby leg) + staging sync
+
+The forges do the work; railyard routes it. This session picked up the coreforge-parity follow-up and swept the family for the remaining issues.
+
+- **coreforge - the docs link gate had a family-wide blind spot: page-relative links.** The gate resolved `./x`/`../x` against the SOURCE tree, which always holds the file, so a served-broken link never bit. On a no-trailing-slash permalink page the browser reads `<baseurl>/foo` as a FILE and resolves the relative target one level off - a real 404 (the gistory/poststruct `discussions` break). `lib/gates/check-docs-links.cjs` now refuses the relative shape by name; this gate ships to every adopter via `coreforge check`. New `tests/docs-links.test.cjs` proves it bites. Receipts: `npm test` 111/111, `npm run check` green, `npm run lint:docs` 6/6. Pushed `c0124ef`.
+- **coreforge - the Ruby leg was two versions in one tree.** `test.yml` (and its `templates/adopter/` mirror) built docs on Ruby **3.2** while `docs-deploy.yml` and the Gemfile note run **3.4** (bigdecimal is a 3.4 bundled gem) - the exact drift the docs-lane consolidation removed, left stale in the battery. Both now build on 3.4, held by a new `tests/workflow-ruby-parity.test.cjs` law (every Ruby leg in the tree, dogfood + template, must declare ONE version). Receipts: `npm test` 112/112, `npm run check` green. Pushed `b732911` to main + staging.
+- **packstruct - the link gate had a copy-paste baseurl bug.** `scripts/check-docs-links.cjs` was still checking `/prestruct/` permalinks and naming `/prestruct` in the failure message - a leftover from the prestruct port. Corrected to `/packstruct` (the real baseurl) as a named `SITE_PREFIX` constant, alongside the page-relative refusal. Receipt: `npm run lint:docs` PASS (14 files). Pushed `7dc40cc`.
+- **eyestruct - the gate hardened + its own convention leg aligned.** `scripts/check-docs-links.cjs` refuses page-relative links (mirrors the gate canon); `tests/docs-links.test.js` was aligned - it had allowed explicit `./`/`../`, but the gate now refuses every relative target. Receipts: `npm test` 204/204, `npm run check` green (DOCS LINKS PASS, 27 files). Pushed `551d5c7` + `f17c2fb`.
+- **The staging sync.** freestruct and prestruct `staging` were fast-forward-behind `main` (3 and 2 commits) - the documented required step after a promotion. Fast-forwarded both; all ten in-scope repos now have `staging == main` (confirmed via `ls-remote`, the authoritative ref).
+- **The npms ledger re-verified.** `mounts/npm.json` matches the registry: 7 published at tree version, packstruct + eyestruct 1.1.0 dated in-tree / never cut (`pending`), coreforge never published (`held`). `node scripts/check-npm-tracking.cjs --live` PASS (10 packages confirmed).
+- **Hard constraint held:** coreforge stays `0.9.0`; **v1.0.0 was NOT cut**. The two open coreforge PRs (#38, #34) are stale owner branches (CONFLICTING) - left for the owner to close or rebase.
+- **Receipts:** every pushed commit's CI is green on `main` + `staging` (coreforge, eyestruct, packstruct); coreforge 112/112, eyestruct 204/204; railyard `check-npm-tracking` PASS (offline + live).
+- **No version bump** (0.9.0 = 0.9.0).
