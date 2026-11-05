@@ -210,3 +210,12 @@ The forges do the work; railyard routes it. This session picked up the coreforge
 - **Hard constraint held:** coreforge stays `0.9.0`; **v1.0.0 was NOT cut**. The two open coreforge PRs (#38, #34) are stale owner branches (CONFLICTING) - left for the owner to close or rebase.
 - **Receipts:** every pushed commit's CI is green on `main` + `staging` (coreforge, eyestruct, packstruct); coreforge 112/112, eyestruct 204/204; railyard `check-npm-tracking` PASS (offline + live).
 - **No version bump** (0.9.0 = 0.9.0).
+
+### 2026-11-04 (cont.) - the linkCheck holdout sweep
+
+The docs link-gate hardening left two repos whose config still had the parked `linkCheck: false` workaround (or a stale local engine behind the lane). Both were lifted on their own documented condition - "#32 ships in a pinned release" - and both were PROVEN against a real build, not asserted.
+
+- **prestruct** - the last `linkCheck: false` in the family. The note named its own lift condition; the lane pins freestruct 1.2.0, whose checker strips `basePath`, so the baseurl'd nav no longer false-fails. The local block was the repo's own `devDependencies.freestruct` resolving 1.1.0; bumped `^1.1.0` -> `^1.2.0`. Receipts: a real `jekyll build` (ruby:3.4) + the 1.2.0 `checkLinks` reports 0 broken (37 pages); `npm run gate` clean; `test:run` 373/373; docs lane green on main + staging. Pushed `8d3c129`.
+- **eyestruct** - config already said `linkCheck: true` (the earlier fix), but its `devDependencies.freestruct` still resolved 1.1.0 while the lane ran 1.2.0 - the same local/CI engine split. Aligned to `^1.2.0`. Receipts: `npm run check` green; `node --test tests/*.test.js` 204/204 (after a local `web/dist` rebuild - the gitignored artifact, not a code failure). Pushed `4fc96b5`.
+- **The family now has zero `linkCheck: false`** and no local/lane freestruct version split.
+- **npm ledger re-confirmed live:** `NPM TRACKING: PASS` (10 packages: 7 published, 2 pending, 1 held) - unchanged.
