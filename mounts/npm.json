@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-11-04",
+  "updated": "2026-11-05",
   "registry": "https://registry.npmjs.org",
   "note": "The published-version view of the struct family: one row per package, the tree version beside the registry latest. This is the fleet's publish ledger (PRD section 8.6, G13) - railyard reads it, the forges own their cuts. Refresh with `node scripts/check-npm-tracking.cjs --live`; validate offline in CI.",
   "packages": {
@@ -25,11 +25,12 @@
     "crashtest": {
       "repo": "dhaupin/crashtest",
       "tier": "public",
-      "tree": "1.2.0",
+      "tree": "1.3.0",
       "latest": "1.2.0",
       "versions": 6,
       "published": "2026-11-02",
-      "status": "published"
+      "status": "pending",
+      "note": "1.3.0 (engine speed #83, catalog guard #82, 3 library rows #79-#81) is dated in-tree and never cut (owner call); registry latest stays 1.2.0."
     },
     "packstruct": {
       "repo": "dhaupin/packstruct",
