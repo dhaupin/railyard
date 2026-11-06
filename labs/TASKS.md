@@ -445,3 +445,21 @@ Continuing the same day's work after the prior conversation broke: the owner ask
 **Artifacts verified.** For all eight: `npm view <pkg> version` == the tag, and the GH release object carries the served `<pkg>-<ver>.tgz` asset.
 
 **Left open (owner call, unchanged from the prior session):** coreforge stays `0.9.0` (its held 1.0.0 not cut), and packstruct's 1.1.0 was already release-complete. The nine other pending tags are now cut.
+
+### 2026-11-06 - session: the family pin advance (all eleven repos)
+
+The owner's session (continued after a prior conversation broke) advanced every family repo's devDependency pins to the current cuts and re-ran each gate. The cuts, all published 2026-11-06: crashtest 1.3.0, freestruct 1.3.0, eyestruct 1.1.0, packstruct 1.1.0, poststruct 1.1.0, prestruct 1.3.0. The prestruct floor moved to `^1.3.0` (the SSRF-guard security round); `check-prestruct-pins.cjs` now refuses any declaration below 1.3.0.
+
+**Per repo (all on branch `fix/family-pin-advance`):**
+
+- **prestruct** - crashtest 1.2.0 -> 1.3.0, freestruct `^1.2.0` -> `^1.3.0`, packstruct 1.0.0 -> 1.1.0; floor `^1.3.0` + inverse-case battery tooth; web lockfiles refreshed; gate 378/378.
+- **crashtest, govstruct, eyestruct, monoforge, poststruct** - floor follow-up (guard + battery + web lock); full `check` gates green; suites pass (crashtest 478, govstruct 280, eyestruct 219, monoforge 9+11, poststruct 9+11).
+- **gistory** - pins bumped; crashtest CI action moved off the floating `v1.0.0` ref to `v1.3.0` (`8738287`) with an explicit `version: '1.3.0'`; dogfood ledger re-cut (63 -> 66 rows, 3 ADDED REFUSED, 0 verdict changes); AGENTS.md `packstruct@1.0.0` -> `1.1.0`.
+- **packstruct** - corpus lane re-pinned `v1.1.0` -> `v1.3.0` (`8738287`), crashtest install 1.1.0 -> 1.3.0; dogfood ledger re-cut 53 -> 56 REFUSED; corpus receipt + README rows re-cut (9/9 packs, 47 pack ids, 66 library ids, zero collisions); floor `^1.3.0`; tests 50 + 11, check green.
+- **coreforge** - `test.yml` packstruct 1.0.0 -> 1.1.0 and crashtest 1.1.0 -> 1.3.0; docs-lane caller SHA -> freestruct v1.3.0 (`7dfb172`); `web/` + `templates/site` web prestruct `^1.2.0` -> `^1.3.0`; MANIFEST.md rows moved; floor `^1.3.0`; tests 119/119, check + lint:docs green.
+- **freestruct** - crashtest checkout `dc80a7c7` (v1.0.0-era) -> `8738287` (v1.3.0) in test.yml + docs.yml; packstruct install `f7f4fe29` -> `5e473120` (v1.1.0); selftest holds (8/8 REFUSED) + trips every regression; floor `^1.3.0`; check green.
+- **vant** - all family devDeps advanced (crashtest `^1.3.0`, eyestruct `^1.1.0`, packstruct `^1.1.0`, poststruct `^1.1.0`, govstruct `^1.1.0`, monoforge `^0.9.0` -> `^1.1.0`); `web/home` prestruct 1.2.0 -> 1.3.0 + vendored islands.js header; eyes-spot off the floating `eyestruct@1` -> `eyestruct@1.1.0`; docs-lane caller -> freestruct v1.3.0; packstruct conformance gate -> `packstruct@1.1.0`, corpus 8 -> 9 with the `env-claims` known-gap pinned (7/9 honored, same upstream cause as `clean`); floor `^1.3.0`; test 15/15, crashtest gate green.
+- **stegoframe** - nothing to advance: zero devDependencies, no lockfile, no workflows. Tests 43/43.
+- **railyard** - no pins to advance (service-shaped, zero deps). The fleet ledger (`mounts/npm.json`) was stale; refreshed to the live registry (nine published at tree version, coreforge held). Battery green.
+
+**Still open (owner call):** coreforge stays 0.9.0 (the held 1.0.0 not cut). packstruct's `env-claims` and `clean` conformance gaps are the same crashtest scenario-loader overreach, filed upstream - delete each allowlist row when the engine fix ships.

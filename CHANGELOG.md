@@ -4,6 +4,12 @@ All notable changes to railyard. Keep a Changelog format; the version lives in `
 
 ## [Unreleased]
 
+### The fleet ledger catches up to the current cuts (2026-11-06)
+
+Every package in the family is now published at its tree version, so `mounts/npm.json` moves from a mixed ledger (three `pending`, six `published`, one `held`) to nine `published` + one `held`. The five stale rows are the whole story: `prestruct` and `freestruct` (1.2.0 -> 1.3.0), `crashtest` (1.2.0 -> 1.3.0), `packstruct` and `eyestruct` (1.0.0 -> 1.1.0) were all dated in-tree but never cut when the ledger was last written; the nine tags cut on 2026-11-06 closed them. `govstruct`, `monoforge`, `poststruct`, and `gistory-sync` each move `1.0.0 -> 1.1.0` on both sides. `coreforge` stays `held` (0.9.0 in-tree, the 1.0.0 cut still an owner call, name unclaimed).
+
+The statuses are derived, not asserted: every row now has `latest === tree`, so the guard reads them all `published` with no note required. `node scripts/check-npm-tracking.cjs --live` confirms all ten against the registry.
+
 ### The mount name is a law now (2026-11-04)
 
 The registry row's KEY - the mount name - was the one field the battery never checked. It is not decoration: it is a directory key (`mounts/<tier>/<name>/boot/README.md`) and a repo id (`dhaupin/<name>`), so a name carrying a separator, a dot, or a capital can escape its tier dir or drift from the repo the row claims. `factory.json`'s name already carries the kebab law; the mount name now carries it too, refused by name. Two breaking fixtures ship with it (a `Weird_Name` and an `a/b`), and both fail the self-test when the law is disabled.
