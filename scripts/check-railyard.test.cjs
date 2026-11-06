@@ -100,8 +100,30 @@ const assert = (cond, label) => { if (!cond) fails.push(label) }
   assert(r.code === 1 && /rename in progress/.test(r.out), `a flowforge/coreforge split should FAIL naming the rename:\n${r.out}`)
 }
 
+// 8. a mount name that is not kebab-case refused: the name is a directory key
+//    (mounts/<tier>/<name>/boot) and a repo id, so a separator or dot in it
+//    can escape the tier dir or drift from the repo it claims. The boot README
+//    is planted at the escaped path so the ONLY failure is the name law.
+{
+  const bad = JSON.stringify({ schemaVersion: 1, tiers: ['public', 'private', 'local'], mounts: { 'Weird_Name': { tier: 'public', tree: 'weird-staging/', repo: 'dhaupin/weird', boot: {} }, coreforge: { tier: 'public', tree: 'coreforge-staging/', repo: 'dhaupin/coreforge', boot: {} }, monoforge: { tier: 'public', tree: 'monoforge-staging/', repo: 'dhaupin/monoforge', boot: {} } } }, null, 2)
+  const root = fixture({ state: bad })
+  fs.mkdirSync(path.join(root, 'mounts', 'public', 'Weird_Name', 'boot'), { recursive: true })
+  fs.writeFileSync(path.join(root, 'mounts', 'public', 'Weird_Name', 'boot', 'README.md'), '# weird boot\n')
+  const r = run(root)
+  assert(r.code === 1 && /Weird_Name/.test(r.out) && /kebab/.test(r.out), `a non-kebab mount name should FAIL naming the law:\n${r.out}`)
+}
+// 8b. a mount name carrying a path separator refused
+{
+  const bad = JSON.stringify({ schemaVersion: 1, tiers: ['public', 'private', 'local'], mounts: { 'a/b': { tier: 'public', tree: 'ab-staging/', repo: 'dhaupin/ab', boot: {} }, coreforge: { tier: 'public', tree: 'coreforge-staging/', repo: 'dhaupin/coreforge', boot: {} }, monoforge: { tier: 'public', tree: 'monoforge-staging/', repo: 'dhaupin/monoforge', boot: {} } } }, null, 2)
+  const root = fixture({ state: bad })
+  fs.mkdirSync(path.join(root, 'mounts', 'public', 'a', 'b', 'boot'), { recursive: true })
+  fs.writeFileSync(path.join(root, 'mounts', 'public', 'a', 'b', 'boot', 'README.md'), '# ab boot\n')
+  const r = run(root)
+  assert(r.code === 1 && /a\/b/.test(r.out) && /kebab/.test(r.out), `a mount name with a path separator should FAIL naming the law:\n${r.out}`)
+}
+
 if (fails.length) {
   console.error('RAILYARD SELF-TEST FAIL:\n  ' + fails.join('\n  '))
   process.exit(1)
 }
-console.log('railyard self-test: whole tree PASS, missing key / non-kebab / bad tier / missing boot README / rename split / em dash / version drift all refused - PASS')
+console.log('railyard self-test: whole tree PASS, missing key / non-kebab / bad tier / missing boot README / rename split / em dash / version drift / non-kebab mount name all refused - PASS')

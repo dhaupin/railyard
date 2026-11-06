@@ -14,8 +14,9 @@
 //   1. factory.json parses; required keys present, non-empty; name kebab;
 //      siteDomain an absolute https URL.
 //   2. mounts/state.json parses; schemaVersion present; tiers is a non-empty
-//      array; every registered mount names a tier that is in tiers, and a
-//      non-empty tree + repo; boot is an object.
+//      array; every registered mount name is kebab-case (it is a directory key
+//      and a repo id), names a tier that is in tiers, and carries a non-empty
+//      tree + repo; boot is an object.
 //   3. every registered PUBLIC mount has mounts/public/<mount>/boot/README.md
 //      on disk, and the three tier directories exist.
 //   3b. no rename split: the old and new id of a known rename (PRD 8) must
@@ -89,6 +90,14 @@ if (!fs.existsSync(statePath)) {
         for (const name of names) {
           const m = mounts[name]
           if (!m || typeof m !== 'object') { problems.push(`mounts/state.json: mount "${name}" is not an object`); continue }
+          // The mount name is BOTH a directory key (mounts/<tier>/<name>/boot)
+          // and a repo suffix (dhaupin/<name>). A name that is not kebab-case
+          // can carry a path separator or a dot, so a registry row can escape
+          // its tier dir or drift from the repo id it claims - refused by name,
+          // the same law factory.json's name already carries.
+          if (!/^[a-z0-9][a-z0-9-]*$/.test(name)) {
+            problems.push(`mounts/state.json: mount name "${name}" is not kebab-case (a mount name is a directory key and a repo id)`)
+          }
           if (!tiers.includes(m.tier)) problems.push(`mounts/state.json: mount "${name}" tier "${m.tier}" is not one of [${tiers.join(', ')}]`)
           if (typeof m.tree !== 'string' || !m.tree.trim()) problems.push(`mounts/state.json: mount "${name}" has no tree`)
           if (typeof m.repo !== 'string' || !/^[^/]+\/[^/]+$/.test(m.repo)) problems.push(`mounts/state.json: mount "${name}" repo "${m.repo}" is not owner/name`)

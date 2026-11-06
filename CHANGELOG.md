@@ -4,6 +4,10 @@ All notable changes to railyard. Keep a Changelog format; the version lives in `
 
 ## [Unreleased]
 
+### The mount name is a law now (2026-11-04)
+
+The registry row's KEY - the mount name - was the one field the battery never checked. It is not decoration: it is a directory key (`mounts/<tier>/<name>/boot/README.md`) and a repo id (`dhaupin/<name>`), so a name carrying a separator, a dot, or a capital can escape its tier dir or drift from the repo the row claims. `factory.json`'s name already carries the kebab law; the mount name now carries it too, refused by name. Two breaking fixtures ship with it (a `Weird_Name` and an `a/b`), and both fail the self-test when the law is disabled.
+
 ### The docs lanes go green - and the strict gate earns its keep (2026-11-04)
 
 The docs-lane consolidation left three repos red. All three are green now, and the failures were the strict link gate finally seeing what the old `linkCheck: false` workaround had hidden. Two were real bugs in the forges, fixed at the source (the fix belongs in the forge, never in railyard).
