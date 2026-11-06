@@ -412,3 +412,36 @@ Owner directive from the prior (broken) conversation: "We def need that fix! Let
 - **Shipped the family flow:** `fix/verify-release-race` per repo, PR to `staging`, merge, then a `staging -> main` promotion PR, merge, then fast-forward `staging` to `main` so the two are the same commit. Fix PRs: crashtest #91, packstruct #77, govstruct #50, eyestruct #72, prestruct #98, monoforge #61, freestruct #69, poststruct #104, gistory #61, coreforge #40. Promotions: crashtest #92, packstruct #78, govstruct #51, eyestruct #73, prestruct #99, monoforge #62, freestruct #70, poststruct #105, gistory #62, coreforge #41. Every PR CI-green before merge. **All ten repos now `staging == main`.**
 - **Issues filed (no fix - other agents own these):** vant #343 (`release.yml` carries the exact same 3-job ladder with `verify: needs: publish` - the race is live there) and creadev #35 (fleet advisory: the `creadev-*` service repos still carry the older single-job `publish.yml` with a long-lived `NPM_TOKEN`, no `release`/`verify` leg, so no race yet - the ask is to adopt the CORRECTED shape from the start when they move to the family ladder).
 - **No version bump anywhere** (all fixes ride `[Unreleased]`). **Hard constraint held:** coreforge stays `0.9.0`; v1.0.0 was NOT cut. **No tags cut** - the remaining eight pending tags (plus coreforge's held 1.0.0) are the owner-gated step, and they can now cut cleanly with the race closed.
+
+---
+
+### 2026-11-03 - session: the fold + the eight tags (option 1, then the cuts)
+
+Continuing the same day's work after the prior conversation broke: the owner asked to "fold option 1 in" (move the race-fix row out of `[Unreleased]` into the pending version section, so it rides the release notes) and then to "tag the releases." Both done, on eight repos.
+
+**Why the fold mattered.** `scripts/release-notes.cjs` extracts only the `## [x.y.z]` section - never `[Unreleased]` - so the race fix, which the prior session left under `[Unreleased]`, would have been MISSING from every v1.3.0/v1.1.0 release body. The fold moves the row under the pending dated heading; no version bump, the fix just rides the pending tag.
+
+**The fold (deterministic).** One script, applied per repo: take the `[Unreleased]` body, drop the empty `[Unreleased]` section but KEEP an empty `## [Unreleased]` heading (the version-truth test requires the heading to always exist), and append the body to the pending version section under its own `### Fixed`. Ran it on crashtest first as the pilot, verified the diff, then on govstruct, eyestruct, monoforge, prestruct, freestruct, poststruct, gistory. All eight had exactly one `[Unreleased]` row (the race fix) -> clean fold.
+
+**Announcement posts.** Each of the eight `docs/discussions/announcing-*` posts gained a paragraph/bullet naming the race fix (verify waits for release, poll budgets widened, the pinning test), so the staged post and the changelog agree at tag time.
+
+**Gates green on the folded tree (all eight).** crashtest 484 (477 pass / 0 fail / 7 PHP-skipped), check green; govstruct 279/279; eyestruct 240 (218 pass / 0 fail / 22 skipped); monoforge 77 + 9 + 10; prestruct vitest 377 (21 files) + gate (10 pre-existing `init/` lint warnings, 0 errors, exit 0); freestruct 192 + 9 + 10; poststruct (all suites) + check; gistory 59/59. `release-notes.cjs <version>` non-empty and now carries the race row on every repo. `test/version.test.js` 3/3 on crashtest.
+
+**Shipped the family flow.** `release/v<ver>-fold` per repo -> PR to `staging` (crashtest #93, govstruct #52, eyestruct #74, monoforge #63, prestruct #100, freestruct #71, poststruct #106, gistory #63) -> merge -> `staging -> main` promotion PR (crashtest #94, govstruct #53, eyestruct #75, monoforge #64, prestruct #101, freestruct #72, poststruct #107, gistory #64) -> merge -> fast-forward `staging` to `main`. Every PR CI-green before merge. All eight `staging == main`.
+
+**The eight tags.** Annotated tags, message `<name> <version>` (matching packstruct v1.1.0's convention), cut on `main` after the promote:
+
+- crashtest `v1.3.0` @ `8738287` -> npm 1.3.0
+- govstruct `v1.1.0` @ `1fb7da3` -> npm 1.1.0
+- eyestruct `v1.1.0` @ `be138be` -> npm 1.1.0
+- monoforge `v1.1.0` @ `05b504e` -> npm 1.1.0
+- prestruct `v1.3.0` @ `6fbaed4` -> npm 1.3.0
+- freestruct `v1.3.0` @ `7dfb172` -> npm 1.3.0
+- poststruct `v1.1.0` @ `ccb4958` -> npm 1.1.0
+- gistory `v1.1.0` @ `d29016a` -> npm 1.1.0 (published as `gistory-sync`)
+
+**The race fix proved itself on the first cut.** Every one of the eight ladders ran `publish -> release -> verify` to green with NO manual re-run - `verify` waited for `release`, so the fresh-cut red that forced the packstruct 1.1.0 re-run did not recur. This is the first live confirmation of the fix the prior session shipped.
+
+**Artifacts verified.** For all eight: `npm view <pkg> version` == the tag, and the GH release object carries the served `<pkg>-<ver>.tgz` asset.
+
+**Left open (owner call, unchanged from the prior session):** coreforge stays `0.9.0` (its held 1.0.0 not cut), and packstruct's 1.1.0 was already release-complete. The nine other pending tags are now cut.
