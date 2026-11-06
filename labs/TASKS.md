@@ -346,3 +346,34 @@ The forges do the work; railyard routes it. The conversation broke and reloaded 
 - **Receipts:** monoforge self-test PASS (+case 9) + `npm run check` green; gistory 44/44 + `typecheck`/`lint` clean; railyard `check-railyard` PASS + self-test PASS (both new fixtures bite).
 - **No version bump anywhere** (all fixes ride `[Unreleased]`). **Hard constraint held:** coreforge stays `0.9.0`; v1.0.0 was NOT cut.
 - **Open / owner call:** merge the three PRs (monoforge #57, gistory #57, railyard this branch) into `staging`, then promote to `main`.
+
+---
+
+### 2026-11-06 - session: the per-repo release round (nine repos, announce + promote)
+
+The forges do the work; railyard routes it. The conversation broke and reloaded fresh; this session ran the owner's per-repo release round: for each repo, bump the version where a released-surface change landed since the last cut, and/or ship the missing `docs/discussions/announcing-vX.Y.Z.md` release post plus its index/nav row. No tags were cut (owner-gated); every change went to a `release/*` branch, PR'd to `staging`, then promoted `staging` -> `main`.
+
+**The rule applied.** A repo whose tree version already equals npm needs no bump - the delta since the cut folds under the same pending version (the retry convention), and the missing release post is the only work. A repo whose released surface moved since the last cut takes a minor bump. Checked npm dist-tags against each tree version to decide:
+
+| repo | npm latest | tree version | action |
+|---|---|---|---|
+| monoforge | 1.0.0 | 1.0.0 -> 1.1.0 | bump + post |
+| prestruct | 1.2.0 | 1.2.0 -> 1.3.0 | bump + post |
+| freestruct | 1.2.0 | 1.2.0 -> 1.3.0 | bump + post |
+| poststruct | 1.0.0 | 1.0.0 -> 1.1.0 | bump + post |
+| gistory | 0.3.4 | 0.3.4 -> 1.1.0 | bump + post |
+| crashtest | 1.2.0 | 1.3.0 (in tree) | post + fold the post-cut fix |
+| packstruct | 1.0.0 | 1.1.0 (in tree) | post + fold the post-cut rows |
+| govstruct | 1.0.0 | 1.1.0 (in tree) | post |
+| eyestruct | 1.0.0 | 1.1.0 (in tree) | post + fold the two post-cut fixes |
+
+**Out of scope (correctly excluded).** vant (version pinned at 0.8.6 by owner ruling, `vant-os` unpublished), stegoframe (no package/changelog surface - a middleware app, not a released component), coreforge (0.9.0, unpublished, owner-frozen - its 1.0.0 lands at the rename cut, the standing hard constraint). The owner confirmed vant/stegoframe/creadev are out of scope.
+
+**The no-bump repos carried post-cut `[Unreleased]` deltas.** crashtest, packstruct, and eyestruct had fixes that landed AFTER their pending version's cut but before the tag; per the family convention ("if a release gets a retry, fold the delta into the same post") those rows fold under the pending version section, not a new number. crashtest: the `runCampaign` zero-worker refusal. packstruct: the docs-lane consolidation + the SHA-pin sweep. eyestruct: the `view:`/`theme:` name-jail traversal fix + the ambiguous-matrix clobber refusal - both named in its release post, which had promised to list the post-cut walk findings. govstruct's `[Unreleased]` was already empty.
+
+**Promotion.** Every release PR merged to `staging` (crashtest #89, packstruct #75, govstruct #48, eyestruct #70, prestruct #96, monoforge #59, freestruct #67, poststruct #102, gistory #59), then a `staging` -> `main` promotion PR per repo (crashtest #90, packstruct #76, govstruct #49, eyestruct #71, prestruct #97, monoforge #60, freestruct #68, poststruct #103, gistory #60), then each `staging` fast-forwarded to `main` so the two branches are the same commit (the family convention).
+
+- **Receipts:** crashtest `version.test.js` 3/3; packstruct `lint:docs` PASS (15 pages) + battery 49 + 10; govstruct `lint:docs` PASS (11 pages) + battery 278/0 + version-truth green; eyestruct `lint:docs` PASS (27 pages) + `check:freshness` PASS + battery 239 / 217 pass / 0 fail / 22 skip; prestruct gate 376; monoforge `lint:docs` PASS (13 pages) + battery green. Every release PR CI-green before merge.
+- **Final state:** all nine repos `staging` == `main`, tree version == npm version + 1, and a matching `docs/discussions/announcing-v<version>.md` + index row present on `main`.
+- **No tags cut** (the bumps are the owner-gated step). **Hard constraint held:** coreforge stays `0.9.0`; v1.0.0 was NOT cut.
+- **Open / owner call:** cut the nine `vX.Y.Z` tags when ready (each `publish.yml`/`release.yml` ladder then publishes via OIDC, cuts the GH release, and verifies the served tarball).
