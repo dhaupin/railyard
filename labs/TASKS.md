@@ -463,3 +463,24 @@ The owner's session (continued after a prior conversation broke) advanced every 
 - **railyard** - no pins to advance (service-shaped, zero deps). The fleet ledger (`mounts/npm.json`) was stale; refreshed to the live registry (nine published at tree version, coreforge held). Battery green.
 
 **Still open (owner call):** coreforge stays 0.9.0 (the held 1.0.0 not cut). packstruct's `env-claims` and `clean` conformance gaps are the same crashtest scenario-loader overreach, filed upstream - delete each allowlist row when the engine fix ships.
+
+### 2026-11-06 - session (cont): the promotion close-out, the gistory gate fixes, and the vant census
+
+The prior conversation broke mid-flight; this session resumed and closed it out. All eleven repos are now promoted to `main` (`staging` contained in `main` everywhere), and every family pin on `main` rides the current cuts.
+
+**Promotions landed (staging -> main):** prestruct #103, crashtest #96, govstruct #55, eyestruct #77, monoforge #66, poststruct #109, coreforge #43, freestruct #74, packstruct #80, railyard #22, gistory #66. vant was promoted up its own three-branch chain (`axolotl -> staging -> main`, #344 -> #345 -> #346).
+
+**gistory: two red `verify` legs, both latent defects the pin advance surfaced.**
+
+1. **The `sync-smoke` flake (gistory#67).** The legacy first-byte assertion read the first byte of the *ciphertext* - but AES-GCM output is indistinguishable from random, so it landed on the tag byte (`TAG_RAW 0x01` / `TAG_DEFLATE 0x02`) about 0.8% of runs and reddened CI on a clean tree. The tag byte rides at the front of the *plaintext*; the check now reads the plaintext fixture it already builds. Deterministic, same intent, and it still bites if the engine's legacy framing ever collides. Reproduced under bun (5000 runs, 21 fails), then 5/5 green after the fix.
+2. **The eyes ledger `DANGLING_ROW` (gistory#68).** `labs/.eyes/ledger.json` rows `row-0005`/`row-0006` named slot DIRECTORIES (`home/desktop-1280-dark`, `settings/desktop-1280-dark`) - the pre-`adopt <route>/current.png` form. eyestruct 1.1.0's gate reads the ledger with lstat truth (the class eyestruct#17 fixed on the write side), so the pin advance turned a latent defect into a red `eyes-mem` leg. Both rows now name `<slot>/current.png`; the gate reports `2 visual artifact(s) all explained by 12 ledger row(s)`.
+
+Both merged to `staging`, then `#66` promoted to `main`; gistory's `staging-ff-sync` re-mirrored staging.
+
+**vant: the dependency-ledger census was stale, and CI caught it.** `#344`'s first CI run failed `lint:deps`: `scripts/audit-deps.js`'s `FAMILY_PINS` table and `govstruct/compliance/vant.json`'s `pin` fields both still recorded the pre-advance cuts (`monoforge 0.9.0`, `crashtest 1.1.0`, the rest `1.0.0`), so the census flagged `pin:family` + `lock:family` on monoforge. Both now record the current cuts; `lint:deps` PASS. The PR also conflicted with the advanced `axolotl` (both added `[Unreleased]` changelog sections) - rebased, `changelog.json` regenerated, all gates green, then merged and promoted.
+
+**railyard itself.** Battery green (`check-railyard.cjs` PASS, self-test PASS); the fleet ledger validated against the live registry (`check-npm-tracking.cjs --live`: nine published at tree version, coreforge confirmed held). `staging` fast-forwarded to `main` (railyard carries no ff-sync workflow).
+
+**stegoframe** stayed a no-op: zero devDependencies, no lockfile, no workflows.
+
+**Still open (owner call, unchanged):** coreforge stays 0.9.0; packstruct's `env-claims`/`clean` conformance gaps are the same crashtest scenario-loader overreach, filed upstream. One vant PR (#347, another agent's pack-lane residue work) remains open on `axolotl` with a merge conflict.
