@@ -377,3 +377,18 @@ The forges do the work; railyard routes it. The conversation broke and reloaded 
 - **Final state:** all nine repos `staging` == `main`, tree version == npm version + 1, and a matching `docs/discussions/announcing-v<version>.md` + index row present on `main`.
 - **No tags cut** (the bumps are the owner-gated step). **Hard constraint held:** coreforge stays `0.9.0`; v1.0.0 was NOT cut.
 - **Open / owner call:** cut the nine `vX.Y.Z` tags when ready (each `publish.yml`/`release.yml` ladder then publishes via OIDC, cuts the GH release, and verifies the served tarball).
+
+---
+
+### 2026-11-06 (cont.) - session: the packstruct 1.1.0 cut (the first tag of the nine)
+
+The owner picked packstruct as the pilot cut of the nine pending tags. Promotion first: all nine repos were already `staging == main` (the prior session's promotion), so nothing needed pushing; verified clean. Then the pilot:
+
+**packstruct 1.1.0 cut.** Tree 1.1.0 / npm 1.0.0 - a clean minor. Local gate green before tagging: battery 49 + 10, `check` PASS (frontmatter 15 pages, docs links, docs style, jekyll filters, language gate, action pins 14 SHA-pinned, prestruct pins >=1.2.0, legal pages, refusal matrix 18 rows / 19 receipts in sync). `npm pack --dry-run` previewed 31 files / 29.8 kB, no tests/docs/node_modules. npm 1.0.0 carries SLSA provenance, so the trusted-publisher lane was already proven.
+
+- Tagged `v1.1.0` @ `5e47312` (== `main`), pushed. `publish.yml` fired.
+- **publish job: green.** npm 1.1.0 live, provenance statement signed and logged to sigstore (`+ packstruct@1.1.0`).
+- **The one real finding - a verify/release race in the ladder.** `verify` declares `needs: publish` only, so it runs CONCURRENTLY with `release`. On a fresh cut the registry read replicas have not settled (and `release` has not yet attached the tarball), so both the release-attach poll and the verify gh-ladder fail red on a publish that in fact succeeded. Re-running after the registry settled: publish skipped (idempotent), release attached `packstruct-1.1.0.tgz`, verify green. This is the same shape eyestruct adopted, so eyestruct likely carries it too. Owner call: change `verify` to `needs: [publish, release]` (keeping the verify-only standalone path) before cutting the remaining eight, else each cut needs a manual re-run.
+- **Receipts (after the settle re-run, verify job green):** registry latest == 1.1.0 with provenance; served tarball sha512 == registry integrity; pack ladder PASS (forbidden scan 31 entries / 0 forbidden, served set == npm pack of the tree 31 files, exports map held, identity, 2 consumer probes, installed bin `--version` -> 1.1.0); gh ladder PASS (release object exists, source tarball == `git archive` of `5e47312` with zero drift, attached asset sha512 == registry integrity).
+- **Independent tgz check (owner asked to check both):** downloaded the npm tarball and the GH release asset - **byte-identical** (29842 bytes, sha512 `a2eb4b51...328a20` == registry integrity). Extracted: 31 files, only `bin/ conformance/ profiles/ spec/ src/` + LICENSE/README/package.json; ran `bin/cli.mjs --version` -> 1.1.0 and `lint` on the shipped clean fixture -> 1 pack checked, exit 0. Release body == `release-notes.cjs 1.1.0` extraction (trailing-newline only).
+- **packstruct is release-complete: npm 1.1.0 + GH release v1.1.0 with the identical tarball attached.** The remaining eight tags await the owner, and ideally the verify/release race fix.
