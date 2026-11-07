@@ -155,6 +155,34 @@ test('a grant spends exactly once', () => {
   assert.throws(() => led.spendGrant(grant, 'stamp'), (e) => e.code === errors.CODES.GRANT_SPENT)
 })
 
+test('a durable ledger refuses a grant spent by another process', () => {
+  // Two ledgers over the SAME file stand in for two CLI invocations: the
+  // first spends, the second must see the spend on disk and refuse. This is
+  // the paid-gate guarantee - an in-memory spend would let a grant be
+  // replayed by the next process.
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'railyard-ledger-')), 'ledger.json')
+  const first = new Ledger({ file })
+  const grant = { id: 'g-durable', kind: 'scoped', scope: 'stamp' }
+  first.spendGrant(grant, 'stamp')
+  const second = new Ledger({ file })
+  assert.throws(() => second.spendGrant(grant, 'stamp'), (e) => e.code === errors.CODES.GRANT_SPENT)
+  assert.strictEqual(second.verify().ok, true, 'the chain still verifies across processes')
+})
+
+// --- the gate flow --------------------------------------------------------
+
+test('gates.flow runs in order and the first refusal wins', () => {
+  const gates = require(path.join(ROOT, 'lib', 'gates'))
+  const seen = []
+  const run = gates.flow([
+    (input, state) => { seen.push('a'); state.a = 1 },
+    () => { throw errors.refuse(errors.CODES.INPUT_INVALID, { at: 'b' }) },
+    () => { seen.push('c') },
+  ])
+  assert.throws(() => run({}, {}), (e) => e.code === errors.CODES.INPUT_INVALID && e.details.at === 'b')
+  assert.deepStrictEqual(seen, ['a'], 'the gate after the refusal never runs')
+})
+
 // --- the door -------------------------------------------------------------
 
 test('door refuses an unknown verb with the known list', () => {
@@ -186,6 +214,37 @@ test('stamp needs a grant and refuses a wrong scope', () => {
   const door = doorAt(tmpRoot())
   assert.strictEqual(door.execute('stamp', { dir: '/tmp/x', confirm: true }).error.code, errors.CODES.GRANT_MISSING)
   assert.strictEqual(door.execute('stamp', { dir: '/tmp/x', confirm: true, grant: { id: 'g', kind: 'k', scope: 'other' } }).error.code, errors.CODES.GRANT_SCOPE)
+})
+
+test('stamp does not spend a grant when an earlier gate refuses', () => {
+  const door = doorAt(tmpRoot())
+  door.execute('stamp', { dir: '/tmp/x', confirm: true, grant: { id: 'g-keep', kind: 'scoped', scope: 'other' } })
+  assert.strictEqual(door.execute('ledger.list').entries.length, 0, 'a refused stamp writes nothing, so the grant is not burned')
+})
+
+test('the cli connector reports a missing tool and refuses typed', () => {
+  const { CliConnector } = require(path.join(ROOT, 'lib', 'connectors', 'cli'))
+  const cli = new CliConnector({ monoforge: 'railyard-no-such-bin-xyz' })
+  assert.strictEqual(cli.has('monoforge'), false)
+  assert.throws(() => cli.exec('forge.harness', { verb: 'new', dir: '/tmp/x' }), (e) => e.code === errors.CODES.CONNECTOR_UNAVAILABLE)
+})
+
+test('stamp refuses typed when the forge leg is absent (never burns the grant)', () => {
+  // Force the cli connector's monoforge to a bin that cannot exist, so the
+  // forge-reachable gate refuses before the spend. Environment-independent:
+  // a machine WITH monoforge installed still sees the same typed refusal.
+  const root = tmpRoot()
+  const { CliConnector } = require(path.join(ROOT, 'lib', 'connectors', 'cli'))
+  const original = connectors.FACTORIES.cli
+  connectors.FACTORIES.cli = () => new CliConnector({ monoforge: 'railyard-no-such-bin-xyz' })
+  try {
+    const door = doorAt(root)
+    const r = door.execute('stamp', { dir: '/tmp/x', confirm: true, grant: { id: 'g-absent', kind: 'scoped', scope: 'stamp' } })
+    assert.strictEqual(r.error.code, errors.CODES.CONNECTOR_UNAVAILABLE)
+    assert.strictEqual(door.execute('ledger.list').entries.length, 0, 'the grant was not spent')
+  } finally {
+    connectors.FACTORIES.cli = original
+  }
 })
 
 test('ferry is declared and refuses typed (honest absence)', () => {

@@ -23,6 +23,8 @@ const COMMANDS = {
   verbs: 'verbs.js',
   // write faces
   mount: 'mount.js',
+  stamp: 'stamp.js',
+  ferry: 'ferry.js',
   // serving faces
   mcp: 'mcp.js',
   server: 'server.js',
@@ -49,6 +51,8 @@ Read:
 
 Write:
   railyard mount add <name> --tier <tier> [--repo <repo>] [--tree <tree>] --confirm
+  railyard stamp --dir <dir> --grant <id> [--grant-scope stamp] --confirm
+  railyard ferry --from <dir> --to <mount> --confirm
 
 Serve:
   railyard mcp                    the MCP face over stdio
