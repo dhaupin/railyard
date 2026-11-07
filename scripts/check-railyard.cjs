@@ -138,13 +138,21 @@ if (state && state.mounts && typeof state.mounts === 'object' && !Array.isArray(
 }
 
 // --- 4. dash law ----------------------------------------------------------
+// horcrux/ is the shared engineering brain folder: a root-level drop zone for
+// continuance stones (vant `horcrux create` output, monoforge's tar-to-mount
+// payloads). It is OUTSIDE railyard's product scope - stones are vant's
+// output, not railyard prose - so the dash law does not police it. Its own
+// README is maintained by the carrying agent, not this battery.
+const OUT_OF_SCOPE = new Set(['horcrux'])
 function walk(dir) {
   const out = []
   for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
     if (f.name === '.git' || f.name === 'node_modules') continue
     const p = path.join(dir, f.name)
-    if (f.isDirectory()) out.push(...walk(p))
-    else if (f.name.endsWith('.md')) out.push(p)
+    if (f.isDirectory()) {
+      if (dir === ROOT && OUT_OF_SCOPE.has(f.name)) continue
+      out.push(...walk(p))
+    } else if (f.name.endsWith('.md')) out.push(p)
   }
   return out
 }
