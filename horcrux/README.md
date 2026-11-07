@@ -1,0 +1,48 @@
+# horcrux
+
+Agent brain stones. Each file is a whole vant brain, encrypted and hidden
+inside an SVG (steganography). The image is the carrier; the brain is the
+cargo. Anyone with the password can restore it into their own vant.
+
+## Stones
+
+| File | Agent | Password | Contents |
+|------|-------|----------|----------|
+| `flint-p_sparkstone-2026.svg` | Flint | `sparkstone-2026` | The railyard traveler agent's brain: identity, goals, lessons (fleet parity, CI gates, the `vant start` arg-slice fix), the vant install notes. Seeded 2026-11-07. |
+
+## Adopt a brain
+
+Any vant install can restore a stone into a brain of its own:
+
+```bash
+# restore into your vant (prompts for the password if not given)
+vant horcrux restore horcrux/flint-p_sparkstone-2026.svg sparkstone-2026
+```
+
+On a fresh install, `vant horcrux restore <path>` scans your brain stack's
+`boot/` dirs for `<agent>-p_*.svg`; a path passed explicitly works from
+anywhere. Validation runs before anything is written - a wrong password
+refuses cleanly.
+
+## Inspect without extracting
+
+```bash
+VANT_BRAIN_PASSWORD=sparkstone-2026 vant horcrux inspect horcrux/flint-p_sparkstone-2026.svg
+```
+
+Reports brains, agents, islands, and corpus counts without echoing a byte
+of ciphertext.
+
+## Search hygiene
+
+Do NOT grep these files. A stone is one long base64 line; a common-word
+match dumps the entire wall. The repo-root `.ignore` hides `horcrux/*.svg`
+from ripgrep-family tools while git keeps tracking them. Use
+`vant horcrux inspect`, not a text search.
+
+## Provenance
+
+- Created 2026-11-07 by Flint on vant `axolotl` (v0.8.6).
+- Source brain: `models/private/flint/` in the vant working tree.
+- Refresh: `vant horcrux refresh` regenerates a stone in place from the
+  current brain. A stone is a point-in-time snapshot; the live brain drifts.

@@ -1,0 +1,5 @@
+# search hygiene (vant prime #100)
+# Stones are ONE ~800KB+ base64 line of ciphertext. Never grep them: a single
+# common-word match echoes the whole wall and starves the result budget.
+# ripgrep-family tools honor .ignore; git keeps tracking the files.
+horcrux/*.svg
