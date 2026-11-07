@@ -2,6 +2,39 @@
 
 All notable changes to railyard. Keep a Changelog format; the version lives in `factory.json`.
 
+## [0.10.0] - 2026-11-07
+
+### The orchestrator layer (2026-11-07)
+
+railyard gets a runtime. Until now the yard was a registry and a battery: `mounts/state.json` was a truth surface no code could act through. This adds the door the PRD sketched (sections 6 and 9) and gives the yard one.
+
+The model is vant's, deliberately. `lib/` modules, a `connectors/` registry over a base class, an `adapters/` set for shape conversion, and one verb table projected onto three faces: CLI, MCP, and headless. The core law is the same as vant's `lib/api.js` ("the same interface for CLI, MCP, or headless"): a verb is declared once in `lib/verbs.js` and never re-implemented per face, so the MCP tool list, the CLI commands, and the HTTP routes cannot drift from the door. A test holds all three to the same table.
+
+The door is `lib/api.js`: `execute(verb, input)` returns one record shape, success or refusal. It never throws. A refusal is `{ ok: false, error: { code, message, details } }` with a registered, namespaced `railyard_*` code (PRD 8.5, G10), so a caller reports it portably and govstruct's doctor can read it. An unexpected error is wrapped, so a raw stack never leaks as a code.
+
+Verbs in this cut:
+
+| verb | class | does |
+|------|-------|------|
+| `mount.list` | read | the roster a UI or agent renders verbatim |
+| `mount.status` | read | one mount: tier, tree, repo, boot contents, landed state, stones |
+| `connector.list` | read | every connector and whether its tool is present |
+| `ledger.list` / `ledger.verify` | read | the audit chain, and a walk that confirms every link |
+| `doctor.fleet` | read | the yard page: registry, mounts, boot inventory (G13) |
+| `mount.add` | write | register a mount, land its boot carry space (needs `confirm`) |
+| `stamp` | write | mint -> doctor -> register, refused typed at every gate (needs `confirm` + `grant`) |
+| `ferry` | write | declared; the tar-to-mount delegation lands next (refuses typed today) |
+
+Three faces over the one door. The CLI (`bin/railyard.js`) is a dispatcher in vant's `bin/vant.js` shape: it routes to a face and carries no verb logic. The MCP face (`bin/mcp.js`) is stdio JSON-RPC; every verb becomes a tool named `railyard_<verb>`, derived from the catalog. The headless face (`bin/server.js`) is HTTP on loopback by default: a health canary, the catalog, the mounts, and one `POST /api/execute` that speaks the same door. No sockets in the core.
+
+The connectors are transports, not reimplementations (railyard's core law: the forges do the work). `cli` runs monoforge / coreforge / gh; `github` speaks `repo.view`, `pr.list`, `pr.create`, `pr.merge` over `gh`. A missing tool is a reported state (`railyard_connector_unavailable`), never a crash. The `adapters/vant.js` is the railyard end of the vant connector the PRD leans toward (section 9: the yard owns the verbs, vant owns the connector that speaks them).
+
+Two truths land with it. The audit chain (`lib/ledger.js`, G14): every write appends a chained entry and a scoped, single-use grant is spent exactly once, recorded in the same chain (G5). And the mount-brain tier: `lib/mounts.js` discovers a project's contained brain in a mount's `boot/stone/` (`<agent>-p_<password>.svg`), and `mount.add` lands the boot carry space (`tars/`, `handoff/`, `stone/`) so a stone has a home the moment a mount is registered. This is the second tier of the brain model: root `horcrux/` carries the project architects and builders; a mount carries the contained brain for the thing that is built.
+
+The battery grows a suite (`tests/orchestrator.test.js`, `node:test`, zero dependencies): 27 cases, one per refusal path, plus the door-parity law. Two real bugs fell out of writing it: the headless server treated port `0` (any free port) as falsy and fell back to 3477, and the tests had to stop closing servers mid-file (an ephemeral-port reuse race in the client pool, not a door bug). Both fixed.
+
+Still honest about what is not wired: `stamp` and `ferry` delegate to monoforge's harness, which is not installed in this environment, so a real stamp refuses typed at the forge leg rather than pretending. The gate order, the grant spend, and the receipt are in place; the forge's own harness is the missing piece.
+
 ## [Unreleased]
 
 ### The fleet ledger catches up to the current cuts (2026-11-06)

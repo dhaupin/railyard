@@ -19,6 +19,16 @@ railyard is the parent product over the struct-family forges. It composes corefo
     horcrux/            the shared engineering brain folder (continuance stones)
       README.md                the convention + how to adopt a brain
       <agent>-p_<password>.svg a whole vant brain, encrypted in an SVG
+    lib/                the orchestrator: the one door (CLI / MCP / headless)
+      api.js                   execute(verb, input) -> record (the only door)
+      verbs.js                 the verb catalog (the single source)
+      registry.js mounts.js    the truth surfaces (mounts/state.json + boot)
+      ledger.js error.js       the audit chain + the railyard_* refusals
+      connectors/ adapters/    transports + shape converters (vant model)
+      CONTRACT.md (in connectors/) the wire the faces speak
+    bin/                the faces: railyard.js (dispatcher), mounts, connectors,
+                        ledger, doctor, verbs, mount, mcp, server
+    tests/              the orchestrator battery (node:test, zero deps)
     .github/workflows/  test.yml (the battery on main + staging)
 
 ## House rules
@@ -29,9 +39,11 @@ railyard is the parent product over the struct-family forges. It composes corefo
 5. **The battery has teeth.** `node scripts/check-railyard.cjs` validates the truth surfaces; `node scripts/check-railyard.test.cjs` proves the validator bites. A check that never fails proves nothing, so a new law ships with a fixture that breaks it.
 6. **Prose flow.** Living prose never hard-wraps at commit time: paragraphs flow, and `scripts/unwrap-prose.cjs` joins hard-wrapped prose without touching frontmatter, fences, indented code, tables, headings, thematic breaks, or HTML blocks. Dated history keeps its era wording.
 7. **horcrux/ is out of scope.** It is the shared engineering brain folder: a root-level drop zone for continuance stones (vant `horcrux create` output; monoforge's tar-to-mount payloads). Stones are vant's output, not railyard prose, so the battery skips `horcrux/` (same as monoforge keeps its own). Two tiers: root `horcrux/` stones are the project architects and builders; a project's own mount carries its contained brain. The same mechanism carries brains into repos and projects as monoforge grows; vant and railyard stay tightly coupled here.
+8. **One door, three faces.** The orchestrator (`lib/`) declares every verb once (`lib/verbs.js`) and projects it onto the CLI, MCP, and headless faces through `lib/api.js`. A verb is never re-implemented per face, and a refusal is always a registered `railyard_*` code. The model is vant's (`/lib` modules, connectors, adapters, one door); the yard owns the verbs, vant owns the connector that speaks them.
+9. **A write gates, then writes.** Every write verb needs `confirm: true`; `stamp` also needs a scoped, single-use `grant`. On any refusal nothing is written and the refusal is typed. The registry is the truth surface; a read verb answers from it and never invents.
 
 ## Release
-0.9.0, the family manual lane. railyard is a service, not an npm package: the components (coreforge, monoforge, the engines) are the packages. It carries no `package.json` and no npm toolchain, so the family OIDC publish / release / phone-ship lane (which mints an npm tarball) does not apply here - railyard's release surface is `factory.json` + `CHANGELOG.md`, and what it DOES adopt from the family canon is the prose convention and the pins-never-float guard.
+0.10.0, the family manual lane. railyard is a service, not an npm package: the components (coreforge, monoforge, the engines) are the packages. It carries no `package.json` and no npm toolchain, so the family OIDC publish / release / phone-ship lane (which mints an npm tarball) does not apply here - railyard's release surface is `factory.json` + `CHANGELOG.md`, and what it DOES adopt from the family canon is the prose convention, the pins-never-float guard, and the vant door model (the orchestrator in `lib/`).
 
 ## Commands
     node scripts/check-railyard.cjs         # validate identity + registry + prose
@@ -42,3 +54,8 @@ railyard is the parent product over the struct-family forges. It composes corefo
     node scripts/check-npm-tracking.cjs --live  # ...and check it against the registry
     node scripts/check-npm-tracking.test.cjs    # prove the ledger guard bites
     node scripts/unwrap-prose.cjs <file.md> # flow living prose
+    node bin/railyard.js mounts             # the roster (the orchestrator's CLI face)
+    node bin/railyard.js doctor             # the yard page
+    node bin/railyard.js mcp                # the MCP face (stdio)
+    node bin/railyard.js server             # the headless face (HTTP, loopback)
+    node --test "tests/**/*.test.js"        # the orchestrator battery
