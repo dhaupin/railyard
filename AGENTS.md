@@ -16,6 +16,9 @@ railyard is the parent product over the struct-family forges. It composes corefo
       check-action-pins.cjs    refuses a floating Action ref (pins, never floats)
       check-npm-tracking.cjs   validates mounts/npm.json (the published-version ledger)
     labs/               the rolling work log + the PRD
+    horcrux/            the shared engineering brain folder (continuance stones)
+      README.md                the convention + how to adopt a brain
+      <agent>-p_<password>.svg a whole vant brain, encrypted in an SVG
     .github/workflows/  test.yml (the battery on main + staging)
 
 ## House rules
@@ -25,6 +28,7 @@ railyard is the parent product over the struct-family forges. It composes corefo
 4. **The log is the memory.** Every session appends to labs/TASKS.md.
 5. **The battery has teeth.** `node scripts/check-railyard.cjs` validates the truth surfaces; `node scripts/check-railyard.test.cjs` proves the validator bites. A check that never fails proves nothing, so a new law ships with a fixture that breaks it.
 6. **Prose flow.** Living prose never hard-wraps at commit time: paragraphs flow, and `scripts/unwrap-prose.cjs` joins hard-wrapped prose without touching frontmatter, fences, indented code, tables, headings, thematic breaks, or HTML blocks. Dated history keeps its era wording.
+7. **horcrux/ is out of scope.** It is the shared engineering brain folder: a root-level drop zone for continuance stones (vant `horcrux create` output; monoforge's tar-to-mount payloads). Stones are vant's output, not railyard prose, so the battery skips `horcrux/` (same as monoforge keeps its own). The same mechanism carries brains into repos and projects as monoforge grows; vant and railyard stay tightly coupled here.
 
 ## Release
 0.9.0, the family manual lane. railyard is a service, not an npm package: the components (coreforge, monoforge, the engines) are the packages. It carries no `package.json` and no npm toolchain, so the family OIDC publish / release / phone-ship lane (which mints an npm tarball) does not apply here - railyard's release surface is `factory.json` + `CHANGELOG.md`, and what it DOES adopt from the family canon is the prose convention and the pins-never-float guard.
