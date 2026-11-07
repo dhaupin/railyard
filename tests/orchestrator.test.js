@@ -8,7 +8,7 @@
 // nothing, so every refusal path gets a case, and the three faces are held
 // to the SAME verb table (the door parity law).
 //
-// Run: node --test "tests/**/*.test.js"
+// Run: node --test tests/*.test.js
 
 const test = require('node:test')
 const assert = require('node:assert')

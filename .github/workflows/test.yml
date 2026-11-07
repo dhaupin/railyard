@@ -71,4 +71,4 @@ jobs:
       # MCP, and headless faces to the SAME verb table. (The dash law over
       # the new prose already ran above, in the main validator.)
       - name: Orchestrator tests
-        run: node --test "tests/**/*.test.js"
+        run: node --test tests/*.test.js

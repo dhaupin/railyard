@@ -48,7 +48,7 @@ reports the same record. See `lib/connectors/CONTRACT.md` for the wire.
     node bin/railyard.js mount add <name> --tier <tier> --confirm
     node bin/railyard.js mcp               the MCP face
     node bin/railyard.js server            the headless face
-    node --test "tests/**/*.test.js"                     the orchestrator battery
+    node --test tests/*.test.js                     the orchestrator battery
 
 ## Two tiers of brain (where this meets the mounts)
 
