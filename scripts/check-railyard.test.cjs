@@ -83,6 +83,16 @@ const assert = (cond, label) => { if (!cond) fails.push(label) }
   assert(r.code === 1 && /dash/.test(r.out), `an em dash should FAIL naming the law:\n${r.out}`)
 }
 
+// 5b. horcrux/ is OUT OF SCOPE - a dash in a stone README must NOT trip the law
+{
+  const root = fixture({})
+  fs.mkdirSync(path.join(root, 'horcrux'), { recursive: true })
+  fs.writeFileSync(path.join(root, 'horcrux', 'README.md'), '# stones \u2014 the brain folder\n')
+  fs.writeFileSync(path.join(root, 'horcrux', 'agent-p_pw.svg'), '<svg/>\n')
+  const r = run(root)
+  assert(r.code === 0 && /PASS/.test(r.out), `horcrux/ prose is out of scope and must not fail the battery:\n${r.out}`)
+}
+
 // 6. version drift refused
 {
   const r = run(fixture({ changelog: '# Changelog\n\n## [0.8.0] - 2026-01-01\n\n### Added\n- x\n' }))
@@ -126,4 +136,4 @@ if (fails.length) {
   console.error('RAILYARD SELF-TEST FAIL:\n  ' + fails.join('\n  '))
   process.exit(1)
 }
-console.log('railyard self-test: whole tree PASS, missing key / non-kebab / bad tier / missing boot README / rename split / em dash / version drift / non-kebab mount name all refused - PASS')
+console.log('railyard self-test: whole tree PASS, missing key / non-kebab / bad tier / missing boot README / rename split / em dash / version drift / non-kebab mount name all refused, horcrux out-of-scope honored - PASS')
