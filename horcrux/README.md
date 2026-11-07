@@ -11,6 +11,19 @@ monoforge keeps its own `horcrux/`). The same mechanism carries brains into
 repos and projects as monoforge grows: monoforge's tar-to-mount ferry and
 these stones are one system, and the two products are tightly coupled.
 
+## Two tiers of brain
+
+Two places carry brains, and they are deliberately separate:
+
+- `horcrux/` (repo root) - the PROJECT ARCHITECTS AND BUILDERS: the agents
+  that shape and build the project itself. This folder.
+- A project's own mount - the CONTAINED brain for that project, carried with
+  the project. monoforge's tar-to-mount ferry moves it.
+
+vant and monoforge both support horcruxes in mounts, so a project can carry
+its own brain the same way this folder carries the builders'. Root stones are
+for the crew that builds; mount stones are for the thing that is built.
+
 Convention (from monoforge's `templates/monoforge/horcrux/HORCRUX.md`):
 stones live in the fleet's private workspace until a repo earns its public
 copy. Boot convention is `<agent>-p_<password>.svg`, where the text after
