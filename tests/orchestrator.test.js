@@ -1,0 +1,264 @@
+'use strict'
+
+// tests/orchestrator.test.js - the orchestrator's battery.
+//
+// Zero dependencies: node:test + node:assert, the same discipline the
+// scripts/ battery keeps (railyard carries no package.json). The point is
+// the same as the validator's self-test: a door that never refuses proves
+// nothing, so every refusal path gets a case, and the three faces are held
+// to the SAME verb table (the door parity law).
+//
+// Run: node --test "tests/**/*.test.js"
+
+const test = require('node:test')
+const assert = require('node:assert')
+const fs = require('fs')
+const os = require('os')
+const path = require('path')
+
+const ROOT = path.resolve(__dirname, '..')
+const registry = require(path.join(ROOT, 'lib', 'registry'))
+const mounts = require(path.join(ROOT, 'lib', 'mounts'))
+const errors = require(path.join(ROOT, 'lib', 'error'))
+const { Ledger } = require(path.join(ROOT, 'lib', 'ledger'))
+const { Api } = require(path.join(ROOT, 'lib', 'api'))
+const verbs = require(path.join(ROOT, 'lib', 'verbs'))
+const connectors = require(path.join(ROOT, 'lib', 'connectors'))
+const mcp = require(path.join(ROOT, 'lib', 'mcp'))
+const server = require(path.join(ROOT, 'lib', 'server'))
+
+// A throwaway root: a fresh registry and the three tier dirs.
+function tmpRoot() {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'railyard-orch-'))
+  for (const tier of ['public', 'private', 'local']) fs.mkdirSync(path.join(root, 'mounts', tier), { recursive: true })
+  fs.writeFileSync(path.join(root, 'mounts', 'state.json'), JSON.stringify({ schemaVersion: 1, updated: '2026-01-01', tiers: ['public', 'private', 'local'], mounts: { coreforge: { tier: 'public', tree: 'coreforge-staging/', repo: 'dhaupin/coreforge', boot: {} } } }, null, 2))
+  return root
+}
+
+// Servers opened by the headless tests stay up until teardown. Closing one
+// mid-file lets the OS hand its ephemeral port to the next server, and
+// undici's keep-alive pool can then reuse a dead socket (a flake, not a
+// bug in the door).
+const servers = []
+test.after(() => {
+  for (const s of servers) {
+    if (typeof s.closeAllConnections === 'function') s.closeAllConnections()
+    s.close()
+  }
+})
+
+function doorAt(root) {
+  return new Api({ root, ledger: new Ledger() })
+}
+
+// --- error vocabulary -----------------------------------------------------
+
+test('every code is namespaced railyard_ and unique', () => {
+  const codes = Object.values(errors.CODES)
+  for (const c of codes) assert.match(c, /^railyard_[a-z_]+$/, `code ${c} must be namespaced`)
+  assert.strictEqual(new Set(codes).size, codes.length, 'codes must be unique')
+})
+
+test('asRefusal keeps a registered code and wraps a raw error', () => {
+  const reg = errors.refuse(errors.CODES.MOUNT_UNKNOWN, { name: 'x' })
+  assert.strictEqual(errors.asRefusal(reg).code, errors.CODES.MOUNT_UNKNOWN)
+  const raw = errors.asRefusal(new Error('boom'))
+  assert.strictEqual(raw.code, errors.CODES.TRANSPORT_FAILED)
+  assert.strictEqual(raw.details.cause, 'Error')
+})
+
+// --- registry -------------------------------------------------------------
+
+test('registry.read refuses a missing file typed', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'railyard-empty-'))
+  assert.throws(() => registry.read(root), (e) => e.code === errors.CODES.REGISTRY_MISSING)
+})
+
+test('registry.validate refuses a bad tier by name', () => {
+  assert.throws(
+    () => registry.validate({ schemaVersion: 1, tiers: ['public'], mounts: { x: { tier: 'shadow', tree: 't/', repo: 'dhaupin/x' } } }),
+    (e) => e.code === errors.CODES.TIER_UNKNOWN && e.details.tier === 'shadow',
+  )
+})
+
+test('registry.list sorts by name and reports tiers', () => {
+  const root = tmpRoot()
+  const r = registry.list(root)
+  assert.strictEqual(r.mounts.length, 1)
+  assert.strictEqual(r.mounts[0].name, 'coreforge')
+  assert.deepStrictEqual(r.tiers, ['public', 'private', 'local'])
+})
+
+test('registry.status reports landed as a state, not a failure', () => {
+  const root = tmpRoot()
+  const s = registry.status('coreforge', root)
+  assert.strictEqual(s.landed, false, 'no boot dir yet -> landed false, still ok')
+  fs.mkdirSync(path.join(root, 'mounts', 'public', 'coreforge', 'boot'), { recursive: true })
+  assert.strictEqual(registry.status('coreforge', root).landed, true)
+})
+
+test('registry.addRow refuses duplicate, bad name, and rename split', () => {
+  const state = { schemaVersion: 1, tiers: ['public', 'private', 'local'], mounts: { coreforge: { tier: 'public', tree: 't/', repo: 'dhaupin/coreforge' } } }
+  assert.throws(() => registry.addRow(structuredClone(state), { name: 'coreforge', tier: 'public' }), (e) => e.code === errors.CODES.MOUNT_EXISTS)
+  assert.throws(() => registry.addRow(structuredClone(state), { name: 'Bad_Name', tier: 'public' }), (e) => e.code === errors.CODES.NAME_INVALID)
+  assert.throws(() => registry.addRow(structuredClone(state), { name: 'flowforge', tier: 'public' }), (e) => e.code === errors.CODES.RENAME_SPLIT)
+})
+
+// --- mounts (the mount-brain tier) ----------------------------------------
+
+test('mounts.ensureBoot makes the three carry dirs', () => {
+  const root = tmpRoot()
+  mounts.ensureBoot(root, 'public', 'demo')
+  for (const sub of mounts.BOOT_SUBDIRS) {
+    assert.ok(fs.existsSync(path.join(root, 'mounts', 'public', 'demo', 'boot', sub)), `${sub} dir must exist`)
+  }
+})
+
+test('mounts.stones discovers only the p_ convention', () => {
+  const root = tmpRoot()
+  const stoneDir = path.join(mounts.ensureBoot(root, 'public', 'demo'), 'stone')
+  fs.writeFileSync(path.join(stoneDir, 'pilot-p_hangar2026.svg'), '')
+  fs.writeFileSync(path.join(stoneDir, 'not-a-stone.svg'), '')
+  fs.writeFileSync(path.join(stoneDir, '.hidden'), '')
+  const found = mounts.stones(root, 'public', 'demo')
+  assert.deepStrictEqual(found, [{ agent: 'pilot', password: 'hangar2026', file: 'pilot-p_hangar2026.svg' }])
+})
+
+test('mounts.parseStone returns null on a non-stone, never throws', () => {
+  assert.strictEqual(mounts.parseStone('plain.svg'), null)
+  assert.deepStrictEqual(mounts.parseStone('flint-p_sparkstone-2026.svg'), { agent: 'flint', password: 'sparkstone-2026', file: 'flint-p_sparkstone-2026.svg' })
+})
+
+// --- ledger ---------------------------------------------------------------
+
+test('ledger chains and verifies', () => {
+  const led = new Ledger()
+  led.append('mount.add', { mount: { name: 'a' } })
+  led.append('mount.add', { mount: { name: 'b' } })
+  const v = led.verify()
+  assert.strictEqual(v.ok, true)
+  assert.strictEqual(v.entries, 2)
+})
+
+test('ledger.verify catches a tampered entry', () => {
+  const led = new Ledger()
+  led.append('mount.add', { mount: { name: 'a' } })
+  led.append('mount.add', { mount: { name: 'b' } })
+  led.entries[0].mount.name = 'tampered'
+  assert.strictEqual(led.verify().ok, false)
+})
+
+test('a grant spends exactly once', () => {
+  const led = new Ledger()
+  const grant = { id: 'g1', kind: 'scoped', scope: 'stamp' }
+  led.spendGrant(grant, 'stamp')
+  assert.throws(() => led.spendGrant(grant, 'stamp'), (e) => e.code === errors.CODES.GRANT_SPENT)
+})
+
+// --- the door -------------------------------------------------------------
+
+test('door refuses an unknown verb with the known list', () => {
+  const r = doorAt(tmpRoot()).execute('nope')
+  assert.strictEqual(r.ok, false)
+  assert.strictEqual(r.error.code, errors.CODES.INPUT_INVALID)
+  assert.ok(Array.isArray(r.error.details.known))
+})
+
+test('door never throws: a bad registry comes back as a refusal', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'railyard-bad-'))
+  const r = doorAt(root).execute('mount.list')
+  assert.strictEqual(r.ok, false)
+  assert.strictEqual(r.error.code, errors.CODES.REGISTRY_MISSING)
+})
+
+test('mount.add needs confirm, then writes the row, boot space, and a ledger row', () => {
+  const root = tmpRoot()
+  const door = doorAt(root)
+  assert.strictEqual(door.execute('mount.add', { name: 'demo', tier: 'public' }).error.code, errors.CODES.CONFIRM_REQUIRED)
+  const ok = door.execute('mount.add', { name: 'demo', tier: 'public', confirm: true })
+  assert.strictEqual(ok.ok, true)
+  assert.ok(fs.existsSync(path.join(root, 'mounts', 'public', 'demo', 'boot', 'stone')))
+  assert.ok(registry.read(root).mounts.demo, 'row written')
+  assert.strictEqual(door.execute('ledger.list').entries.length, 1, 'one ledger row')
+})
+
+test('stamp needs a grant and refuses a wrong scope', () => {
+  const door = doorAt(tmpRoot())
+  assert.strictEqual(door.execute('stamp', { dir: '/tmp/x', confirm: true }).error.code, errors.CODES.GRANT_MISSING)
+  assert.strictEqual(door.execute('stamp', { dir: '/tmp/x', confirm: true, grant: { id: 'g', kind: 'k', scope: 'other' } }).error.code, errors.CODES.GRANT_SCOPE)
+})
+
+test('ferry is declared and refuses typed (honest absence)', () => {
+  const r = doorAt(tmpRoot()).execute('ferry', {})
+  assert.strictEqual(r.ok, false)
+  assert.strictEqual(r.error.code, errors.CODES.NOT_IMPLEMENTED)
+})
+
+// --- connectors -----------------------------------------------------------
+
+test('connectors.get refuses an unknown connector', () => {
+  assert.throws(() => connectors.get('nope'), (e) => e.code === errors.CODES.CONNECTOR_UNKNOWN)
+})
+
+test('connectors.status reports each connector without crashing on absence', () => {
+  const s = connectors.status()
+  assert.ok(Array.isArray(s) && s.length >= 2)
+  for (const c of s) assert.strictEqual(typeof c.available, 'boolean')
+})
+
+test('cli connector refuses an unknown verb typed', () => {
+  assert.throws(() => connectors.get('cli').exec('forge.nope', {}), (e) => e.code === errors.CODES.NOT_IMPLEMENTED)
+})
+
+// --- door parity (the law) ------------------------------------------------
+
+test('the MCP tool surface equals the verb catalog', () => {
+  const names = mcp.tools().map((t) => t._verb).sort()
+  assert.deepStrictEqual(names, verbs.names())
+})
+
+test('MCP tools/call and the CLI door agree on the same verb', () => {
+  const root = tmpRoot()
+  const door = doorAt(root)
+  const direct = door.execute('mount.list')
+  const viaMcp = mcp.callTool('railyard_mount_list', {}, door)
+  const parsed = JSON.parse(viaMcp.content[0].text)
+  assert.deepStrictEqual(parsed.mounts, direct.mounts)
+})
+
+test('MCP handle refuses an unknown tool and answers initialize', () => {
+  const door = doorAt(tmpRoot())
+  assert.strictEqual(mcp.handle({ jsonrpc: '2.0', id: 1, method: 'initialize' }, door).result.serverInfo.name, 'railyard')
+  assert.strictEqual(mcp.handle({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'railyard_nope' } }, door).error.code, -32601)
+})
+
+test('the headless door serves the same record as the CLI door', async () => {
+  const root = tmpRoot()
+  const door = doorAt(root).setMode('headless')
+  const { server: srv, url } = await server.listen({ port: 0, host: '127.0.0.1', door })
+  servers.push(srv)
+  const direct = door.execute('mount.list')
+  const overHttp = await (await fetch(url + '/api/mounts')).json()
+  assert.deepStrictEqual(overHttp.mounts, direct.mounts)
+  const health = await (await fetch(url + '/api/health')).json()
+  assert.strictEqual(health.ok, true)
+})
+
+test('the headless execute endpoint returns 422 on a refusal', async () => {
+  const door = doorAt(tmpRoot()).setMode('headless')
+  const { server: srv, url } = await server.listen({ port: 0, host: '127.0.0.1', door })
+  servers.push(srv)
+  const res = await fetch(url + '/api/execute', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ verb: 'mount.status', input: { name: 'ghost' } }) })
+  assert.strictEqual(res.status, 422)
+  assert.strictEqual((await res.json()).error.code, errors.CODES.MOUNT_UNKNOWN)
+})
+
+// --- the adapter ----------------------------------------------------------
+
+test('the vant adapter execs the same door', () => {
+  const { VantAdapter } = require(path.join(ROOT, 'lib', 'adapters', 'vant'))
+  const door = doorAt(tmpRoot())
+  const adapter = new VantAdapter({ door })
+  assert.deepStrictEqual(adapter.exec('mount.list').mounts, door.execute('mount.list').mounts)
+  assert.strictEqual(adapter.verbs().length, verbs.names().length)
+})

@@ -64,3 +64,11 @@ jobs:
       # Its own battery: an honest ledger passes, every way it can lie fails.
       - name: Self-test the npm ledger guard
         run: node scripts/check-npm-tracking.test.cjs
+
+      # The orchestrator layer (lib/, bin/): the one door every face calls.
+      # The same law as the validator: a door that never refuses proves
+      # nothing, so this suite drives every refusal path and holds the CLI,
+      # MCP, and headless faces to the SAME verb table. (The dash law over
+      # the new prose already ran above, in the main validator.)
+      - name: Orchestrator tests
+        run: node --test "tests/**/*.test.js"
