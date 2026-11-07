@@ -2,6 +2,22 @@
 
 All notable changes to railyard. Keep a Changelog format; the version lives in `factory.json`.
 
+## [0.11.0] - 2026-11-07
+
+### The forge leg, the gate flow, and durable paid gates (2026-11-07)
+
+The orchestrator's write verbs stop being honest absences and start driving the real forge. monoforge 1.1.0 is installed and its headless harness answers, so `railyard stamp` now runs the mint: the scratch factory `sparktest` minted 34 files through the door, no shell in railyard's core.
+
+Three changes carry that.
+
+**The gates are a flow now (`lib/gates.js`).** A write verb was a function with its gates inlined. The gates are now named, composable pieces - `confirm`, `requireField`, `requireGrant`, `grantScope`, `connectorTool`, `spendGrant` - and `gates.flow([...])` runs them in order, first refusal wins, so nothing after a refusal runs. The order still lives with the verb in `lib/verbs.js`; only the mechanics moved out. `stamp`'s order is the worked example: confirm, dir, grant present, grant in scope, forge reachable, spend.
+
+**The grant is a real paid gate.** The spend was in-memory, so a grant could be replayed by re-invoking the CLI - which is not a paid gate at all. The spend is now durable: it lands in `mounts/ledger.json` at the spend, and the chain is re-read before every spend, so a grant spent in one process is refused in every later one. Verified across two separate processes: the second `railyard stamp --grant g-e2e` answers `railyard_grant_spent`. `mounts/ledger.json` is runtime state (gitignored); the registry and the publish ledger stay the committed truth surfaces.
+
+**The forge-reachable gate sits before the spend.** A grant is single-use, so a stamp that never ran must not burn it. The gate checks the `cli` connector can see monoforge before the spend, and refuses `railyard_connector_unavailable` if it cannot - no spend, no ledger row. The write (the mint) is the only thing after the spend.
+
+Also: `stamp` and `ferry` get CLI faces (`bin/stamp.js`, `bin/ferry.js`), so the write verbs are reachable from the command line, not only from the door. `ferry` still refuses typed - the tar-to-mount leg is monoforge's and is not in monoforge yet; the face exists so the refusal is reachable. Tests: 32 pass / 0 fail, including a durable-ledger cross-process case and a gate-order case.
+
 ## [0.10.0] - 2026-11-07
 
 ### The orchestrator layer (2026-11-07)

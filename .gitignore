@@ -20,3 +20,8 @@ docs/Gemfile.lock
 # uncomment these two lines on the day those tiers must stop pushing anywhere.
 # mounts/private/
 # mounts/local/
+
+# The audit chain: the yard's own action history (grant spends, stamps,
+# mounts). Runtime state per install, not a spec - the registry (state.json)
+# and the publish ledger (npm.json) are the committed truth surfaces.
+mounts/ledger.json
