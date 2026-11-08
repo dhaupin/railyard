@@ -590,3 +590,42 @@ The owner's next directive: "we Def need monoforge installed too! These are cruc
 **Honest about what is not wired.** `ferry` (the tar-to-mount delegation, PRD 8.5) has no monoforge leg yet, so it refuses typed rather than pretending. coreforge is `held` (not OSS), so a coreforge-driven verb would refuse at the connector - correctly reported by `connector.list`.
 
 **Shipped + fleet state.** The forge leg landed through the family flow: PR #58 (`labs/forge-leg`) -> `staging`, promotion PR #59 -> `main`; then the flint stone refresh (PR #60 -> `staging`, promotion #61 -> `main`), 865495 bytes, 2 brains, E2E-verified by restoring into a throwaway install (identity `NAME: flint`, the FORGE-LEG lessons carried, public vant brain present). Two fleet fixes rode along: (1) `gh pr merge --delete-branch` on promotion #59 deleted the long-lived `staging` branch - restored with `git push origin main:staging`, and the promotion now merges WITHOUT `--delete-branch`; (2) nine family repos (coreforge, eyestruct, freestruct, govstruct, monoforge, packstruct, poststruct, prestruct) plus gistory were parked on merged `fix/*` branches with clean trees, reading as "parity" when HEAD != `main` - each was restored to `main` and the merged branch dropped. Every family repo now `main` == `staging` with clean trees: coreforge `7316255`, crashtest `4cece96`, eyestruct `70285ab`, freestruct `95e2da7`, gistory `b6652e4`, govstruct `8479006`, monoforge `9cf202c`, packstruct `1e89b26`, poststruct `450c04d`, prestruct `253ce8e`, stegoframe `338eec6`, vant `8b503d15`. railyard `main` == `staging` == `696129a`, zero open PRs, branches pruned to `main` + `staging`. The flint brain (`models/private/flint/`, gitignored) gained the FORGE-LEG lesson block and a goals update.
+
+---
+
+### 2026-11-08 - session: the family sweep, and the memstruct binding ships
+
+A continuation after a broken conversation. The mandate: look over the whole family, then close the memstruct binding arc.
+
+**The family survey (the components railyard drives).** All 13 repos read and their `main` == `staging`:
+
+| repo | ver | role | profile |
+|---|---|---|---|
+| prestruct | 1.3.0 | build-time SEO prerender (Vite+React) | - |
+| freestruct | 1.3.0 | post-build SEO layer (any SSG) | - |
+| packstruct | 1.1.0 | the shared `/packs` spec | hosts |
+| crashtest | 1.3.0 | adversarial QA engine | scenario |
+| eyestruct | 1.1.0 | visual capture + diff (visual memory) | check |
+| poststruct | 1.1.0 | baked-HTML audit | check |
+| govstruct | 1.1.0 | controller layer (members manifest) | check |
+| monoforge | 1.1.0 | the fleet factory | check |
+| gistory | 1.1.0 | E2EE multi-device sync (prompt keeper) | scenario |
+| vant | 0.8.6 | memory-first agent OS | scenario |
+| coreforge | 0.9.0 | the site shell the family ships from | - |
+| stegoframe | 1.0.0 | steganographic transport middleware | - |
+| memstruct | 0.9.0 | the memory standard | - |
+
+Railyard composes **coreforge** (the site shell) + **monoforge** (the fleet factory); the engines (crashtest, poststruct, eyestruct, freestruct, prestruct, packstruct, memstruct, gistory, vant) are the components it routes work to.
+
+**The binding arc closed.** The prior conversation had minted memstruct and filed the two bindings (gistory#69 `sync`, vant#354 `memory`). This session shipped the packstruct half:
+
+- **packstruct PR #87** (`feat/memory-sync-profiles`) - SPEC v1.2.0 adds the `memory` (vant's store) and `sync` (gistory's merge) profile rows, both LINKING memstruct (the one-address rule). Canonical pages `profiles/memory.md` + `profiles/sync.md`; README, docs, and the web showcase registry updated in the same change. Merged to `staging`, promoted to `main` by fast-forward. `main` == `staging` == `4d3ce64`; CI green (test, crashtest, corpus, docs), web build 14/14 routes.
+- **packstruct#84** carries the resolution + the shipped receipt (the docket row closes to the minted standard).
+- **memstruct PR #5** - docs cite the shipped binding (README, AGENTS.md family links, labs log). `main` == `staging` == `61fe114`.
+
+**A drift repair, per the family law.** packstruct's `main` had advanced 8 commits (#82-#86) while `staging` sat 3 behind - work had merged to `main` without the staging path. The promotion rule ("fast-forward only") is what makes this visible. Repaired with the documented non-destructive resync (`git push origin origin/main:staging`), then the new work went through the proper flow (branch off `staging` -> PR -> `staging` -> fast-forward to `main`). Every family repo is `main` == `staging` again; merged branches pruned on packstruct and memstruct.
+
+**The open question (answered this session).** The two memstruct bindings each pose one confirmation; both were answered from the shipped code, not from memory:
+
+1. **gistory#69 - the equal-timestamp tie-break.** gistory's merge (`src/sync/merge.ts`) breaks an equal-clock tie on the **sender device id** (`sender > myDeviceId`), a function of the *sender*. memstruct section 4.3 admits that **only if the device id is part of the record** (so the tie-break stays a function of the inputs and convergence holds). gistory's `Thread`/`Project`/`Message` (`src/lib/models.ts`) carry `id`/`createdAt`/`updatedAt` but **no** device id, so today the tie-break is not a function of the record. **Recommendation: keep the device-id tie-break (it is gistory's shipped behavior, no user-visible change) and record `senderDeviceId` on the record at merge time** so it satisfies 4.3. The reference content tie-break (canonical-JSON SHA-256) stays the portable option for any implementation that cannot record a device id.
+2. **vant#354 - the `id` choice.** vant's store is `models/public|private/<brain>/<category>/<key>.md` (`lib/memory.js` `learn()` -> `brain.write(category, fileKey, content)`; `lib/brain.js` `write()` writes `content` verbatim, no frontmatter, no minted id). So there is no id concept in the store today. **Recommendation: `id` = the brain-relative path** (`<brain>/<category>/<key>`), the stable identity vant already has and needs no new field; the file body stays `body` and the file's git history is the lineage (`createdAt`/`updatedAt`). A minted ULID would be a new field on every record for no gain.
