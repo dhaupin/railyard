@@ -53,7 +53,8 @@ Read:
 Write:
   railyard mount add <name> --tier <tier> [--repo <repo>] [--tree <tree>] --confirm
   railyard stamp --dir <dir> --grant <id> [--grant-scope stamp] --confirm
-  railyard create --dir <dir> --name <name> --url <url> --repo <repo> --grant <id> --confirm
+  railyard create --dir <dir> (--name <n> --url <u> --repo <r> | --site <site.json> | --answers <file.json>) --grant <id> --confirm
+                     (the full identity surface rides coreforge's own site.json answer file)
   railyard ferry --from <dir> --to <mount> --confirm
 
 Serve:

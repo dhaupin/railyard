@@ -45,7 +45,7 @@ railyard is the parent product over the struct-family forges. It composes corefo
 10. **The ledger is durable, and it is the paid gate.** A grant spend is written to `mounts/ledger.json` at the spend, and the chain is re-read before every spend, so a grant spent in one process is spent for every later process. This is what makes the paid gates real: a caller cannot replay a grant by re-invoking the CLI. `mounts/ledger.json` is runtime state (gitignored), not a spec - the registry (`state.json`) and the publish ledger (`npm.json`) are the committed truth surfaces.
 
 ## Release
-0.12.0, the family manual lane. railyard is a service, not an npm package: the components (coreforge, monoforge, the engines) are the packages. It carries no `package.json` and no npm toolchain, so the family OIDC publish / release / phone-ship lane (which mints an npm tarball) does not apply here - railyard's release surface is `factory.json` + `CHANGELOG.md`, and what it DOES adopt from the family canon is the prose convention, the pins-never-float guard, and the vant door model (the orchestrator in `lib/`).
+0.13.0, the family manual lane. railyard is a service, not an npm package: the components (coreforge, monoforge, the engines) are the packages. It carries no `package.json` and no npm toolchain, so the family OIDC publish / release / phone-ship lane (which mints an npm tarball) does not apply here - railyard's release surface is `factory.json` + `CHANGELOG.md`, and what it DOES adopt from the family canon is the prose convention, the pins-never-float guard, and the vant door model (the orchestrator in `lib/`).
 
 ## Commands
     node scripts/check-railyard.cjs         # validate identity + registry + prose
