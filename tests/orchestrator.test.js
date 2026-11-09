@@ -253,6 +253,78 @@ test('ferry is declared and refuses typed (honest absence)', () => {
   assert.strictEqual(r.error.code, errors.CODES.NOT_IMPLEMENTED)
 })
 
+// --- create (the coreforge site-shell leg) --------------------------------
+
+test('create needs confirm, a dir, and the identity before any grant is touched', () => {
+  const door = doorAt(tmpRoot())
+  const grant = { id: 'c-1', kind: 'scoped', scope: 'create' }
+  assert.strictEqual(door.execute('create', { dir: '/tmp/x', name: 'a', url: 'https://a', repo: 'r', grant }).error.code, errors.CODES.CONFIRM_REQUIRED)
+  assert.strictEqual(door.execute('create', { name: 'a', url: 'https://a', repo: 'r', grant, confirm: true }).error.code, errors.CODES.INPUT_INVALID)
+  assert.strictEqual(door.execute('create', { dir: '/tmp/x', url: 'https://a', repo: 'r', grant, confirm: true }).error.code, errors.CODES.INPUT_INVALID)
+  assert.strictEqual(door.execute('create', { dir: '/tmp/x', name: 'a', repo: 'r', grant, confirm: true }).error.code, errors.CODES.INPUT_INVALID)
+  assert.strictEqual(door.execute('create', { dir: '/tmp/x', name: 'a', url: 'https://a', grant, confirm: true }).error.code, errors.CODES.INPUT_INVALID)
+})
+
+test('create needs a grant and refuses a wrong scope, spending nothing', () => {
+  const door = doorAt(tmpRoot())
+  assert.strictEqual(door.execute('create', { dir: '/tmp/x', name: 'a', url: 'https://a', repo: 'r', confirm: true }).error.code, errors.CODES.GRANT_MISSING)
+  const wrong = door.execute('create', { dir: '/tmp/x', name: 'a', url: 'https://a', repo: 'r', confirm: true, grant: { id: 'c-2', kind: 'k', scope: 'other' } })
+  assert.strictEqual(wrong.error.code, errors.CODES.GRANT_SCOPE)
+  assert.strictEqual(door.execute('ledger.list').entries.length, 0, 'a refused create writes nothing, so the grant is not burned')
+})
+
+test('create refuses typed when the shell forge is absent (never burns the grant)', () => {
+  // Force the cli connector's coreforge to a bin that cannot exist, so the
+  // forge-reachable gate refuses before the spend. Environment-independent:
+  // a machine WITH coreforge installed still sees the same typed refusal.
+  const root = tmpRoot()
+  const { CliConnector } = require(path.join(ROOT, 'lib', 'connectors', 'cli'))
+  const original = connectors.FACTORIES.cli
+  connectors.FACTORIES.cli = () => new CliConnector({ coreforge: 'railyard-no-such-bin-xyz' })
+  try {
+    const door = doorAt(root)
+    const r = door.execute('create', { dir: '/tmp/x', name: 'a', url: 'https://a', repo: 'r', confirm: true, grant: { id: 'c-absent', kind: 'scoped', scope: 'create' } })
+    assert.strictEqual(r.error.code, errors.CODES.CONNECTOR_UNAVAILABLE)
+    assert.strictEqual(door.execute('ledger.list').entries.length, 0, 'the grant was not spent')
+  } finally {
+    connectors.FACTORIES.cli = original
+  }
+})
+
+test('create delegates to coreforge when present (a real shell stamp, else honest absence)', () => {
+  const { CliConnector } = require(path.join(ROOT, 'lib', 'connectors', 'cli'))
+  const haveForge = new CliConnector().has('coreforge')
+  const root = tmpRoot()
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'railyard-create-'))
+  // A file-backed ledger, as the real door's shared() uses: the grant spend
+  // must survive into a later door (the paid-gate guarantee).
+  const ledgerFile = path.join(root, 'mounts', 'ledger.json')
+  const door = new Api({ root, ledger: new Ledger({ file: ledgerFile }) })
+  const r = door.execute('create', { dir, name: 'widgetco', url: 'https://widgetco.example', repo: 'https://github.com/widgetco/widgetco', confirm: true, grant: { id: 'c-real', kind: 'scoped', scope: 'create' } })
+  if (haveForge) {
+    assert.strictEqual(r.ok, true, JSON.stringify(r.error || r))
+    assert.ok(r.files > 0, 'the shell stamped files')
+    assert.ok(fs.existsSync(path.join(dir, 'site.config.js')), 'the identity landed')
+    assert.match(r.receipt, /^sha256:/)
+    // The grant is spent durably: a replay refuses in a later door.
+    const replay = new Api({ root, ledger: new Ledger({ file: ledgerFile }) }).execute('create', { dir, name: 'widgetco', url: 'https://widgetco.example', repo: 'https://github.com/widgetco/widgetco', confirm: true, grant: { id: 'c-real', kind: 'scoped', scope: 'create' } })
+    assert.strictEqual(replay.error.code, errors.CODES.GRANT_SPENT)
+  } else {
+    // No coreforge here: the forge-reachable gate refuses typed and writes nothing.
+    assert.strictEqual(r.error.code, errors.CODES.CONNECTOR_UNAVAILABLE)
+    assert.strictEqual(door.execute('ledger.list').entries.length, 0)
+  }
+})
+
+test('the cli connector speaks forge.create and forge.siteDoctor, refusing an unknown verb', () => {
+  const { CliConnector } = require(path.join(ROOT, 'lib', 'connectors', 'cli'))
+  const cli = new CliConnector({ coreforge: 'railyard-no-such-bin-xyz' })
+  assert.strictEqual(cli.has('coreforge'), false)
+  assert.throws(() => cli.exec('forge.create', { dir: '/tmp/x', name: 'a', url: 'https://a', repo: 'r' }), (e) => e.code === errors.CODES.CONNECTOR_UNAVAILABLE)
+  assert.throws(() => cli.exec('forge.siteDoctor', { dir: '/tmp/x' }), (e) => e.code === errors.CODES.CONNECTOR_UNAVAILABLE)
+  assert.throws(() => cli.exec('forge.nope', {}), (e) => e.code === errors.CODES.NOT_IMPLEMENTED)
+})
+
 // --- connectors -----------------------------------------------------------
 
 test('connectors.get refuses an unknown connector', () => {

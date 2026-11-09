@@ -2,6 +2,22 @@
 
 All notable changes to railyard. Keep a Changelog format; the version lives in `factory.json`.
 
+## [0.12.0] - 2026-11-09
+
+### The site-shell leg, and the fleet ledger catches up (2026-11-09)
+
+Both forge legs now drive real work through the one door. `railyard stamp` already minted a fleet repo through monoforge; this session adds `railyard create`, which stamps the **site shell** through coreforge.
+
+**The coreforge leg (`create`).** `lib/connectors/cli.js` gains two verbs - `forge.create` (`coreforge create <dir> --name --url --repo`) and `forge.siteDoctor` (`coreforge doctor <dir>`) - both reading coreforge's own stdout for the verdict, never reimplementing it. `lib/verbs.js` adds the `create` write verb: the same gate flow as `stamp`, with the shell's identity between `dir` and the grant (confirm, dir, name, url, repo, grant present, grant in scope, forge reachable, spend). The forge-reachable gate sits before the spend, so a create that never ran cannot burn the grant, and the spend is durable in `mounts/ledger.json` exactly like `stamp`'s. `bin/create.js` is the CLI face; the dispatcher and help know it.
+
+Proof through the door: `railyard create --dir /tmp/ry-create --name widgetco --url https://widgetco.example --repo https://github.com/widgetco/widgetco --grant g-create-1 --confirm` stamped **52 files**, wrote a chained ledger receipt, and the result doctors clean (`coreforge doctor: 0 fail(s) - PASS`). Replaying the same grant in a later process answers `railyard_grant_spent` - the paid gate holds.
+
+**coreforge is npm-ready.** Verified the manual ship lane end to end: `npm pack` tarball is clean (151 files, no `horcrux/`, no `.env`, no `node_modules`), `prepublishOnly` (test + check + lint:docs + lint:pins) is green, the name is unclaimed on the registry, and the packed tarball installs and runs `create` + `doctor` from a scratch project. `coreforge` 0.9.0 is the manual lane (the family `publish.yml` refuses 0.x by design), held for the owner's push.
+
+**The fleet ledger gains memstruct.** memstruct 0.9.0 is live on the registry (2 versions, published 2026-11-09); `mounts/npm.json` now carries its row, so the publish ledger reads 11 packages (10 published, 1 held). `--live` confirms every row against the registry.
+
+`create` ships with its fixtures: confirm/dir/identity ordering, grant-missing and wrong-scope (spending nothing), forge-absent (never burns the grant), and a real end-to-end stamp when coreforge is present (else a typed honest absence). Orchestrator suite **37/37** (was 32, +5). The full battery stays green.
+
 ## [0.11.0] - 2026-11-07
 
 ### The forge leg, the gate flow, and durable paid gates (2026-11-07)

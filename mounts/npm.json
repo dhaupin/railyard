@@ -94,6 +94,15 @@
       "published": null,
       "status": "held",
       "note": "Never published; v1.0.0 is held (owner call). The name is unclaimed on the registry."
+    },
+    "memstruct": {
+      "repo": "dhaupin/memstruct",
+      "tier": "public",
+      "tree": "0.9.0",
+      "latest": "0.9.0",
+      "versions": 2,
+      "published": "2026-11-09",
+      "status": "published"
     }
   }
 }

@@ -1,6 +1,6 @@
 # CONTRACT - the railyard door
 
-> Status: **supported interface** (railyard 0.11.0). The door is the one
+> Status: **supported interface** (railyard 0.12.0). The door is the one
 > entry point every face calls. Shape receipt: vant's `lib/connectors/SRV-CONTRACT.md`
 > and vant's `lib/api.js` ("the same interface for CLI, MCP, or headless").
 
@@ -24,7 +24,7 @@ Every call returns the same record, success or refusal:
 
 `execute()` never throws. A refusal is control flow: `ok:false` with a registered, namespaced `code` (see `lib/error.js`, PRD 8.5 G10). An unexpected error is wrapped so a raw stack never leaks as a code.
 
-## Verbs (v0.11.0)
+## Verbs (v0.12.0)
 
 | verb | class | does |
 |------|-------|------|
@@ -35,12 +35,13 @@ Every call returns the same record, success or refusal:
 | `ledger.verify` | read | walk the chain and confirm every link |
 | `doctor.fleet` | read | the yard page: registry, mounts, boot inventory (G13) |
 | `mount.add` | write | register a mount, land its boot carry space (needs `confirm`) |
-| `stamp` | write | mint -> doctor -> register, refused typed at every gate (needs `confirm` + `grant`) |
+| `stamp` | write | mint a fleet repo from the factory (monoforge), refused typed at every gate (needs `confirm` + `grant`) |
+| `create` | write | stamp the site shell into a repo (coreforge), refused typed at every gate (needs `confirm` + `grant`) |
 | `ferry` | write | move a payload from the old home to the new (declared; lands next) |
 
 ## The gate flow
 
-A write verb is an ordered pipeline of gates (`lib/gates.js`). Each gate passes or throws a typed `railyard_*` refusal; the flow runs them in order and the first refusal wins, so nothing after a refusal runs. The order lives with the verb in `lib/verbs.js`. `stamp`'s order is: confirm, dir, grant present, grant in scope, forge reachable, spend. The forge-reachable gate sits before the spend because a grant is single-use and a stamp that never ran must not burn it.
+A write verb is an ordered pipeline of gates (`lib/gates.js`). Each gate passes or throws a typed `railyard_*` refusal; the flow runs them in order and the first refusal wins, so nothing after a refusal runs. The order lives with the verb in `lib/verbs.js`. `stamp`'s order is: confirm, dir, grant present, grant in scope, forge reachable, spend. `create`'s order is the same, with the shell's identity between dir and the grant: confirm, dir, name, url, repo, grant present, grant in scope, forge reachable, spend. The forge-reachable gate sits before the spend because a grant is single-use and a write that never ran must not burn it.
 
 A grant is spent once and the spend is durable: it lands in `mounts/ledger.json` at the spend, and the chain is re-read before every spend, so a grant spent in one process is refused in every later one. This is the paid-gate guarantee - a caller cannot replay a grant by re-invoking the CLI.
 
@@ -52,14 +53,14 @@ A grant is spent once and the spend is durable: it lands in `mounts/ledger.json`
 
 ## Connectors
 
-A connector is a transport to a source of truth, not a reimplementation of one (`lib/connectors/base.js`). Registered: `cli` (monoforge / coreforge / gh) and `github` (over `gh`). A missing tool is a REPORTED state (`railyard_connector_unavailable`), never a crash.
+A connector is a transport to a source of truth, not a reimplementation of one (`lib/connectors/base.js`). Registered: `cli` (monoforge / coreforge / gh) and `github` (over `gh`). The `cli` connector speaks both forge legs: `forge.*` for monoforge (the mint: `new`/`doctor`/`lock`/`cut`/`harness`) and `forge.create` / `forge.siteDoctor` for coreforge (the site shell). A missing tool is a REPORTED state (`railyard_connector_unavailable`), never a crash.
 
 ## Threat model
 
 - **Loopback by default.** The headless door binds `127.0.0.1`. An off-loopback bind is an explicit `--host` opt-in; the door has no auth in v0, so moving it onto a network is a deliberate, reviewed act.
-- **Write verbs gate.** Every write needs `confirm: true`, and `stamp` also needs a scoped, single-use `grant` (spent once, recorded in the chain).
+- **Write verbs gate.** Every write needs `confirm: true`, and `stamp` / `create` also need a scoped, single-use `grant` (spent once, recorded in the chain).
 - **Receipts, not invention.** A read verb answers from the registry or the ledger; it never invents a row.
 
 ## Version marker
 
-`contract: 1` - the initial pin (railyard 0.10.0): the record shape, the verb table, the three faces, the connector law. 0.11.0 adds the gate flow (`lib/gates.js`), the durable single-use grant, and the `stamp` / `ferry` CLI faces; the record shape and the verb table are unchanged, so the marker stays `1`. Bump on any wire change (new verb is additive; a changed record shape is a bump).
+`contract: 1` - the initial pin (railyard 0.10.0): the record shape, the verb table, the three faces, the connector law. 0.11.0 adds the gate flow (`lib/gates.js`), the durable single-use grant, and the `stamp` / `ferry` CLI faces; 0.12.0 adds the `create` verb (the coreforge site-shell leg) and its CLI face. The record shape is unchanged and a new verb is additive, so the marker stays `1`. Bump on any wire change (a changed record shape is a bump).
