@@ -680,3 +680,17 @@ The owner's ruling: a GH release SHOULD carry the npm tarball, and the workflows
 **The gaps were historical release ASSETS, not workflows.** Four releases predated the attach step and carried no tarball: `eyestruct v1.0.0`, `freestruct v1.0.0` + `v1.1.0`, and `prestruct v1.0.0` + `v1.1.0` (prestruct carried a legacy `.zip` instead). Receipt that these were pre-ladder: the `eyestruct v1.0.0` publish run (40781336689) had only a `publish` job - no `release` job existed to attach anything. Backfilled all five with `npm pack <pkg>@<version>`, each byte-verified against the registry's own `dist.integrity` (sha512), then `gh release upload` (prestruct keeps its `.zip` alongside). Spot-downloaded two back and re-confirmed the sha512.
 
 **memstruct is deferred by the owner.** Its 0.9.0 is npm-only because the ladder refuses 0.x; the owner will bump it to 1.0.0 (the point where the OIDC lane serves), at which time the existing ladder cuts the release WITH the tarball automatically - no workflow change needed.
+
+### The merge + promote pass (2026-11-09)
+
+The owner's call: merge every open family PR, land them on `staging`, and promote every repo's `main` - vant excepted.
+
+**Two PRs were open across the family** (vant #355 left alone): coreforge #45 (`fix/ship-lane-scripts` - the phone lane back to `scripts/`) and railyard #67 (`feat/create-answers-surface` - the 0.13.0 create surface). Both green, both merged into `staging` with a **merge commit** (the family's method - `Merge pull request #N from ...`), then promoted via a `staging -> main` promote PR (coreforge #46, railyard #68), also merged. Receipts: coreforge main `6b04d45` (ship lane now at `scripts/ship-from-download.cjs`), railyard main `de425a9` (0.13.0).
+
+**Every other repo was already `main == staging`** (ahead=0 behind=0) with no open PRs, so the "promote all main" half was a no-op there - nothing to carry.
+
+**railyard needed the post-promotion fast-forward.** A merge-commit promotion puts a commit on `main` that `staging` lacks (DEPLOY.md §3). coreforge carries `staging-ff-sync.yml` and self-synced; **railyard has no such workflow**, so its `staging` lagged one commit. Fast-forwarded it by hand (ref PATCH, `force=false`, staging confirmed an ancestor of main). Gap noted: railyard's `.github/workflows/` holds only `test.yml` - the ff-sync workflow the rest of the family runs is a candidate to vendor.
+
+**Final state:** all 12 repos `main == staging` (0/0), zero open PRs, coreforge 126/126 + check PASS on the promoted tree, railyard `check-railyard` PASS.
+
+**coreforge 0.9.0 readiness (the owner's next step).** The manual push is now clean from main: the `lib/` -> `scripts/` move is on main, so the stray ship tool no longer rides the tarball (`verify-release.cjs --pack` VERIFIED: 150 entries, 0 forbidden, identity `coreforge@0.9.0`, bin `--version` == 0.9.0). npm name `coreforge` unclaimed; 0.x stays npm-only (hand `npm publish`, no tag, no GH release - the ladder refuses 0.x), provenance begins with the OIDC lane at 1.0.0. memstruct's 1.0.0 bump is likewise the owner's hand, still pending.
