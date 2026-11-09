@@ -656,3 +656,27 @@ Proof through the door, with coreforge 0.9.0 installed into the workspace prefix
 **The fleet ledger gains memstruct.** The owner pushed memstruct 0.9.0 to npm (2 versions, latest 0.9.0, published 2026-11-09). `mounts/npm.json` now carries its row, so the publish ledger reads 11 packages (10 published, 1 held - coreforge). `node scripts/check-npm-tracking.cjs --live` confirms every row against the registry: memstruct 0.9.0 live, coreforge unclaimed (held) confirmed.
 
 **Version 0.12.0.** A minor: the `create` verb and the coreforge connector verbs are additive. `factory.json` 0.12.0 == the CHANGELOG heading. CONTRACT stays `contract: 1` (the record shape is unchanged; a new verb is additive). Orchestrator suite **37/37** (was 32, +5 create fixtures: gate ordering, grant-missing/wrong-scope spending nothing, forge-absent never burning the grant, and a real end-to-end stamp when coreforge is present, else a typed honest absence).
+
+### The identity surface rides an answer file (2026-11-09)
+
+`create` drove only the three required answers (`name`/`url`/`repo`), but coreforge's own `create` reads a `site.json` answer file carrying the FULL identity (`docsHost`, `docsBaseurl`, `org`, `author`, `makerLabel`, `orgName`, `wordmarkAccent`, `wordmarkRest`). Every field coreforge learns tomorrow was already undrivable from railyard today, and widening railyard's flag set to mirror it would make railyard a second owner of a shape the forge owns - and drift the day coreforge adds a field.
+
+**The forge's own answer file, passed through.** `forge.create` now accepts an `answers` object or a `site` path; the connector stages it as `<dir>/site.json` (coreforge's native answer-file location) and runs `coreforge create <dir>`. A `site.json` already at the target is read as-is (the forge's own flow); staging only when the answers arrive from elsewhere, and a staged clobber refuses without `force`. The connector never re-validates the file's fields - that is coreforge's contract, and it refuses a missing answer by name.
+
+**The gate is identity-agnostic.** `gates.requireIdentity('create')` replaces the three `requireField` gates: the identity passes if the flags, an `answers` object, or a `site` path is present; an empty create still refuses before the spend, naming the missing flags. The rest of the gate order is unchanged.
+
+**The CLI face.** `bin/create.js` gains `--site <file.json>` (a path passed through), `--answers <file.json>` (read here, handed over as an object), and `--force` (permit a staged overwrite). Help text and `CONTRACT.md` follow.
+
+Receipts: orchestrator suite **40/40** (was 37; +3: the answers-object round trip through a real coreforge stamp, the empty-identity refusal spending nothing, and the staged-clobber refusal). `check-railyard` PASS; self-test PASS; NPM TRACKING PASS (11 pkgs: 10 published, 0 pending, 1 held). **Version 0.13.0** - additive, `factory.json` 0.13.0 == the CHANGELOG heading; CONTRACT stays `contract: 1` (record shape unchanged).
+
+**The family sweep.** All 13 checkouts re-confirmed clean. Item 3 first read as a non-issue: memstruct 0.9.0 is live on npm with the tarball matching HEAD, and no tag / no GH release exists for 0.x (crashtest's `v0.1.0` tag likewise has no release; the ladder refuses 0.x). The owner then ruled that GH releases SHOULD carry the tarball - see "Every GH release carries its tarball" below, which supersedes the "no release is fine" reading. coreforge's name is unclaimed, held for the owner's 1.0.0. Item 4: the four flagged Actions failures are all stale/resolved - coreforge #44 merged green, memstruct Deploy Docs green via PR #7, vant's flagged run is a merged PR, and gistory's D1 failure was a transient 504 (re-run green).
+
+### Every GH release carries its tarball (the audit + backfill) (2026-11-09)
+
+The owner's ruling: a GH release SHOULD carry the npm tarball, and the workflows should all be doing it. Audited all 11 in-scope repos (`coreforge`, `crashtest`, `eyestruct`, `freestruct`, `gistory`, `govstruct`, `memstruct`, `monoforge`, `packstruct`, `poststruct`, `prestruct`; `stegoframe`, `vant`, and the creadev.org repos are out of scope by the owner's call).
+
+**The workflow surface is already complete.** Every remote `publish.yml` carries the same three steps - `gh release create`, "attach the served tarball to the release" (`npm pack <pkg>@<version>`, polled for registry propagation), and `gh release upload <tag> <pkg>-<version>.tgz --clobber`. Verified against the remote files, not just the checkouts.
+
+**The gaps were historical release ASSETS, not workflows.** Four releases predated the attach step and carried no tarball: `eyestruct v1.0.0`, `freestruct v1.0.0` + `v1.1.0`, and `prestruct v1.0.0` + `v1.1.0` (prestruct carried a legacy `.zip` instead). Receipt that these were pre-ladder: the `eyestruct v1.0.0` publish run (40781336689) had only a `publish` job - no `release` job existed to attach anything. Backfilled all five with `npm pack <pkg>@<version>`, each byte-verified against the registry's own `dist.integrity` (sha512), then `gh release upload` (prestruct keeps its `.zip` alongside). Spot-downloaded two back and re-confirmed the sha512.
+
+**memstruct is deferred by the owner.** Its 0.9.0 is npm-only because the ladder refuses 0.x; the owner will bump it to 1.0.0 (the point where the OIDC lane serves), at which time the existing ladder cuts the release WITH the tarball automatically - no workflow change needed.

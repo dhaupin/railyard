@@ -2,6 +2,20 @@
 
 All notable changes to railyard. Keep a Changelog format; the version lives in `factory.json`.
 
+## [0.13.0] - 2026-11-09
+
+### The identity surface rides an answer file, not more flags (2026-11-09)
+
+`create` could drive only the three required answers (`name`/`url`/`repo`). coreforge's own `create` reads a `site.json` answer file carrying the FULL identity - `docsHost`, `docsBaseurl`, `org`, `author`, `makerLabel`, `orgName`, `wordmarkAccent`, `wordmarkRest` - so every field coreforge learns tomorrow was already undrivable from railyard today. Widening railyard's flag set to mirror it would make railyard the second owner of a shape the forge already owns, and it would drift the day coreforge adds a field. The clean move is the forge's own answer file, passed through.
+
+**The connector stages the answers (`lib/connectors/cli.js`).** `forge.create` accepts an `answers` object or a `site` path. The connector writes it to `<dir>/site.json` - coreforge's native answer-file location - then runs `coreforge create <dir>`. A `site.json` already living at the target is read as-is (the forge's own flow: `cd acme && cat > site.json && coreforge create .`); staging only happens when the answers arrive from elsewhere, and a staged clobber refuses without `force`. The connector never re-validates the file's fields - that contract belongs to coreforge, which refuses a missing answer by name.
+
+**The gate is identity-agnostic (`lib/gates.js`).** `requireIdentity` replaces the three `requireField` gates on `create`: the identity passes if the flags, an `answers` object, or a `site` path is present; an empty create still refuses before the spend, naming the missing flags. `create`'s gate order is otherwise unchanged (confirm, dir, identity, grant present, grant in scope, forge reachable, spend).
+
+**The CLI face carries it (`bin/create.js`).** `--site <file.json>` passes a path through to the connector; `--answers <file.json>` reads one here and hands it over as an object; `--force` permits a staged overwrite. The three flags stay for a quick stamp.
+
+Proof through the door: `railyard create --dir /tmp/ry-full --answers site.json --grant g --confirm` landed the full identity in `site.config.js`, `doctor` read clean, and an empty identity refused `railyard_input_invalid` with nothing spent. Orchestrator suite **40/40** (was 37, +3: the answers-object round trip, the empty-identity refusal, and the staged-clobber refusal). `CONTRACT.md` follows the verb row and the gate-order prose; `contract: 1` stays (the record shape is unchanged and the answer file is additive).
+
 ## [0.12.0] - 2026-11-09
 
 ### The site-shell leg, and the fleet ledger catches up (2026-11-09)
