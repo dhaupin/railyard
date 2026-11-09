@@ -1,6 +1,6 @@
 # CONTRACT - the railyard door
 
-> Status: **supported interface** (railyard 0.12.0). The door is the one
+> Status: **supported interface** (railyard 0.13.0). The door is the one
 > entry point every face calls. Shape receipt: vant's `lib/connectors/SRV-CONTRACT.md`
 > and vant's `lib/api.js` ("the same interface for CLI, MCP, or headless").
 
@@ -24,7 +24,7 @@ Every call returns the same record, success or refusal:
 
 `execute()` never throws. A refusal is control flow: `ok:false` with a registered, namespaced `code` (see `lib/error.js`, PRD 8.5 G10). An unexpected error is wrapped so a raw stack never leaks as a code.
 
-## Verbs (v0.12.0)
+## Verbs (v0.13.0)
 
 | verb | class | does |
 |------|-------|------|
@@ -36,12 +36,12 @@ Every call returns the same record, success or refusal:
 | `doctor.fleet` | read | the yard page: registry, mounts, boot inventory (G13) |
 | `mount.add` | write | register a mount, land its boot carry space (needs `confirm`) |
 | `stamp` | write | mint a fleet repo from the factory (monoforge), refused typed at every gate (needs `confirm` + `grant`) |
-| `create` | write | stamp the site shell into a repo (coreforge), refused typed at every gate (needs `confirm` + `grant`) |
+| `create` | write | stamp the site shell into a repo (coreforge), refused typed at every gate (needs `confirm` + `grant`); the identity rides flags or coreforge's own `site.json` answer file (`answers` object / `site` path) |
 | `ferry` | write | move a payload from the old home to the new (declared; lands next) |
 
 ## The gate flow
 
-A write verb is an ordered pipeline of gates (`lib/gates.js`). Each gate passes or throws a typed `railyard_*` refusal; the flow runs them in order and the first refusal wins, so nothing after a refusal runs. The order lives with the verb in `lib/verbs.js`. `stamp`'s order is: confirm, dir, grant present, grant in scope, forge reachable, spend. `create`'s order is the same, with the shell's identity between dir and the grant: confirm, dir, name, url, repo, grant present, grant in scope, forge reachable, spend. The forge-reachable gate sits before the spend because a grant is single-use and a write that never ran must not burn it.
+A write verb is an ordered pipeline of gates (`lib/gates.js`). Each gate passes or throws a typed `railyard_*` refusal; the flow runs them in order and the first refusal wins, so nothing after a refusal runs. The order lives with the verb in `lib/verbs.js`. `stamp`'s order is: confirm, dir, grant present, grant in scope, forge reachable, spend. `create`'s order is the same, with the shell's identity between dir and the grant: confirm, dir, identity present, grant present, grant in scope, forge reachable, spend. The identity gate accepts either the three flags (`name`/`url`/`repo`) or the forge's own answer file (`answers` object or a `site` path); it does not re-validate the file's fields, because that contract belongs to coreforge, which refuses a missing answer by name. The forge-reachable gate sits before the spend because a grant is single-use and a write that never ran must not burn it.
 
 A grant is spent once and the spend is durable: it lands in `mounts/ledger.json` at the spend, and the chain is re-read before every spend, so a grant spent in one process is refused in every later one. This is the paid-gate guarantee - a caller cannot replay a grant by re-invoking the CLI.
 
@@ -63,4 +63,4 @@ A connector is a transport to a source of truth, not a reimplementation of one (
 
 ## Version marker
 
-`contract: 1` - the initial pin (railyard 0.10.0): the record shape, the verb table, the three faces, the connector law. 0.11.0 adds the gate flow (`lib/gates.js`), the durable single-use grant, and the `stamp` / `ferry` CLI faces; 0.12.0 adds the `create` verb (the coreforge site-shell leg) and its CLI face. The record shape is unchanged and a new verb is additive, so the marker stays `1`. Bump on any wire change (a changed record shape is a bump).
+`contract: 1` - the initial pin (railyard 0.10.0): the record shape, the verb table, the three faces, the connector law. 0.11.0 adds the gate flow (`lib/gates.js`), the durable single-use grant, and the `stamp` / `ferry` CLI faces; 0.12.0 adds the `create` verb (the coreforge site-shell leg) and its CLI face; 0.13.0 widens `create`'s identity to coreforge's own answer file (`answers` object or `site` path, staged as `<dir>/site.json`). The record shape is unchanged and a new verb is additive, so the marker stays `1`. Bump on any wire change (a changed record shape is a bump).

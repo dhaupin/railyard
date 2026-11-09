@@ -325,6 +325,48 @@ test('the cli connector speaks forge.create and forge.siteDoctor, refusing an un
   assert.throws(() => cli.exec('forge.nope', {}), (e) => e.code === errors.CODES.NOT_IMPLEMENTED)
 })
 
+test('create accepts the identity as an answers object or a site path (the full surface)', () => {
+  const { CliConnector } = require(path.join(ROOT, 'lib', 'connectors', 'cli'))
+  if (!new CliConnector().has('coreforge')) return // honest skip: no forge here
+  const root = tmpRoot()
+  const door = new Api({ root, ledger: new Ledger({ file: path.join(root, 'mounts', 'ledger.json') }) })
+  const answers = {
+    name: 'acme',
+    url: 'https://acme.creadev.org',
+    repo: 'https://github.com/acme/acme',
+    docsHost: 'https://docs.creadev.org',
+    docsBaseurl: '/acme',
+    makerLabel: 'acme',
+    wordmarkAccent: 'ac',
+    wordmarkRest: 'me',
+  }
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'railyard-answers-'))
+  const r = door.execute('create', { dir, answers, confirm: true, grant: { id: 'a-1', kind: 'scoped', scope: 'create' } })
+  assert.strictEqual(r.ok, true, JSON.stringify(r.error || r))
+  assert.strictEqual(r.name, 'acme')
+  assert.ok(r.answers.endsWith('site.json'), 'the answers were staged as the forge answer file')
+  // The full surface reached the identity file - not just the three flags.
+  const cfg = fs.readFileSync(path.join(dir, 'site.config.js'), 'utf8')
+  assert.match(cfg, /wordmark/)
+  assert.match(cfg, /acme\.creadev\.org/)
+})
+
+test('create refuses an empty identity before the spend, and never stages without a dir', () => {
+  const door = doorAt(tmpRoot())
+  const noId = door.execute('create', { dir: '/tmp/x', confirm: true, grant: { id: 'e-1', kind: 'k', scope: 'create' } })
+  assert.strictEqual(noId.error.code, errors.CODES.INPUT_INVALID)
+  assert.deepStrictEqual(noId.error.details.fields, ['name', 'url', 'repo'])
+  assert.strictEqual(door.execute('ledger.list').entries.length, 0, 'nothing spent')
+})
+
+test('the cli connector stages answers, refusing a clobber without force', () => {
+  const { CliConnector } = require(path.join(ROOT, 'lib', 'connectors', 'cli'))
+  const cli = new CliConnector({ coreforge: 'railyard-no-such-bin-xyz' })
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'railyard-stage-'))
+  fs.writeFileSync(path.join(dir, 'site.json'), '{}')
+  assert.throws(() => cli.exec('forge.create', { dir, answers: { name: 'a' } }), (e) => e.code === errors.CODES.INPUT_INVALID)
+})
+
 // --- connectors -----------------------------------------------------------
 
 test('connectors.get refuses an unknown connector', () => {
