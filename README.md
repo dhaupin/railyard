@@ -2,14 +2,13 @@
 
 The factory that drives the struct-family forges. railyard composes [coreforge](https://github.com/dhaupin/coreforge) (the site shell) and [monoforge](https://github.com/dhaupin/monoforge) (the fleet factory) into one service: mint, cut, create, update, push, track, download.
 
-Status: skeleton. The `mounts/{public,private,local}` registry exists and the two forges are registered as public mounts. A web interface comes later.
+Status: the orchestrator is live. `mounts/{public,private,local}` holds the registry; `lib/` is the one door (CLI / MCP / headless); and both forge legs drive real work - `railyard stamp` mints a fleet repo through monoforge, `railyard create` stamps the site shell through coreforge. A web interface comes later.
 
 ## Layout
 
     factory.json        the product identity (name, species, pitch, version)
     mounts/             the mount registry: public/private/local tiers + state.json
-    scripts/            the battery (check-railyard.cjs + its self-test) + the family tools
-    labs/               the rolling work log + the PRD
+                        + npm.json (the fleet publish ledger, G13) lib/                the orchestrator: the one door (lib/verbs.js -> lib/api.js) bin/                the faces: railyard.js (dispatcher) + one script per verb tests/              the orchestrator battery (node:test, zero deps) scripts/            the battery (check-railyard.cjs + its self-test) + the family tools labs/               the rolling work log + the PRD
 
 ## The battery
 
