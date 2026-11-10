@@ -83,6 +83,10 @@ Still honest about what is not wired: `stamp` and `ferry` delegate to monoforge'
 
 ## [Unreleased]
 
+### The staging-ff-sync workflow lands (2026-11-10)
+
+railyard promotes by merge commit, which by design puts a commit on `main` that `staging` lacks - so the two drift on every promotion even when the flow is followed exactly. Every merge-commit promoter in the family carries `.github/workflows/staging-ff-sync.yml` (the required sync step, monoforge#20) except railyard. Vendored byte-identical from the coreforge canon: a fast-forward-only refspec (`git push origin origin/main:refs/heads/staging`), so a real divergence fails the job loudly instead of rewriting history, and a non-destructive promotion keeps `main == staging` automatically.
+
 ### The fleet ledger catches up to the current cuts (2026-11-06)
 
 Every package in the family is now published at its tree version, so `mounts/npm.json` moves from a mixed ledger (three `pending`, six `published`, one `held`) to nine `published` + one `held`. The five stale rows are the whole story: `prestruct` and `freestruct` (1.2.0 -> 1.3.0), `crashtest` (1.2.0 -> 1.3.0), `packstruct` and `eyestruct` (1.0.0 -> 1.1.0) were all dated in-tree but never cut when the ledger was last written; the nine tags cut on 2026-11-06 closed them. `govstruct`, `monoforge`, `poststruct`, and `gistory-sync` each move `1.0.0 -> 1.1.0` on both sides. `coreforge` stays `held` (0.9.0 in-tree, the 1.0.0 cut still an owner call, name unclaimed).
