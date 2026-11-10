@@ -16,6 +16,10 @@ All notable changes to railyard. Keep a Changelog format; the version lives in `
 
 Proof through the door: `railyard create --dir /tmp/ry-full --answers site.json --grant g --confirm` landed the full identity in `site.config.js`, `doctor` read clean, and an empty identity refused `railyard_input_invalid` with nothing spent. Orchestrator suite **40/40** (was 37, +3: the answers-object round trip, the empty-identity refusal, and the staged-clobber refusal). `CONTRACT.md` follows the verb row and the gate-order prose; `contract: 1` stays (the record shape is unchanged and the answer file is additive).
 
+### The adopter sweep reaches the yard: the docs-preview ignore block (2026-11-10)
+
+The coreforge adopter sweep (`dhaupin/coreforge#52`, issues #48/#49/#35) propagated the template fixes across the family. railyard is the yard, not a stamped site: it has no `docs/` Jekyll rig, no docs caller, and no `.eyes` manifest, so of the three only **#48** applies here. The `.gitignore` docs-preview block now carries `docs/.jekyll-cache/`, `docs/.jekyll-metadata`, `docs/pagefind/`, and `docs/pagefind*` (byte-identical to the coreforge template block), so a future in-tree `npm run docs` taints nothing. #49 and #35 are no-ops by construction. No version bump (0.13.0).
+
 ## [0.12.0] - 2026-11-09
 
 ### The site-shell leg, and the fleet ledger catches up (2026-11-09)
