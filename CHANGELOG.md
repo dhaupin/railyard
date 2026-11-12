@@ -30,6 +30,20 @@ Two family defects, one census and one measured root cause, run through the full
 
 **Receipts.** Rebuilt dist served with its own CSP; headless chromium on the live `memstruct.creadev.org/status` and `gamestruct.creadev.org/status` lights all eight rows with real legs and zero CSP refusals. Every feature branch promoted through `staging` to `main` with CI green (feature PRs: crashtest#111, govstruct#62, poststruct#117, eyestruct#85, freestruct#79, prestruct#108, memstruct#19, gamestruct#12; promotions: crashtest#112, govstruct#63, poststruct#118, eyestruct#86, freestruct#80, prestruct#109, memstruct#20, gamestruct#13). The new ff-sync job then self-aligned every repo - final census: **all eight `main == staging` (0/0)**. No version bump (0.13.0).
 
+### The release-readiness pass: the fleet ledger catches two drifts, and the islands see each other (2026-11-12)
+
+The owner asked for a bug/gap/edge/vuln pass and an interop ("work together") verification before the family ships. Eleven packages were measured against their own batteries and the live registry; two real drifts fell out, both fixed here.
+
+**The fleet ledger drifted twice (the `npm.json` fix).** `mounts/npm.json` is the one view of what the family has published, validated offline in CI and against the registry with `--live`. Two rows disagreed with what npm actually serves: `coreforge` was marked `held`/null though it is live (0.9.0, 2 versions, published 2026-11-10 - the rename release), and `gamestruct` was **absent from the ledger entirely** though it is live (1.2.1, 7 versions, published 2026-11-10). Both rows now read `published` with the registry's numbers, and `check-npm-tracking.cjs --live` agrees across all twelve packages. The stale "Never published" note on `coreforge` is corrected to name the rename release and the still-held v1.0.0.
+
+**The islands could not see the two newest members (the interop fix).** Every member's `/status` page renders a `FamilyStatusIsland` that fetches each sibling's `/status.json`, and the sibling set is **hand-typed in the component** (the govstruct PRD names this: a `registry.json` feed should remove the hand-typing, `prd-govstruct.md` section 7.1, line 310). The set had drifted into three shapes: `memstruct` listed all eight, `gamestruct` listed seven (self, no memstruct), and the six older sites (`eyestruct`, `crashtest`, `poststruct`, `packstruct`, `govstruct`, `monoforge`) listed five or six - all of them **missing `gamestruct` and `memstruct`**. So six of eight islands could not render the two newest members at all. Each island now lists every other family member (self handled per each site's own convention - `crashtest`/`govstruct`/`monoforge` exclude self, the rest include it), and each `web/public/_headers` `connect-src` gained the two origins, so the reader half (the CSP clause that governs `fetch()` before CORS) covers them. The reader-clause guards (`tests/status.test.js`, `test/status.test.cjs`, `tests/status.test.mjs`) all stay green.
+
+**The roster gap (recorded, not fixed here).** `govstruct/members/` (the suite roster) is also missing `memstruct` and `gamestruct`; it is a separate membership decision (role, order, status, npm field), so it is filed rather than assumed.
+
+**The vuln/edge pass (clean).** `npm audit --omit=dev` across all eleven packages: **0 vulnerabilities**. `npm pack --dry-run`: every tarball builds. Every package's CHANGELOG carries its current `## [x.y.z]` heading. Actions are 40-hex pinned family-wide. All eleven suites pass (eyestruct's lone failure was the stale-dist killer firing on a gitignored local `web/dist/status.json` built at an old sha - rebuilt, green; CI always builds fresh). `coreforge`'s `package.json` gained the `repository`/`homepage`/`bugs` it was published without.
+
+No version bump (0.13.0).
+
 ## [0.12.0] - 2026-11-09
 
 ### The site-shell leg, and the fleet ledger catches up (2026-11-09)
