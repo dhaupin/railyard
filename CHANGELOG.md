@@ -20,6 +20,16 @@ Proof through the door: `railyard create --dir /tmp/ry-full --answers site.json 
 
 The coreforge adopter sweep (`dhaupin/coreforge#52`, issues #48/#49/#35) propagated the template fixes across the family. railyard is the yard, not a stamped site: it has no `docs/` Jekyll rig, no docs caller, and no `.eyes` manifest, so of the three only **#48** applies here. The `.gitignore` docs-preview block now carries `docs/.jekyll-cache/`, `docs/.jekyll-metadata`, `docs/pagefind/`, and `docs/pagefind*` (byte-identical to the coreforge template block), so a future in-tree `npm run docs` taints nothing. #49 and #35 are no-ops by construction. No version bump (0.13.0).
 
+### The family-plumbing round: the ff-sync census and the status-grid CSP (2026-11-12)
+
+Two family defects, one census and one measured root cause, run through the full feature -> staging -> main flow across eight component repos. railyard is the parent, so the receipts land here.
+
+**The ff-sync census.** `staging` is a permanent mirror of `main`; a merge-commit promotion drifts the two by one every time. The fast-forward job (`.github/workflows/staging-ff-sync.yml`, the 44-line coreforge canon) was present in six repos and absent in six. Deployed it to the six that lacked it (`crashtest`, `govstruct`, `poststruct`, `eyestruct`, `freestruct`, `prestruct`) and normalized `gamestruct` (a 31-line variant) to the canon. The coreforge site template already ships the canon byte-identical, so a stamped repo inherits it from birth.
+
+**The status-grid root cause.** memstruct's and gamestruct's `/status` family grids rendered "not serving the dialect (Failed to fetch)" for every sibling. The server half was correct - each sibling's `/status.json` answered `200` with `access-control-allow-origin: *` - but the page's own CSP `connect-src` was `'self'` plus Cloudflare Insights only. `connect-src` governs `fetch()` **before** any CORS header is consulted, so the browser refused every cross-origin read. Fixed by listing the family member origins the island fetches (self excluded) in `web/public/_headers`, and pinned with a guard (`tests/status.test.mjs`) that reads the island's `origin:` rows and the served CSP and fails by name for any omitted sibling.
+
+**Receipts.** Rebuilt dist served with its own CSP; headless chromium on the live `memstruct.creadev.org/status` and `gamestruct.creadev.org/status` lights all eight rows with real legs and zero CSP refusals. Every feature branch promoted through `staging` to `main` with CI green (feature PRs: crashtest#111, govstruct#62, poststruct#117, eyestruct#85, freestruct#79, prestruct#108, memstruct#19, gamestruct#12; promotions: crashtest#112, govstruct#63, poststruct#118, eyestruct#86, freestruct#80, prestruct#109, memstruct#20, gamestruct#13). The new ff-sync job then self-aligned every repo - final census: **all eight `main == staging` (0/0)**. No version bump (0.13.0).
+
 ## [0.12.0] - 2026-11-09
 
 ### The site-shell leg, and the fleet ledger catches up (2026-11-09)
