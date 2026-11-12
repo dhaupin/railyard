@@ -4,6 +4,20 @@ All notable changes to railyard. Keep a Changelog format; the version lives in `
 
 ## [0.13.0] - 2026-11-09
 
+### The Dependabot flow goes family-wide (2026-11-12, railyard#31)
+
+railyard#31: adopt the Dependabot flow across the struct family, the shape `dhaupin/creadev` proved (PR #38, `fca49c6`). The issue's three questions get answers, and the answers are the code.
+
+**The shared shape is a copied file, and a guard keeps it honest.** railyard is the parent but not an npm package (no `package.json`), so the shared shape cannot live in railyard's toolchain the way a lint config would. The convention is the file per repo, and railyard holds the shape as a guard: `scripts/check-dependabot.cjs` reads any repo's `.github/dependabot.yml` and refuses a missing config, a non-2 schemaVersion, an empty update list, a relative directory, a floating schedule interval, a duplicate (ecosystem, directory) pair, and - the family rule - a config with no `github-actions` ecosystem (without it the SHA-pinned refs, packstruct#69, would never move). Its battery (`scripts/check-dependabot.test.cjs`) drives all eight refusals plus the honest pass, per the house rule.
+
+**The npm directories are derived, not guessed.** Each config lists one npm update per directory that carries real dependencies. Fixtures and templates are excluded: govstruct's `test/fixtures/**` and monoforge's `packs/**/test/fixtures/**` are test data, and coreforge's `templates/**` carry placeholder versions (`__COREFORGE_VERSION__`) and the deliberate template floors - feeding them to Dependabot would be a mistake, not a service. vant is the widest: five npm directories (`/`, `/docs`, `/web/dashboard`, `/web/home`, `/web/relay`).
+
+**The rollout, executed.** `.github/dependabot.yml` deployed to all fourteen family repos plus railyard: `eyestruct`, `prestruct`, `crashtest`, `packstruct`, `freestruct`, `govstruct`, `poststruct`, `monoforge`, `coreforge`, `gamestruct`, `memstruct`, `gistory`, `vant`, `stegoframe`. `stegoframe` and railyard carry no npm dependencies, so they take the `github-actions` ecosystem alone (the issue's own note for railyard). Every config parses as YAML and passes the guard.
+
+**The three answers.** (1) The shape is a per-repo file; railyard documents it in the config's own header comment and enforces it with a guard, so a copy is checked, not trusted. (2) `open-pull-requests-limit` and the grouping keys are uniform (`5`, `npm-minor-patch` / `github-actions`): the whole point is one reviewable cadence, and a per-repo divergence would be the drift the guard would then have to model. (3) The published-version ledger stays a manual `--live` pass. Dependabot moves the consumers' dependency specs; the ledger records what the forges published, and only the forge's own cut changes that. Conflating the two would let a bump PR silently rewrite the ledger.
+
+No version bump (0.13.0).
+
 ### The identity surface rides an answer file, not more flags (2026-11-09)
 
 `create` could drive only the three required answers (`name`/`url`/`repo`). coreforge's own `create` reads a `site.json` answer file carrying the FULL identity - `docsHost`, `docsBaseurl`, `org`, `author`, `makerLabel`, `orgName`, `wordmarkAccent`, `wordmarkRest` - so every field coreforge learns tomorrow was already undrivable from railyard today. Widening railyard's flag set to mirror it would make railyard the second owner of a shape the forge already owns, and it would drift the day coreforge adds a field. The clean move is the forge's own answer file, passed through.
