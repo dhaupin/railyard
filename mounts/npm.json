@@ -7,9 +7,9 @@
     "prestruct": {
       "repo": "dhaupin/prestruct",
       "tier": "public",
-      "tree": "1.4.0",
-      "latest": "1.4.0",
-      "versions": 7,
+      "tree": "1.5.0",
+      "latest": "1.5.0",
+      "versions": 8,
       "published": "2026-11-13",
       "status": "published"
     },
@@ -43,12 +43,11 @@
     "eyestruct": {
       "repo": "dhaupin/eyestruct",
       "tier": "public",
-      "tree": "1.2.0",
-      "latest": "1.1.1",
-      "versions": 5,
+      "tree": "1.3.0",
+      "latest": "1.3.0",
+      "versions": 6,
       "published": "2026-11-13",
-      "status": "pending",
-      "note": "1.2.0 cut on main (the --serve self-capture surface + the serve await fix; eyestruct #94 -> #97); the v1.2.0 tag is owner-gated"
+      "status": "published"
     },
     "govstruct": {
       "repo": "dhaupin/govstruct",

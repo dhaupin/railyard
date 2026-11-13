@@ -2,6 +2,18 @@
 
 All notable changes to railyard. Keep a Changelog format; the version lives in `factory.json`.
 
+### The ceiling proof lands: prestruct 1.5.0 unblocks the /web majors; eyestruct 1.3.0 recut (2026-11-13)
+
+**The engine ceiling moved by proof, not by request.** The prior session left the four eyestruct `/web` majors (react 19, react-dom 19, vite 8, plugin-react 6) open as an upstream block: `prestruct@1.4.0` peers `react >=18 <19` and `vite >=5 <8`, so `npm ci` in `/web` refused `ERESOLVE` before anything built. prestruct's roadmap had pre-declared the move and its proof vehicle - "a matrix run in the example lane, graded by the 8/8 bake plus the real audit; the ceilings move when the proof lands." The proof landed.
+
+**prestruct 1.5.0 (minor).** Peer ceilings `react`/`react-dom` `>=18 <19` -> `>=18 <20`, `vite` `>=5 <8` -> `>=5 <9`; `react-router-dom >=6 <8` unchanged. Graded on the example lane: it bakes 10/10 pages under vite 8.3.7 + react 19.3.1 + react-router-dom 7 + @vitejs/plugin-react 6, audit clean (0 failures). The engine source needed no change (`renderToString` + the `StaticRouter` seam hold on React 19; `ssrLoadModule` resolves on vite 8). The one consumer-side break is vite 8's rolldown build options: `manualChunks` must be a FUNCTION (the object form is removed) and `minify: 'esbuild'` fails (esbuild unbundled; oxc is the default) - the example config and the guide snippets now show the function form. Node floor `>=20` -> `>=20.19` (vite 8's engine floor). PR #130 -> promote #131 -> tag `v1.5.0`; ladder green, `npm latest` 1.5.0 with provenance.
+
+**eyestruct 1.3.0 (minor).** The `/web` landing site moves onto the proof: react/react-dom `^19.3.1`, vite `^8.3.7`, `@vitejs/plugin-react` `^6.3.0`, `prestruct` `^1.5.0`; `web/vite.config.js` carries the function `manualChunks` and drops the esbuild minify; `web/package.json` declares `engines.node >=20.19`. The site bakes 9/9 pages, audit 0 failures; the Cloudflare Pages check (the only check the four Dependabot PRs failed) passes. PR #98 -> promote #99 -> tag `v1.3.0`; ladder green, `npm latest` 1.3.0 with provenance. The four superseded Dependabot PRs (#90-#93) are closed with a pointer to #98.
+
+**Ledger.** `mounts/npm.json` rows prestruct `1.4.0 -> 1.5.0` (8 versions) and eyestruct `1.2.0 -> 1.3.0` (6 versions), both `published`; `check-npm-tracking.cjs --live` passes (12 packages, all published).
+
+No version bump (0.13.0).
+
 ## [0.13.0] - 2026-11-09
 
 ### The staging branch self-heals if deleted (2026-11-13, the --delete-branch trap)
