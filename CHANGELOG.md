@@ -2,6 +2,18 @@
 
 All notable changes to railyard. Keep a Changelog format; the version lives in `factory.json`.
 
+### The family-wide /web majors train: nine repos move to React 19 + Vite 8 (2026-11-13)
+
+With the ceiling proof landed, the per-repo `/web` majors land as one train. Each of the eight `/web` sites (memstruct, gamestruct, coreforge, govstruct, poststruct, crashtest, monoforge, packstruct) moves onto prestruct 1.5.0: react/react-dom `^19.3.1`, vite `^8.3.7`, `@vitejs/plugin-react` `^6.3.0`, `prestruct` `^1.5.0`, `react-router-dom` `^7.18.5` where present; `web/package.json` declares `engines.node >=20.19`; `web/vite.config.js` carries the function `manualChunks` and drops `minify: 'esbuild'`.
+
+- **The non-uniform cases.** crashtest pinned vite `^6.4.5` (the router `ssr.noExternal` seam) and govstruct carried an extra plugin; both took the same transform. monoforge's `web/scripts/build-canary.mjs` and gistory's three build scripts import `esbuild` directly - they rode vite's transitive tree, which vite 8 unbundles - so `esbuild ^0.28.2` is a declared devDependency in both now.
+- **coreforge templates.** The transform touched `web/`, so `npm run template` regenerated `templates/site/` (the freshness + determinism tests demanded it).
+- **gistory.** A root-level Vite app (no `/web` subdir), already on React 19; it takes vite 8, plugin-react 6, prestruct `^1.5.0`, and the esbuild declaration. Its `vite.config.ts` router guard is unchanged.
+- **Proof, per repo.** Site bakes: memstruct 8/8, gamestruct 8/8, coreforge 3/3, govstruct 8/8, poststruct 8/8, crashtest 10/10, monoforge 8/8, packstruct 14/14, gistory 6/6 - all audit 0 failures. Every repo's battery + `check` green; every PR's CI green (including the Cloudflare Pages check the Dependabot majors failed).
+- **Landed.** Each repo: PR `feat/web-family-matrix` -> `staging`, then promote `staging` -> `main`; `main == staging` restored on all nine (memstruct, packstruct, and gistory needed the staging fast-forward after the promote merge). The 36 superseded Dependabot `/web` PRs are closed with a pointer to the train.
+
+No version bump (0.13.0).
+
 ### The ceiling proof lands: prestruct 1.5.0 unblocks the /web majors; eyestruct 1.3.0 recut (2026-11-13)
 
 **The engine ceiling moved by proof, not by request.** The prior session left the four eyestruct `/web` majors (react 19, react-dom 19, vite 8, plugin-react 6) open as an upstream block: `prestruct@1.4.0` peers `react >=18 <19` and `vite >=5 <8`, so `npm ci` in `/web` refused `ERESOLVE` before anything built. prestruct's roadmap had pre-declared the move and its proof vehicle - "a matrix run in the example lane, graded by the 8/8 bake plus the real audit; the ceilings move when the proof lands." The proof landed.
