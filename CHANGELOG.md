@@ -4,6 +4,18 @@ All notable changes to railyard. Keep a Changelog format; the version lives in `
 
 ## [0.13.0] - 2026-11-09
 
+### The staging branch self-heals if deleted (2026-11-13, the --delete-branch trap)
+
+A promote PR (`staging -> main`) is the family's only promotion path, and its HEAD branch is `staging`. `gh pr merge --delete-branch` deletes the PR's head, so the tidy housekeeping command deletes the permanent integration branch - which is how `staging` went missing across eleven repos plus railyard, surfacing as `staging-ff-sync` failing red on `fatal: couldn't find remote ref staging`.
+
+**The fix rides the shared plumbing (`staging-ff-sync.yml`).** The job already fast-forwards `staging` to `main` on every `main` push with a fast-forward-only refspec (never a merge, never a force-push, and it fails loudly on a real divergence). It gains an `on: delete` trigger (and keeps the `push: main` pass): when `staging` is missing, it recreates the branch at `main` - the same commit the fast-forward would set, so both invariants (`staging == main`; `staging` never a second line of history) hold. A delete event for any other ref is ignored. Folded into the one canonical file so the family stays one shape.
+
+**Rolled out to all thirteen staging-flow repos plus railyard, and both templates** (`coreforge/templates/site`, `monoforge/templates/monoforge-headless`), so a stamped repo inherits it from birth. Proven live: deleting `staging` on memstruct tripped the `delete` event and the guard recreated it (`* [new branch] origin/main -> staging`) within seconds.
+
+**What the job cannot do, and the real prevention.** A workflow cannot prevent a delete; it only heals one. The true prevention is restricting deletion of `staging` (a repository ruleset or branch protection), which is a repo-admin action - the CI token here is refused it (`403 Resource not accessible by integration`, on both `/branches/staging/protection` and `/rulesets`). The self-heal is the in-repo belt for that missing suspender.
+
+No version bump (0.13.0).
+
 ### The Dependabot flow goes family-wide (2026-11-12, railyard#31)
 
 railyard#31: adopt the Dependabot flow across the struct family, the shape `dhaupin/creadev` proved (PR #38, `fca49c6`). The issue's three questions get answers, and the answers are the code.
