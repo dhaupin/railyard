@@ -2,6 +2,10 @@
 
 All notable changes to railyard. Keep a Changelog format; the version lives in `factory.json`.
 
+### The serve SIGINT race, fixed at the source (eyestruct 1.3.2, 2026-11-13)
+
+The eyestruct `floors-node18` leg flaked a `serve` test on the release pass and blocked the first `v1.3.1` publish attempt. It was a real race, not a test artifact: `serve` armed its `SIGINT`/`SIGTERM` handlers AFTER writing the banner, and the banner is the only way a caller learns the port - so a consumer that signals on reading it could beat the handler, the signal fell to the OS default disposition, and the process died non-zero. Measured pre-fix: **59/60** banner-triggered SIGINTs killed the process. The fix arms the handlers BEFORE the banner write (re-measured 60/60), a regression test signals in the same tick the first stdout byte arrives and was proven to bite (3/3 red under the pre-fix ordering), and a patch cut **1.3.2** shipped it: publish/release/verify green, npm live, the published `lib/serve.js` showing the handler armed before the banner. Issue eyestruct#102 closed with the receipts.
+
 ### The family ships its default /packs/public includes (poststruct#79, 2026-11-13)
 
 poststruct#79 named the law: a committed pack is only as useful as its DELIVERY, and the family arms every verdict by an EXACT npm pin - so a pack tree that `package.json` `files` excludes is invisible to `npm i <pkg>` even though it is committed and green. A family census found four publishing repos whose `files` whitelist dropped `packs/`, each with a live pack on disk: **eyestruct** (6 packs), **freestruct** (1), **packstruct** (1), **prestruct** (1). All four are fixed, one repo each, pack shipping by construction.
