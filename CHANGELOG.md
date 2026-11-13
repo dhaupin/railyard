@@ -4,6 +4,20 @@ All notable changes to railyard. Keep a Changelog format; the version lives in `
 
 ## [0.13.0] - 2026-11-09
 
+### The Dependabot flow goes family-wide (2026-11-12, railyard#31)
+
+railyard#31: adopt the Dependabot flow across the struct family, the shape `dhaupin/creadev` proved (PR #38, `fca49c6`). The issue's three questions get answers, and the answers are the code.
+
+**The shared shape is a copied file, and a guard keeps it honest.** railyard is the parent but not an npm package (no `package.json`), so the shared shape cannot live in railyard's toolchain the way a lint config would. The convention is the file per repo, and railyard holds the shape as a guard: `scripts/check-dependabot.cjs` reads any repo's `.github/dependabot.yml` and refuses a missing config, a non-2 schemaVersion, an empty update list, a relative directory, a floating schedule interval, a duplicate (ecosystem, directory) pair, and - the family rule - a config with no `github-actions` ecosystem (without it the SHA-pinned refs, packstruct#69, would never move). Its battery (`scripts/check-dependabot.test.cjs`) drives all eight refusals plus the honest pass, per the house rule.
+
+**The npm directories are derived, not guessed.** Each config lists one npm update per directory that carries real dependencies. Fixtures and templates are excluded: govstruct's `test/fixtures/**` and monoforge's `packs/**/test/fixtures/**` are test data, and coreforge's `templates/**` carry placeholder versions (`__COREFORGE_VERSION__`) and the deliberate template floors - feeding them to Dependabot would be a mistake, not a service. vant is the widest: five npm directories (`/`, `/docs`, `/web/dashboard`, `/web/home`, `/web/relay`).
+
+**The rollout, executed.** `.github/dependabot.yml` deployed to all fourteen family repos plus railyard: `eyestruct`, `prestruct`, `crashtest`, `packstruct`, `freestruct`, `govstruct`, `poststruct`, `monoforge`, `coreforge`, `gamestruct`, `memstruct`, `gistory`, `vant`, `stegoframe`. `stegoframe` and railyard carry no npm dependencies, so they take the `github-actions` ecosystem alone (the issue's own note for railyard). Every config parses as YAML and passes the guard.
+
+**The three answers.** (1) The shape is a per-repo file; railyard documents it in the config's own header comment and enforces it with a guard, so a copy is checked, not trusted. (2) `open-pull-requests-limit` and the grouping keys are uniform (`5`, `npm-minor-patch` / `github-actions`): the whole point is one reviewable cadence, and a per-repo divergence would be the drift the guard would then have to model. (3) The published-version ledger stays a manual `--live` pass. Dependabot moves the consumers' dependency specs; the ledger records what the forges published, and only the forge's own cut changes that. Conflating the two would let a bump PR silently rewrite the ledger.
+
+No version bump (0.13.0).
+
 ### The identity surface rides an answer file, not more flags (2026-11-09)
 
 `create` could drive only the three required answers (`name`/`url`/`repo`). coreforge's own `create` reads a `site.json` answer file carrying the FULL identity - `docsHost`, `docsBaseurl`, `org`, `author`, `makerLabel`, `orgName`, `wordmarkAccent`, `wordmarkRest` - so every field coreforge learns tomorrow was already undrivable from railyard today. Widening railyard's flag set to mirror it would make railyard the second owner of a shape the forge already owns, and it would drift the day coreforge adds a field. The clean move is the forge's own answer file, passed through.
@@ -29,6 +43,20 @@ Two family defects, one census and one measured root cause, run through the full
 **The status-grid root cause.** memstruct's and gamestruct's `/status` family grids rendered "not serving the dialect (Failed to fetch)" for every sibling. The server half was correct - each sibling's `/status.json` answered `200` with `access-control-allow-origin: *` - but the page's own CSP `connect-src` was `'self'` plus Cloudflare Insights only. `connect-src` governs `fetch()` **before** any CORS header is consulted, so the browser refused every cross-origin read. Fixed by listing the family member origins the island fetches (self excluded) in `web/public/_headers`, and pinned with a guard (`tests/status.test.mjs`) that reads the island's `origin:` rows and the served CSP and fails by name for any omitted sibling.
 
 **Receipts.** Rebuilt dist served with its own CSP; headless chromium on the live `memstruct.creadev.org/status` and `gamestruct.creadev.org/status` lights all eight rows with real legs and zero CSP refusals. Every feature branch promoted through `staging` to `main` with CI green (feature PRs: crashtest#111, govstruct#62, poststruct#117, eyestruct#85, freestruct#79, prestruct#108, memstruct#19, gamestruct#12; promotions: crashtest#112, govstruct#63, poststruct#118, eyestruct#86, freestruct#80, prestruct#109, memstruct#20, gamestruct#13). The new ff-sync job then self-aligned every repo - final census: **all eight `main == staging` (0/0)**. No version bump (0.13.0).
+
+### The release-readiness pass: the fleet ledger catches two drifts, and the islands see each other (2026-11-12)
+
+The owner asked for a bug/gap/edge/vuln pass and an interop ("work together") verification before the family ships. Eleven packages were measured against their own batteries and the live registry; two real drifts fell out, both fixed here.
+
+**The fleet ledger drifted twice (the `npm.json` fix).** `mounts/npm.json` is the one view of what the family has published, validated offline in CI and against the registry with `--live`. Two rows disagreed with what npm actually serves: `coreforge` was marked `held`/null though it is live (0.9.0, 2 versions, published 2026-11-10 - the rename release), and `gamestruct` was **absent from the ledger entirely** though it is live (1.2.1, 7 versions, published 2026-11-10). Both rows now read `published` with the registry's numbers, and `check-npm-tracking.cjs --live` agrees across all twelve packages. The stale "Never published" note on `coreforge` is corrected to name the rename release and the still-held v1.0.0.
+
+**The islands could not see the two newest members (the interop fix).** Every member's `/status` page renders a `FamilyStatusIsland` that fetches each sibling's `/status.json`, and the sibling set is **hand-typed in the component** (the govstruct PRD names this: a `registry.json` feed should remove the hand-typing, `prd-govstruct.md` section 7.1, line 310). The set had drifted into three shapes: `memstruct` listed all eight, `gamestruct` listed seven (self, no memstruct), and the six older sites (`eyestruct`, `crashtest`, `poststruct`, `packstruct`, `govstruct`, `monoforge`) listed five or six - all of them **missing `gamestruct` and `memstruct`**. So six of eight islands could not render the two newest members at all. Each island now lists every other family member (self handled per each site's own convention - `crashtest`/`govstruct`/`monoforge` exclude self, the rest include it), and each `web/public/_headers` `connect-src` gained the two origins, so the reader half (the CSP clause that governs `fetch()` before CORS) covers them. The reader-clause guards (`tests/status.test.js`, `test/status.test.cjs`, `tests/status.test.mjs`) all stay green.
+
+**The roster gap (recorded, not fixed here).** `govstruct/members/` (the suite roster) is also missing `memstruct` and `gamestruct`; it is a separate membership decision (role, order, status, npm field), so it is filed rather than assumed.
+
+**The vuln/edge pass (clean).** `npm audit --omit=dev` across all eleven packages: **0 vulnerabilities**. `npm pack --dry-run`: every tarball builds. Every package's CHANGELOG carries its current `## [x.y.z]` heading. Actions are 40-hex pinned family-wide. All eleven suites pass (eyestruct's lone failure was the stale-dist killer firing on a gitignored local `web/dist/status.json` built at an old sha - rebuilt, green; CI always builds fresh). `coreforge`'s `package.json` gained the `repository`/`homepage`/`bugs` it was published without.
+
+No version bump (0.13.0).
 
 ## [0.12.0] - 2026-11-09
 
@@ -96,6 +124,15 @@ The battery grows a suite (`tests/orchestrator.test.js`, `node:test`, zero depen
 Still honest about what is not wired: `stamp` and `ferry` delegate to monoforge's harness, which is not installed in this environment, so a real stamp refuses typed at the forge leg rather than pretending. The gate order, the grant spend, and the receipt are in place; the forge's own harness is the missing piece.
 
 ## [Unreleased]
+
+### The release-readiness pass: prestruct, memstruct, and coreforge (2026-11-12)
+
+The family release-readiness pass (owner-driven) cuts the three remaining standard repos and refreshes the fleet ledger.
+
+- **prestruct 1.4.0** - a minor on the 1.3.0 line: engine-level auto breadcrumbs (`breadcrumb: true`) emit a schema.org `BreadcrumbList` per route, the counterpart to freestruct's flag. Bumped across all seven pinned surfaces and cut `[Unreleased]` to `[1.4.0] - 2026-11-12`. Published: `npm latest` 1.4.0 with provenance.
+- **memstruct 1.0.0** and **coreforge 1.0.0** - the first stable cut for each. memstruct freezes the record envelope and the four merge properties for v1 and ships the self-check battery + the `check`/`doctor` verbs; coreforge lands the shell's identity phase (one `site.config.js`, the sync verb, the brand census). Both cuts are dated `2026-11-12` and both trees are tagged, but **neither is on the registry yet**: the OIDC publish ladder failed `ENEEDAUTH` - the npm Trusted Publisher entry is not configured for `dhaupin/memstruct` or `dhaupin/coreforge`. This is the owner's one-time npmjs.com step; the ledger rows carry the reason.
+
+- **The ledger is refreshed to live truth.** `mounts/npm.json` was a cut behind the fleet (it still read prestruct 1.3.0, crashtest 1.3.0, and the rest at 2026-11-06). Every row now carries the registry's current latest/versions/published stamp; `check-npm-tracking.cjs --live` passes (12 packages: 10 published, 2 pending). The two `pending` rows (coreforge, memstruct) are derived, not asserted - the guard's teeth hold them to a note saying why.
 
 ### The staging-ff-sync workflow lands (2026-11-10)
 

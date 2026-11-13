@@ -65,6 +65,16 @@ jobs:
       - name: Self-test the npm ledger guard
         run: node scripts/check-npm-tracking.test.cjs
 
+      # The family Dependabot flow (railyard#31): the config shape creadev
+      # proved, made mechanical. Refuses a missing config, a wrong schema, a
+      # floating schedule, and a config that would let the pins go stale.
+      - name: Dependabot config shape
+        run: node scripts/check-dependabot.cjs
+
+      # Its own battery: the reference config passes, every break fails.
+      - name: Self-test the Dependabot guard
+        run: node scripts/check-dependabot.test.cjs
+
       # The orchestrator layer (lib/, bin/): the one door every face calls.
       # The same law as the validator: a door that never refuses proves
       # nothing, so this suite drives every refusal path and holds the CLI,
