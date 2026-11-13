@@ -125,6 +125,15 @@ Still honest about what is not wired: `stamp` and `ferry` delegate to monoforge'
 
 ## [Unreleased]
 
+### The release-readiness pass: prestruct, memstruct, and coreforge (2026-11-12)
+
+The family release-readiness pass (owner-driven) cuts the three remaining standard repos and refreshes the fleet ledger.
+
+- **prestruct 1.4.0** - a minor on the 1.3.0 line: engine-level auto breadcrumbs (`breadcrumb: true`) emit a schema.org `BreadcrumbList` per route, the counterpart to freestruct's flag. Bumped across all seven pinned surfaces and cut `[Unreleased]` to `[1.4.0] - 2026-11-12`. Published: `npm latest` 1.4.0 with provenance.
+- **memstruct 1.0.0** and **coreforge 1.0.0** - the first stable cut for each. memstruct freezes the record envelope and the four merge properties for v1 and ships the self-check battery + the `check`/`doctor` verbs; coreforge lands the shell's identity phase (one `site.config.js`, the sync verb, the brand census). Both cuts are dated `2026-11-12` and both trees are tagged, but **neither is on the registry yet**: the OIDC publish ladder failed `ENEEDAUTH` - the npm Trusted Publisher entry is not configured for `dhaupin/memstruct` or `dhaupin/coreforge`. This is the owner's one-time npmjs.com step; the ledger rows carry the reason.
+
+- **The ledger is refreshed to live truth.** `mounts/npm.json` was a cut behind the fleet (it still read prestruct 1.3.0, crashtest 1.3.0, and the rest at 2026-11-06). Every row now carries the registry's current latest/versions/published stamp; `check-npm-tracking.cjs --live` passes (12 packages: 10 published, 2 pending). The two `pending` rows (coreforge, memstruct) are derived, not asserted - the guard's teeth hold them to a note saying why.
+
 ### The staging-ff-sync workflow lands (2026-11-10)
 
 railyard promotes by merge commit, which by design puts a commit on `main` that `staging` lacks - so the two drift on every promotion even when the flow is followed exactly. Every merge-commit promoter in the family carries `.github/workflows/staging-ff-sync.yml` (the required sync step, monoforge#20) except railyard. Vendored byte-identical from the coreforge canon: a fast-forward-only refspec (`git push origin origin/main:refs/heads/staging`), so a real divergence fails the job loudly instead of rewriting history, and a non-destructive promotion keeps `main == staging` automatically.

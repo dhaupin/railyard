@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-11-12",
+  "updated": "2026-11-13",
   "registry": "https://registry.npmjs.org",
   "note": "The published-version view of the struct family: one row per package, the tree version beside the registry latest. This is the fleet's publish ledger (PRD section 8.6, G13) - railyard reads it, the forges own their cuts. Refresh with `node scripts/check-npm-tracking.cjs --live`; validate offline in CI.",
   "packages": {
     "prestruct": {
       "repo": "dhaupin/prestruct",
       "tier": "public",
-      "tree": "1.3.0",
-      "latest": "1.3.0",
-      "versions": 6,
-      "published": "2026-11-06",
+      "tree": "1.4.0",
+      "latest": "1.4.0",
+      "versions": 7,
+      "published": "2026-11-13",
       "status": "published"
     },
     "freestruct": {
@@ -25,92 +25,93 @@
     "crashtest": {
       "repo": "dhaupin/crashtest",
       "tier": "public",
-      "tree": "1.3.0",
-      "latest": "1.3.0",
-      "versions": 7,
-      "published": "2026-11-06",
+      "tree": "1.4.0",
+      "latest": "1.4.0",
+      "versions": 8,
+      "published": "2026-11-13",
       "status": "published"
     },
     "packstruct": {
       "repo": "dhaupin/packstruct",
       "tier": "public",
-      "tree": "1.1.0",
-      "latest": "1.1.0",
-      "versions": 4,
-      "published": "2026-11-06",
+      "tree": "1.1.1",
+      "latest": "1.1.1",
+      "versions": 5,
+      "published": "2026-11-13",
       "status": "published"
     },
     "eyestruct": {
       "repo": "dhaupin/eyestruct",
       "tier": "public",
-      "tree": "1.1.0",
-      "latest": "1.1.0",
-      "versions": 4,
-      "published": "2026-11-06",
+      "tree": "1.1.1",
+      "latest": "1.1.1",
+      "versions": 5,
+      "published": "2026-11-13",
       "status": "published"
     },
     "govstruct": {
       "repo": "dhaupin/govstruct",
       "tier": "public",
-      "tree": "1.1.0",
-      "latest": "1.1.0",
-      "versions": 4,
-      "published": "2026-11-06",
+      "tree": "1.1.1",
+      "latest": "1.1.1",
+      "versions": 5,
+      "published": "2026-11-13",
       "status": "published"
     },
     "monoforge": {
       "repo": "dhaupin/monoforge",
       "tier": "public",
-      "tree": "1.1.0",
-      "latest": "1.1.0",
-      "versions": 4,
-      "published": "2026-11-06",
+      "tree": "1.1.1",
+      "latest": "1.1.1",
+      "versions": 5,
+      "published": "2026-11-13",
       "status": "published"
     },
     "poststruct": {
       "repo": "dhaupin/poststruct",
       "tier": "public",
-      "tree": "1.1.0",
-      "latest": "1.1.0",
-      "versions": 4,
-      "published": "2026-11-06",
+      "tree": "1.2.0",
+      "latest": "1.2.0",
+      "versions": 5,
+      "published": "2026-11-13",
       "status": "published"
     },
     "gistory-sync": {
       "repo": "dhaupin/gistory",
       "tier": "public",
-      "tree": "1.1.0",
-      "latest": "1.1.0",
-      "versions": 4,
-      "published": "2026-11-06",
+      "tree": "1.1.1",
+      "latest": "1.1.1",
+      "versions": 5,
+      "published": "2026-11-13",
       "status": "published"
     },
     "coreforge": {
       "repo": "dhaupin/coreforge",
       "tier": "public",
-      "tree": "0.9.0",
+      "tree": "1.0.0",
       "latest": "0.9.0",
       "versions": 2,
       "published": "2026-11-10",
-      "status": "published",
-      "note": "Published 0.9.0 (the rename release); v1.0.0 remains held (owner call)."
+      "status": "pending",
+      "note": "The v1.0.0 cut is dated (2026-11-12) but not on the registry: the OIDC publish ladder failed ENEEDAUTH - the npm Trusted Publisher entry (dhaupin/coreforge, publish.yml, direct publish) is not configured yet. Owner one-time step."
     },
     "memstruct": {
       "repo": "dhaupin/memstruct",
       "tier": "public",
-      "tree": "0.9.0",
+      "tree": "1.0.0",
       "latest": "0.9.0",
       "versions": 2,
       "published": "2026-11-09",
-      "status": "published"
+      "status": "pending",
+      "note": "The v1.0.0 cut is dated (2026-11-12) but not on the registry: the OIDC publish ladder failed ENEEDAUTH - the npm Trusted Publisher entry (dhaupin/memstruct, publish.yml, direct publish) is not configured yet. Owner one-time step."
     },
     "gamestruct": {
       "repo": "dhaupin/gamestruct",
       "tier": "public",
-      "tree": "1.2.1",
-      "latest": "1.2.1",
-      "versions": 7,
-      "published": "2026-11-10",
+      "tree": "1.3.0",
+      "latest": "1.3.0",
+      "versions": 8,
+      "published": "2026-11-13",
       "status": "published"
     }
   }
