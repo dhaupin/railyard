@@ -910,5 +910,6 @@ Owner directive: "Fix/build all" (continues the ceiling-proof session). With pre
 - **coreforge** template regenerated (`npm run template`, 43 files) - the freshness + determinism tests required it.
 - **Proof.** Bakes: memstruct 8/8, gamestruct 8/8, coreforge 3/3, govstruct 8/8, poststruct 8/8, crashtest 10/10, monoforge 8/8, packstruct 14/14, gistory 6/6, all audit 0. Batteries + `check` green; CI green (incl. Cloudflare Pages).
 - **Landed.** 9 repos: PR -> staging -> promote -> main; `main == staging` restored (memstruct, packstruct, gistory needed the staging fast-forward after promote). 36 Dependabot `/web` PRs closed.
+- **packstruct lockfile follow-up.** `web/package-lock.json` root version `1.1.0` vs `web/package.json` `1.1.1`; a plain `npm install` in `web/` fixed it (no dependency change) - own PR -> promote, 14/14 bake, `check` green. Found by the post-merge `pkg` vs `lock` version sweep.
 - **Ledger.** No `mounts/npm.json` change (no version bumps; the train ships "No version bump" per family precedent).
 - **No version bump** (railyard 0.13.0).

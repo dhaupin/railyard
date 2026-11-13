@@ -11,6 +11,7 @@ With the ceiling proof landed, the per-repo `/web` majors land as one train. Eac
 - **gistory.** A root-level Vite app (no `/web` subdir), already on React 19; it takes vite 8, plugin-react 6, prestruct `^1.5.0`, and the esbuild declaration. Its `vite.config.ts` router guard is unchanged.
 - **Proof, per repo.** Site bakes: memstruct 8/8, gamestruct 8/8, coreforge 3/3, govstruct 8/8, poststruct 8/8, crashtest 10/10, monoforge 8/8, packstruct 14/14, gistory 6/6 - all audit 0 failures. Every repo's battery + `check` green; every PR's CI green (including the Cloudflare Pages check the Dependabot majors failed).
 - **Landed.** Each repo: PR `feat/web-family-matrix` -> `staging`, then promote `staging` -> `main`; `main == staging` restored on all nine (memstruct, packstruct, and gistory needed the staging fast-forward after the promote merge). The 36 superseded Dependabot `/web` PRs are closed with a pointer to the train.
+- **packstruct lockfile follow-up.** `web/package-lock.json` kept a stale root version `1.1.0` against `web/package.json` `1.1.1`; a plain `npm install` in `web/` refreshed the field (no dependency change), shipped as its own PR -> promote (14/14 bake, `check` green).
 
 No version bump (0.13.0).
 
