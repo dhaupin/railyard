@@ -14,6 +14,12 @@ A promote PR (`staging -> main`) is the family's only promotion path, and its HE
 
 **What the job cannot do, and the real prevention.** A workflow cannot prevent a delete; it only heals one. The true prevention is restricting deletion of `staging` (a repository ruleset or branch protection), which is a repo-admin action - the CI token here is refused it (`403 Resource not accessible by integration`, on both `/branches/staging/protection` and `/rulesets`). The self-heal is the in-repo belt for that missing suspender.
 
+### eyestruct 1.2.0 cut; the /web majors are upstream-blocked (2026-11-13)
+
+**The cut.** eyestruct's open PR #94 (`1.2.0`: the `--serve` self-serve capture surface on `ratify`/`walk`, plus a live 1.1.0 `serve` await fix - the banner printed a real port and SIGINT now exits 0) was green and mergeable but sat on `main`. Retargeted to `staging`, merged, promoted to `main` (the family flow); `staging == main`. The `v1.2.0` tag is owner-gated, so the ledger row moves to `pending` (tree 1.2.0 vs registry 1.1.1).
+
+**The `/web` majors are blocked upstream, not mergeable (measured).** Dependabot opened four `/web` major bumps (react 19, react-dom 19, vite 8, plugin-react 6). Each fails only the Cloudflare Pages `/web` build; the `test` suite passes. Root cause, reproduced locally: the `/web` site is built by `prestruct build`, and `prestruct@1.4.0` peers `react >=18 <19`, `react-dom >=18 <19`, `vite >=5 <8`. So all four are refused at install (`ERESOLVE`) by the prerender engine's deliberate compatibility ranges. They are coupled pairs (react+react-dom; vite+plugin-react, since plugin-react 4.7.0 peers vite <=7), and unblocking needs a `prestruct` cut that widens its peer ranges - a separate, deliberate engine-compatibility change. Each PR carries the diagnosis; the dependency-clean `github-actions` bump (#89) merged.
+
 No version bump (0.13.0).
 
 ### The Dependabot flow goes family-wide (2026-11-12, railyard#31)

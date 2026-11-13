@@ -43,11 +43,12 @@
     "eyestruct": {
       "repo": "dhaupin/eyestruct",
       "tier": "public",
-      "tree": "1.1.1",
+      "tree": "1.2.0",
       "latest": "1.1.1",
       "versions": 5,
       "published": "2026-11-13",
-      "status": "published"
+      "status": "pending",
+      "note": "1.2.0 cut on main (the --serve self-capture surface + the serve await fix; eyestruct #94 -> #97); the v1.2.0 tag is owner-gated"
     },
     "govstruct": {
       "repo": "dhaupin/govstruct",

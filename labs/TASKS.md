@@ -874,3 +874,14 @@ Owner directive: "Can we make --delete-branch ignore 'staging' across the repos 
 - **Prevention vs. healing.** A workflow cannot PREVENT a delete, only heal one. True prevention (restricting deletion of `staging`) is a ruleset/branch-protection action, and the CI token is refused it (`403 Resource not accessible by integration` on both `/branches/staging/protection` and `/rulesets`) - owner-side only. The self-heal is the in-repo belt for that missing suspender.
 - **Rolled out.** All thirteen staging-flow repos plus railyard, plus both templates (`coreforge/templates/site`, `monoforge/templates/monoforge-headless`). One PR (`staging`) + one promote (`main`, no `--delete-branch`) per repo. Proven live on memstruct: deleting `staging` tripped the `delete` event and the guard recreated it at `main` in seconds.
 - **No version bump** (CI plumbing, 0.13.0).
+
+---
+
+### 2026-11-13 - session: eyestruct 1.2.0 + the /web major-block (look at eyestruct)
+
+Owner directive: "let's look at eyestruct, there should be new prs/issues."
+
+- **PR #94 (`1.2.0`) landed.** The `--serve` self-serve capture surface (`ratify`/`walk` stand up the baked tree themselves, waiting on the server's own readiness promise - no `sleep 3` race) plus a live 1.1.0 `serve` await fix. Retargeted `main` -> `staging`, merged, promoted (`#97`); `staging == main`. Tag owner-gated; ledger row `tree` 1.1.1 -> 1.2.0, status `pending`.
+- **The four `/web` majors are upstream-blocked (measured).** react 19 / react-dom 19 / vite 8 / plugin-react 6 each fail only the Cloudflare Pages `/web` build. Root cause: `prestruct@1.4.0` peers `react >=18 <19` and `vite >=5 <8`, so `npm ci`/`install` in `/web` fails `ERESOLVE` before anything builds. They are coupled pairs (react+react-dom; vite+plugin-react). Unblocking needs a prestruct cut widening the peer ranges. Diagnosis posted on #90-#93; left open as a visible backlog. `github-actions` #89 (clean) merged.
+- **Open issues read:** #78 (`ratify --no-overlay` should ride the canon lane too, so a clean baseline is cuttable) - substantive, unstarted; #60 (a capture pack for a React/Vite SPA dist) - the roadmap's queued capture-correctness pack.
+- **No version bump** (railyard 0.13.0).
