@@ -863,3 +863,14 @@ Continues the owner-driven family release-readiness pass from the prior session 
 - **The `staging` branch was deleted family-wide and restored.** Merging a promote PR (`staging -> main`) with `--delete-branch` deletes `staging` - the PR's head, not a throwaway. Eleven repos plus railyard lost it; the visible symptom was `staging-ff-sync` failing red with `fatal: couldn't find remote ref staging`. Each was recreated at `main` (the exact fast-forward the sync job would set) and verified in sync. Rule for the runbook: never `--delete-branch` a promote PR.
 - **The ledger is refreshed to live truth.** `mounts/npm.json` was a cut behind (prestruct still 1.3.0, crashtest 1.3.0, the rest 2026-11-06). Every row now carries the registry's current latest/versions/published; `check-npm-tracking.cjs --live` passes (12 packages: 10 published, 2 pending). The two `pending` rows are the blocked 1.0.0 cuts, each with a note saying why.
 - **Held, owner-confirmed:** freestruct (stays 1.3.0 - its dev-tree pin is deliberately frozen at the last tag) and stegoframe (not on npm; keep at v0.9.0 until a real release is wanted).
+
+---
+
+### 2026-11-13 - session: the staging delete-guard (family plumbing)
+
+Owner directive: "Can we make --delete-branch ignore 'staging' across the repos and templates?"
+
+- **The trap (measured).** `gh pr merge --delete-branch` deletes the PR's HEAD, and a promote PR's head IS `staging`. So the tidy flag deletes the permanent branch - the cause of the family-wide loss recorded in the prior session. `staging-ff-sync.yml` already fast-forwards `staging` on every `main` push; it gains an `on: delete` trigger that recreates `staging` at `main` when it is missing (any other deleted ref is ignored). Never a force-push; a real divergence still fails loudly.
+- **Prevention vs. healing.** A workflow cannot PREVENT a delete, only heal one. True prevention (restricting deletion of `staging`) is a ruleset/branch-protection action, and the CI token is refused it (`403 Resource not accessible by integration` on both `/branches/staging/protection` and `/rulesets`) - owner-side only. The self-heal is the in-repo belt for that missing suspender.
+- **Rolled out.** All thirteen staging-flow repos plus railyard, plus both templates (`coreforge/templates/site`, `monoforge/templates/monoforge-headless`). One PR (`staging`) + one promote (`main`, no `--delete-branch`) per repo. Proven live on memstruct: deleting `staging` tripped the `delete` event and the guard recreated it at `main` in seconds.
+- **No version bump** (CI plumbing, 0.13.0).
