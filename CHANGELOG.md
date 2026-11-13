@@ -2,6 +2,17 @@
 
 All notable changes to railyard. Keep a Changelog format; the version lives in `factory.json`.
 
+### The family ships its default /packs/public includes (poststruct#79, 2026-11-13)
+
+poststruct#79 named the law: a committed pack is only as useful as its DELIVERY, and the family arms every verdict by an EXACT npm pin - so a pack tree that `package.json` `files` excludes is invisible to `npm i <pkg>` even though it is committed and green. A family census found four publishing repos whose `files` whitelist dropped `packs/`, each with a live pack on disk: **eyestruct** (6 packs), **freestruct** (1), **packstruct** (1), **prestruct** (1). All four are fixed, one repo each, pack shipping by construction.
+
+- **The fix, four times.** `packs/` joins the `files` whitelist; a `tests/distribution.test.*` leg pins both halves (the whitelist carries `packs/`, every committed pack dir is delivered); the publish lane's verify job and the offline `verify-release` ladder pass `--allowed "packs/"` (the family default forbids `packs/` in the served-tarball scan by prefix). Each repo takes a patch cut because a fixed `files` only reaches npm through a new version: **eyestruct 1.3.1** (#100), **freestruct 1.4.1** (#86), **packstruct 1.1.2** (#111), **prestruct 1.5.1** (#132). prestruct's README even documented the gap as intentional ("the pack travels with the checkout, not the npm tarball"); that claim is retired, and a cherry-picker can now point `crashtest.config.js` at `node_modules/prestruct/packs`.
+- **The factory grows the law.** monoforge already ships its own packs, but its doctor - the battery every STAMPED repo runs - carried only the INVERSE check (`files-path`: a `files` entry must exist). A new check `packs-undelivered` (`E_PACKS_UNDELIVERED`) refuses a committed `packs/public/<name>/` that `files` would drop, canon-free (a tree with no `packs/public/` stays silent). **monoforge 1.2.0** (#84), minor.
+- **The deliberate exceptions, confirmed not gaps.** Two repos carry packs yet exclude them ON PURPOSE, each documented and pinned: **crashtest** ships its eight *reusable* packs per-directory and keeps `crashtest-site` out of the tarball - it is bound to the OSS checkout's own `web/` tree, and vendoring it would blind it (`test/packaging.test.js` pins the tarball contents); **vant** is deploy-only (it publishes `vant-os`, and `release.yml` asserts `--forbidden 'packs/'`) - its 24 packs grade the repo's own surfaces and were never claimed to ship.
+- **The rest already comply.** gistory, govstruct, monoforge, poststruct ship `packs/`; coreforge, gamestruct, memstruct, stegoframe, railyard carry no `packs/public/`. A `npm pack --dry-run` census over all fourteen trees confirms every committed pack rides its tarball, or is excluded by a documented, test-pinned decision.
+
+No version bump (0.13.0).
+
 ### The family-wide /web majors train: nine repos move to React 19 + Vite 8 (2026-11-13)
 
 With the ceiling proof landed, the per-repo `/web` majors land as one train. Each of the eight `/web` sites (memstruct, gamestruct, coreforge, govstruct, poststruct, crashtest, monoforge, packstruct) moves onto prestruct 1.5.0: react/react-dom `^19.3.1`, vite `^8.3.7`, `@vitejs/plugin-react` `^6.3.0`, `prestruct` `^1.5.0`, `react-router-dom` `^7.18.5` where present; `web/package.json` declares `engines.node >=20.19`; `web/vite.config.js` carries the function `manualChunks` and drops `minify: 'esbuild'`.
