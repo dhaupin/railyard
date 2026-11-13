@@ -885,3 +885,15 @@ Owner directive: "let's look at eyestruct, there should be new prs/issues."
 - **The four `/web` majors are upstream-blocked (measured).** react 19 / react-dom 19 / vite 8 / plugin-react 6 each fail only the Cloudflare Pages `/web` build. Root cause: `prestruct@1.4.0` peers `react >=18 <19` and `vite >=5 <8`, so `npm ci`/`install` in `/web` fails `ERESOLVE` before anything builds. They are coupled pairs (react+react-dom; vite+plugin-react). Unblocking needs a prestruct cut widening the peer ranges. Diagnosis posted on #90-#93; left open as a visible backlog. `github-actions` #89 (clean) merged.
 - **Open issues read:** #78 (`ratify --no-overlay` should ride the canon lane too, so a clean baseline is cuttable) - substantive, unstarted; #60 (a capture pack for a React/Vite SPA dist) - the roadmap's queued capture-correctness pack.
 - **No version bump** (railyard 0.13.0).
+
+---
+
+### 2026-11-13 - session: the ceiling proof + both recuts (prestruct 1.5.0, eyestruct 1.3.0)
+
+Owner directive: "Fix/build all and recut prestruct and eyestruct on new versions." Continues the family release-readiness pass.
+
+- **prestruct 1.5.0: the #58-deferred matrix proved.** Peer ceilings `react`/`react-dom` `>=18 <20`, `vite` `>=5 <9` (router `>=6 <8` unchanged). Proof: the example lane bakes 10/10 pages under vite 8.3.7 + react 19.3.1 + react-router-dom 7 + @vitejs/plugin-react 6, audit 0 failures; the e2e scaffold leg runs the same matrix. Engine source unchanged - the consumer-side break is vite 8's rolldown build options (`manualChunks` object -> function, `minify: 'esbuild'` gone). Node floor `>=20.19`. Gate 389/389. PR #130 -> #131 -> tag `v1.5.0`; `npm latest` 1.5.0, provenance.
+- **eyestruct 1.3.0: /web moves onto the proof.** react/react-dom 19, vite 8, plugin-react 6, prestruct `^1.5.0`; function `manualChunks` + esbuild minify dropped; `web` engines.node `>=20.19`. Site bakes 9/9, audit 0; battery 245 tests 0 fail; `npm run check` green; **CF Pages check passes** (the only check the four Dependabot PRs failed). PR #98 -> #99 -> tag `v1.3.0`; `npm latest` 1.3.0, provenance. Superseded Dependabots #90-#93 closed with a pointer to #98.
+- **Flake noted:** eyestruct `serve` verb SIGINT test (`smoke.test.js:644`) failed once on a promote run and passed on retry - a pre-existing timing flake in the serve shutdown path, unrelated to the web-only change. Watch it; a fix belongs in its own PR.
+- **Ledger:** `mounts/npm.json` prestruct `1.5.0`, eyestruct `1.3.0`, both `published`; `check-npm-tracking.cjs --live` passes (12 packages).
+- **No version bump** (railyard 0.13.0).
