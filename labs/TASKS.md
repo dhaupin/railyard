@@ -897,3 +897,18 @@ Owner directive: "Fix/build all and recut prestruct and eyestruct on new version
 - **Flake noted:** eyestruct `serve` verb SIGINT test (`smoke.test.js:644`) failed once on a promote run and passed on retry - a pre-existing timing flake in the serve shutdown path, unrelated to the web-only change. Watch it; a fix belongs in its own PR.
 - **Ledger:** `mounts/npm.json` prestruct `1.5.0`, eyestruct `1.3.0`, both `published`; `check-npm-tracking.cjs --live` passes (12 packages).
 - **No version bump** (railyard 0.13.0).
+
+
+---
+
+### 2026-11-13 - session: the family-wide /web majors train (nine repos)
+
+Owner directive: "Fix/build all" (continues the ceiling-proof session). With prestruct 1.5.0 published, the per-repo `/web` majors land as one train.
+
+- **Eight `/web` sites** (memstruct, gamestruct, coreforge, govstruct, poststruct, crashtest, monoforge, packstruct): react/react-dom `^19.3.1`, vite `^8.3.7`, plugin-react `^6.3.0`, prestruct `^1.5.0`, router `^7.18.5`; `engines.node >=20.19`; function `manualChunks`; esbuild minify dropped.
+- **Non-uniform cases.** crashtest vite `^6.4.5 -> ^8.3.7` (router ssr seam kept), govstruct extra plugin; monoforge's canary script and gistory's three build scripts declare `esbuild ^0.28.2` (vite 8 unbundled it).
+- **coreforge** template regenerated (`npm run template`, 43 files) - the freshness + determinism tests required it.
+- **Proof.** Bakes: memstruct 8/8, gamestruct 8/8, coreforge 3/3, govstruct 8/8, poststruct 8/8, crashtest 10/10, monoforge 8/8, packstruct 14/14, gistory 6/6, all audit 0. Batteries + `check` green; CI green (incl. Cloudflare Pages).
+- **Landed.** 9 repos: PR -> staging -> promote -> main; `main == staging` restored (memstruct, packstruct, gistory needed the staging fast-forward after promote). 36 Dependabot `/web` PRs closed.
+- **Ledger.** No `mounts/npm.json` change (no version bumps; the train ships "No version bump" per family precedent).
+- **No version bump** (railyard 0.13.0).
