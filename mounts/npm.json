@@ -16,10 +16,10 @@
     "freestruct": {
       "repo": "dhaupin/freestruct",
       "tier": "public",
-      "tree": "1.3.0",
-      "latest": "1.3.0",
-      "versions": 6,
-      "published": "2026-11-06",
+      "tree": "1.4.0",
+      "latest": "1.4.0",
+      "versions": 7,
+      "published": "2026-11-13",
       "status": "published"
     },
     "crashtest": {
