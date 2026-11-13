@@ -89,21 +89,19 @@
       "repo": "dhaupin/coreforge",
       "tier": "public",
       "tree": "1.0.0",
-      "latest": "0.9.0",
-      "versions": 2,
-      "published": "2026-11-10",
-      "status": "pending",
-      "note": "The v1.0.0 cut is dated (2026-11-12) but not on the registry: the OIDC publish ladder failed ENEEDAUTH - the npm Trusted Publisher entry (dhaupin/coreforge, publish.yml, direct publish) is not configured yet. Owner one-time step."
+      "latest": "1.0.0",
+      "versions": 3,
+      "published": "2026-11-13",
+      "status": "published"
     },
     "memstruct": {
       "repo": "dhaupin/memstruct",
       "tier": "public",
       "tree": "1.0.0",
-      "latest": "0.9.0",
-      "versions": 2,
-      "published": "2026-11-09",
-      "status": "pending",
-      "note": "The v1.0.0 cut is dated (2026-11-12) but not on the registry: the OIDC publish ladder failed ENEEDAUTH - the npm Trusted Publisher entry (dhaupin/memstruct, publish.yml, direct publish) is not configured yet. Owner one-time step."
+      "latest": "1.0.0",
+      "versions": 3,
+      "published": "2026-11-13",
+      "status": "published"
     },
     "gamestruct": {
       "repo": "dhaupin/gamestruct",
