@@ -2,7 +2,18 @@
 
 All notable changes to railyard. Keep a Changelog format; the version lives in `factory.json`.
 
-### The release posts were invisible to the SEO pipeline (eyestruct, 2026-11-13)
+### The release-post permalink fix lands family-wide, and the discussions index becomes a release trail (2026-11-13)
+
+The eyestruct permalink bug (a dotted, slashless post permalink makes Jekyll emit an extensionless file freestruct's scanner never sees) is swept across every affected repo, each with its own biting test per house law. And eyestruct's discussions index is reworked from a bare-filename census into a release-announcements index.
+
+- **crashtest (5 posts, #125).** Permalinks trailing-slashed; the index's stale "staged for the tag" markers on 1.3.0/1.4.0 (both on npm) corrected and rows ordered newest first. `test/docs-post-permalinks.test.js` (2 legs) wired into the battery.
+- **gistory (4 posts, #88).** Same fix, `/discussions/...` slash form (the repo's permalinks are absolute). Markers on 1.1.0/1.1.1 corrected. `test/check-docs-post-permalinks.test.cjs`.
+- **poststruct (4 posts, #131).** Same fix; markers on 1.1.0/1.2.0 corrected. `test/post-permalinks-run.mjs` wired into `npm test`.
+- **packstruct (5 posts, #113).** Same fix; markers on 1.1.0/1.1.1/1.1.2 corrected. `tests/post-permalinks.test.cjs` wired into `npm test`.
+- **eyestruct index rework (#109).** `docs/discussions/index.md` read `## The index` over bare filenames with a `yes` column - a directory listing. It is now `## The announcements`: one row per published release, newest first, each linking the announcement by its title with the npm publish date (from `npm view eyestruct time`) and a one-line "what it carried". Page title, frontmatter, and nav label are "Release announcements"; the `docs/index.md` blurb follows. The claim-inventory table is untouched (its counts are the census's). A new biting test keeps the index and the tree in lockstep.
+- **Every leg's test was proven to bite** (revert a permalink or drop an index row -> red), and each repo's full battery + docs gates stayed green.
+
+
 
 The `docs/discussions/` release-post system had lapsed after v1.1.1, so 1.2.0, 1.3.0, 1.3.1, and 1.3.2 shipped with no `announcing-vX.Y.Z.md` - the one-indexed-page-per-release SEO surface went dark. Filling it exposed a second, older bug: every post carried a dotted, slashless permalink (`permalink: discussions/announcing-v1.3.2`), and Jekyll reads the `.2` as a file extension, so it emitted the page EXTENSIONLESS on disk. freestruct's page scanner matches only `.html`/`.htm`, so the post was invisible to the entire post-build layer - no sitemap `<loc>`, no og/canonical/JSON-LD - even though it served 200. The four pre-backfill posts (v0.9.0-v1.1.1) were never in the sitemap either. The trailing-slash form emits `<slug>/index.html` and is seen. eyestruct is fixed, with two biting tests, and all seven posts now ride the live sitemap with canonical + og:url injected. **Family-wide finding:** the same slashless shape sits on crashtest (5 posts), gistory (4), poststruct (4), and packstruct (5) - none has a post in its sitemap. prestruct is the worked example (7/7 in its sitemap); freestruct's posts ride its own domain.
 
