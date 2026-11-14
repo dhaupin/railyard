@@ -983,3 +983,18 @@ Owner directive: fill in the missing announcement posts ("helps with seo"), no r
 - **The test that bites.** Two legs in `tests/docs-seo.test.js`: a source scan that reds on any post permalink missing the slash, and an engine test over a synthetic `_site` proving the trailing-slash page is listed while the extensionless one is not. Bite proven by reverting `announcing-v1.3.2.md`.
 - **Receipts.** Live sitemap now lists all 7 posts; a post carries `og:url` + `rel=canonical`; the old slashless URL 301-redirects. `npm test` 250 (227 pass / 0 fail / 23 skipped) + `npm run check` green.
 - **Family-wide finding (NOT fixed - needs the owner's lane call).** The same slashless dotted permalink sits on crashtest (5), gistory (4), poststruct (4), and packstruct (5); none has a post in its sitemap. prestruct is the worked example (7/7 listed); freestruct's posts ride its own domain (7/7 listed).
+
+---
+
+### 2026-11-13 (cont.) - session: the permalink fix sweeps the family, and eyestruct's index becomes a release trail (docs-only)
+
+Owner directive: sweep the permalink fix across the four broken siblings, and rework eyestruct's discussions index into a release-announcements index ("it can be kinda an index for the releases announcements").
+
+- **The sweep (T4).** The eyestruct bug - a dotted, slashless post permalink (`permalink: discussions/announcing-v1.0.0`) makes Jekyll emit an EXTENSIONLESS file, and freestruct's `.html`/`.htm` scanner never sees it, so the post drops out of the sitemap and the whole head seam - sat on four siblings, none of which had a post in its sitemap. Each is fixed with its own permalink convention, its own marker corrections, and its own biting test per house law:
+  - **crashtest #125** - 5 posts; `test/docs-post-permalinks.test.js` (ESM, node:test). Markers 1.3.0/1.4.0 corrected. Battery 513 (506 pass).
+  - **gistory #88** - 4 posts; `test/check-docs-post-permalinks.test.cjs` (CJS, absolute `/discussions/...`). Markers 1.1.0/1.1.1 corrected. Battery 62.
+  - **poststruct #131** - 4 posts; `test/post-permalinks-run.mjs` (the repo's `*-run.mjs` self-test style, wired into `npm test`). Markers 1.1.0/1.2.0 corrected.
+  - **packstruct #113** - 5 posts; `tests/post-permalinks.test.cjs` (wired into `npm test`). Markers 1.1.0/1.1.1/1.1.2 corrected.
+  - Each test has two legs - every post permalink ends with `/`, and the index lists exactly the post files - and each was proven to bite (revert a permalink or drop a row -> red).
+- **The index rework (T5).** eyestruct `docs/discussions/index.md`: `## The index` (bare filenames + a `yes` column) -> `## The announcements`, one row per published release, newest first, each linking the announcement by title with its npm publish date (`npm view eyestruct time`) and a one-line "what it carried". Title/frontmatter/nav are "Release announcements"; `docs/index.md` follows. The claim-inventory table is untouched (its counts are the census's - `scripts/check-docs-claims.cjs`). New biting test: the index lists exactly the post files, by their slash permalinks. eyestruct #109 -> #110, `main == staging`.
+- **Receipts.** Every sibling PR merged to `staging` and promoted to `main`; each repo's battery + `lint:docs` green. Dates in the tables are from `npm view <pkg> time`, never memory.
