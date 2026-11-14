@@ -12,6 +12,10 @@ Every struct-family project publishes to npm, but the project's own surfaces did
 - **The fleet ledger catches up.** `mounts/npm.json` had drifted from the registry: prestruct 1.5.0->1.5.1, freestruct 1.4.0->1.4.1, packstruct 1.1.1->1.1.2, eyestruct 1.3.0->1.3.2, monoforge 1.1.1->1.2.0. Refreshed from the registry; `check-npm-tracking --live` now passes 12/12.
 - **Receipts.** Each repo's battery + docs gates green; the parity tests run in each battery.
 
+### The coreforge landing becomes a real pitch (2026-11-14)
+
+coreforge's landing was a hero-only placeholder; it is now a full marketing lander (hero, thesis band, four audience cards, a why-it-is-needed table, the five CLI verbs, a four-step on-ramp, six adoption reasons, an ecosystem band) - the shape the family's richer landers carry, transcribed. The dogfood keeps coreforge's copy; the generated template keeps its NEUTRAL placeholder landing (`web/src/pages/Home.jsx` joins the hand-kept set, the same pattern as the brand art), so no adopter is handed a site that sells coreforge. The work surfaced and fixed a latent parity-pass bug: `site.npm` tokenized to `package__DOCS_BASEURL__`, coupling the published package name to the docs baseurl (invisible in the dogfood, where both are `/coreforge`). Receipts: 137/137 tests, `check` green, `lint:docs` green, web build 3/3 prerender.
+
 ### The release-post permalink fix lands family-wide, and the discussions index becomes a release trail (2026-11-13)
 
 The eyestruct permalink bug (a dotted, slashless post permalink makes Jekyll emit an extensionless file freestruct's scanner never sees) is swept across the affected repos, each with its own biting test per house law. And eyestruct's discussions index is reworked from a bare-filename census into a release-announcements index.

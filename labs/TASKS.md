@@ -1020,3 +1020,4 @@ Owner directive: every project's web/docs surface must link its npm package; the
 - **Ledger.** `mounts/npm.json` refreshed from the registry (5 rows had drifted); `--live` passes 12/12. stegoframe/vant-os remain unpublished (flagged, not faked).
 - **Flagged for the owner.** stegoframe and vant have nothing to link until they publish. vant's docs `Sites` group could carry an npm row once `vant-os` lands.
 - **Next.** TASK-2: the coreforge real lander (what it does, why it's useful, who needs it, what it works with).
+- **The coreforge lander (TASK-2).** Built the real marketing lander; the template keeps a neutral placeholder (HANDKEPT), so the dogfood's copy does not leak into stamped sites. Fixed a latent npm-token bug the work surfaced (`site.npm` -> `package__DOCS_BASEURL__`), with a biting test. 137/137, check + lint:docs green, 3/3 prerender.
