@@ -2,6 +2,16 @@
 
 All notable changes to railyard. Keep a Changelog format; the version lives in `factory.json`.
 
+### The npm link parity pass family-wide, and the fleet ledger catches up (2026-11-14)
+
+Every struct-family project publishes to npm, but the project's own surfaces did not always say so. This pass makes the npm link a surface on every repo, holds it with a biting test, and refreshes railyard's own publish ledger to the registry.
+
+- **The parity pass (12 repos).** The docs footer, the docs nav, and the landing nav now link the published package wherever they did not: coreforge, crashtest, eyestruct, freestruct, gamestruct, gistory, govstruct, memstruct, monoforge, packstruct, poststruct, prestruct. Where the shell derives its docs identity from `site.config.js` (coreforge, govstruct), the npm URL is authored once there and fanned into the generated `docs/_config.yml` (`npm_url`) - the brand census gate stays happy. Where the shell is the published coreforge tool (memstruct), the footer takes the literal.
+- **A new law ships with a test.** Each repo gains an npm-parity test (node:test CJS/ESM, vitest for prestruct) proving the shipped surfaces link the `package.json` name, so a rename or a dropped surface reds. coreforge's leg was proven to bite (removing the footer line reds it).
+- **stegoframe + vant are flagged, not faked.** Neither name is on the registry (`stegoframe`, `vant-os` both 404), so neither gets an npm link - inventing one would break "receipts, not invention."
+- **The fleet ledger catches up.** `mounts/npm.json` had drifted from the registry: prestruct 1.5.0->1.5.1, freestruct 1.4.0->1.4.1, packstruct 1.1.1->1.1.2, eyestruct 1.3.0->1.3.2, monoforge 1.1.1->1.2.0. Refreshed from the registry; `check-npm-tracking --live` now passes 12/12.
+- **Receipts.** Each repo's battery + docs gates green; the parity tests run in each battery.
+
 ### The release-post permalink fix lands family-wide, and the discussions index becomes a release trail (2026-11-13)
 
 The eyestruct permalink bug (a dotted, slashless post permalink makes Jekyll emit an extensionless file freestruct's scanner never sees) is swept across the affected repos, each with its own biting test per house law. And eyestruct's discussions index is reworked from a bare-filename census into a release-announcements index.

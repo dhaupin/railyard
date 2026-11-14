@@ -1007,3 +1007,16 @@ Chasing why gistory was the one repo whose posts still stayed out of the sitemap
 - **The lesson, now a rule.** "No post in the sitemap" is necessary but not sufficient to call the permalink bug: a `noindex` layout produces the same symptom, and so does an intentionally noindexed subtree. Before claiming the bug, check the layout's robots meta and the live page head. crashtest (5), poststruct (4), and packstruct (5) were the genuine permalink cases and now ride their sitemaps live; eyestruct (7) was the origin; gistory was an explicit noindex, now removed.
 
 - **Live receipt (post-deploy).** Every repo's sitemap now carries 100% of its release posts: eyestruct 7/7, crashtest 5/5, poststruct 4/4, packstruct 5/5, prestruct 7/7, gistory 4/4 (was 0), coreforge 1/1, gamestruct 6/6, govstruct 4/4, memstruct 1/1, monoforge 5/5, freestruct 7/7. gistory's post head now carries og:url + rel=canonical and no robots meta. A final audit over every `*/docs/discussions/announcing-*.md` finds no slashless permalink left.
+
+---
+
+### 2026-11-14 - session: the npm link parity pass family-wide (+ the fleet ledger refresh)
+
+Owner directive: every project's web/docs surface must link its npm package; then build a real lander for coreforge. This session is the first half.
+
+- **Survey.** A census over all 14 repos (docs footer, docs nav, landing nav) found the npm link missing on 8 repos' footers, 10 repos' docs navs, and 6 repos' web navs. stegoframe has no docs layout at all; vant's docs exist but `vant-os` is not on the registry.
+- **Fix.** Links added per the repo's own pattern: the generated `npm_url` chain where the shell derives docs identity (coreforge, govstruct), a literal where the shell is the published coreforge tool (memstruct), and the plain footer/nav link elsewhere. gistory's docs-nav checker forbids external URLs by design, so its footer carries the link.
+- **Test.** An npm-parity test per repo (11 repos; the repo's own module flavor), wired into each battery. Proven to bite on coreforge.
+- **Ledger.** `mounts/npm.json` refreshed from the registry (5 rows had drifted); `--live` passes 12/12. stegoframe/vant-os remain unpublished (flagged, not faked).
+- **Flagged for the owner.** stegoframe and vant have nothing to link until they publish. vant's docs `Sites` group could carry an npm row once `vant-os` lands.
+- **Next.** TASK-2: the coreforge real lander (what it does, why it's useful, who needs it, what it works with).
