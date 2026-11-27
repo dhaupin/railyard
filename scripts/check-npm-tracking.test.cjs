@@ -31,6 +31,18 @@ function run(ledger) {
   return res
 }
 
+// Raw text, because JSON.stringify cannot express the lie under test: a
+// duplicate key exists only in the source, and JSON.parse keeps the last one.
+function runRaw(text) {
+  const dir = mkdtempSync(join(tmpdir(), 'railyard-npm-'))
+  mkdirSync(join(dir, 'mounts'), { recursive: true })
+  writeFileSync(join(dir, 'mounts', 'state.json'), STATE)
+  writeFileSync(join(dir, 'mounts', 'npm.json'), text)
+  const res = spawnSync(process.execPath, [GUARD, '--root', dir], { encoding: 'utf8' })
+  rmSync(dir, { recursive: true, force: true })
+  return res
+}
+
 function ledger(packages) {
   return { schemaVersion: 1, registry: 'https://registry.npmjs.org', packages }
 }
@@ -92,4 +104,30 @@ test('the offline guard never touches the network', () => {
   // still passes offline - the ledger is validated against itself, not served.
   const res = run(ledger({ prestruct: row({ versions: 999 }) }))
   assert.equal(res.status, 0, res.stderr)
+})
+
+test('a duplicate package key is refused (the stale row silently wins)', () => {
+  // The real shape this caught: a merge kept both sides of the tresridge row,
+  // the corrected 1.1.0/published one above and the stale 0.9.0/held one
+  // below. JSON.parse keeps the last, so the ledger read as held.
+  const fresh = JSON.stringify(row(), null, 2).replace(/\n/g, '\n    ')
+  const stale = JSON.stringify(row({ tree: '0.9.0', latest: null, versions: 0, published: null, status: 'held' }), null, 2).replace(/\n/g, '\n    ')
+  const text = `{
+  "schemaVersion": 1,
+  "registry": "https://registry.npmjs.org",
+  "packages": {
+    "prestruct": ${fresh},
+    "prestruct": ${stale}
+  }
+}
+`
+  const res = runRaw(text)
+  assert.equal(res.status, 1)
+  assert.match(res.stderr, /"prestruct" appears more than once/)
+})
+
+test('an honest ledger with unique keys still passes beside the new check', () => {
+  const res = run(ledger({ prestruct: row(), packstruct: row() }))
+  assert.equal(res.status, 0, res.stderr)
+  assert.doesNotMatch(res.stderr, /appears more than once/)
 })

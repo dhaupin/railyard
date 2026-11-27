@@ -120,16 +120,6 @@
       "versions": 4,
       "published": "2026-11-27",
       "status": "published"
-    },
-    "tresridge": {
-      "repo": "dhaupin/tresridge",
-      "tier": "public",
-      "tree": "0.9.0",
-      "latest": null,
-      "versions": 0,
-      "published": null,
-      "status": "held",
-      "note": "the npm name is reserved but not published; tresridge is consumed from git at a pinned tag until the first cut ships"
     }
   }
 }
