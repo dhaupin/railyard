@@ -1,5 +1,21 @@
 # TASKS - the rolling work log
 
+## 2026-11-03 - session: tresridge onboarded (the 13th repo)
+
+Owner added `dhaupin/tresridge` to the family after the 12-repo parity pass. Cloned, surveyed, and brought to parity.
+
+- **Surveyed.** The `.tres` relation standard - one edge grammar + one resolution contract, a zero-dependency lint over a tree of Godot records. Published 1.0.0 on npm. Two halves in the coreforge shape: the tool is the package, the site is a coreforge rig. It self-declares as a struct-family **member** (roster fact) and a **synmergia project** (deployment fact), and deliberately holds no govstruct entry and no family-domain site - read that from its own AGENTS.md, not inferred.
+- **Verified clean before touching anything.** `npm test` 6/6 sections clean (172 CLI checks, 21 ship tests), then `npm install` (published coreforge 1.0.0 + packstruct 1.1.2) and `npm run site:check` - all gates PASS. A clean baseline first, so any later red is mine.
+- **Found one gap.** `site.config.js` had `npm` and the web nav rendered it; the docs header did not. A search visitor landing in the docs had no `npm install` path.
+- **Fixed it the census-clean way.** First attempt was the memstruct footer literal - and `npm run check` refused it: `BRAND-CENSUS: FAIL`, two hits, because `docs/_layouts/default.html` and `docs/_data/nav.yml` are structural surfaces. Corrected to a header button built from `{{ site.title }}` (the sync-generated docs title). Census PASS.
+- **Checked the published limit rather than assuming.** coreforge's dogfood renders `{{ site.npm_url }}` because its `sync` fans that key - but that fan-out is on the local parity branch only. Pulled the published coreforge 1.0.0 tarball and grepped it: no `npm_url` anywhere. So the templated `site.title` form is the right published-consumer answer, and the limit is recorded in both logs.
+- **The teeth.** `test/npm-parity.mjs`, 7 tests, wired as battery `[7/7]`. Proved to bite on real bytes twice: replacing the URL tail with another package name red 2 legs; the earlier footer-literal removal red 5. Restored, 7/7 green.
+- **Ledger.** `mounts/npm.json` gains the `tresridge` row, verified live against the registry (1.0.0 / 3 versions / 2026-11-27). Offline battery now 13 packages, 13 published.
+- **Flagged, not fixed.** `check-npm-tracking --live` also reds on `gamestruct` (local clone tree 1.3.0 vs registry 1.5.1). That is a stale checkout, not a ledger bug - refreshing it would mean recording a tree version this workspace cannot verify, so it stays flagged for the owner.
+- **Branch.** `feat/npm-parity-links` in tresridge, committed locally; not pushed (policy: hold for go-ahead).
+
+---
+
 ## 2026-10-29 - session: the railyard skeleton
 
 Owner created dhaupin/railyard (private) and asked for the skeleton: the `mounts/{public,private,local}` registry, a commented gitignore, `factory.json`, and a PRD stub.

@@ -2,6 +2,17 @@
 
 All notable changes to railyard. Keep a Changelog format; the version lives in `factory.json`.
 
+### tresridge joins the family: the parity pass reaches the 13th repo (2026-11-03)
+
+`dhaupin/tresridge` was added to the family after the 12-repo parity pass, so it was the one published member with no npm-link law. Surveyed and onboarded.
+
+- **What it is.** The `.tres` relation standard: one edge grammar and one resolution contract over a tree of Godot records, with a zero-dependency lint that refuses an undeclared or dangling reference at author time. Published on npm (1.0.0, three versions, live 2026-11-27). Two halves, the coreforge shape: the tool (`bin/`, `src/`, `spec/`, `packs/`) is the package, and the site (`web/`, `docs/`, `site.config.js`) is a coreforge rig. It is a struct-family **member** by roster fact and a **synmergia project** by deployment fact - it deliberately holds no govstruct roster entry and no family-domain site, which is its own stated position, not an omission.
+- **The gap found.** `site.config.js` carried `npm` and the web nav rendered it, but the docs header offered GitHub and search only - no `npm install` path on the page a search visitor lands on.
+- **The fix, and the law it had to respect.** The memstruct shape (a footer literal) is refused here: `docs/_layouts/default.html` is a brand-census structural surface, and a brand literal there reds the gate. The header button builds the URL from `{{ site.title }}`, the docs title `site:sync` generates from `site.config.js` - one source, no literal, census clean. The published-coreforge limit is recorded: coreforge 1.0.0's `sync` has no `npm_url` fan-out (verified against the registry tarball), so `{{ site.npm_url }}` would render empty here.
+- **The teeth.** `test/npm-parity.mjs` proves the web nav, the docs header, and the docs-title-equals-package-name equality the templated URL rests on; mutation-checked on real bytes (a stale package name reds two legs, a dropped surface reds its leg). Wired into the battery as `[7/7]`.
+- **The ledger.** `mounts/npm.json` gains a `tresridge` row (1.0.0 / 1.0.0 / 3 versions / 2026-11-27 / published), verified against the live registry. The offline battery is 13 packages, 13 published.
+- **Receipts.** tresridge `npm test` 7/7 sections clean, `npm run check` exit 0, BRAND-CENSUS PASS; railyard `check-railyard.cjs` PASS. Found in passing: the local `gamestruct` clone is behind the registry (tree 1.3.0 vs 1.5.1), which reds `check-npm-tracking --live` - a stale-clone artifact, flagged not fixed here.
+
 ### The npm link parity pass family-wide, and the fleet ledger catches up (2026-11-14)
 
 Every struct-family project publishes to npm, but the project's own surfaces did not always say so. This pass makes the npm link a surface on every repo, holds it with a biting test, and refreshes railyard's own publish ledger to the registry.

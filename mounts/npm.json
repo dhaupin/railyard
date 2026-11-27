@@ -111,6 +111,15 @@
       "versions": 8,
       "published": "2026-11-13",
       "status": "published"
+    },
+    "tresridge": {
+      "repo": "dhaupin/tresridge",
+      "tier": "public",
+      "tree": "1.0.0",
+      "latest": "1.0.0",
+      "versions": 3,
+      "published": "2026-11-27",
+      "status": "published"
     }
   }
 }
