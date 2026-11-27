@@ -93,6 +93,30 @@ const assert = (cond, label) => { if (!cond) fails.push(label) }
   assert(r.code === 0 && /PASS/.test(r.out), `horcrux/ prose is out of scope and must not fail the battery:\n${r.out}`)
 }
 
+// 5c. models/ is OUT OF SCOPE - the live brain is vant's output, not railyard's
+// prose. The scope must hold even though the dir is NOT gitignored in the
+// fixture: the walk is filesystem-based, so a scope that relied on gitignore
+// would pass here for the wrong reason.
+{
+  const root = fixture({})
+  fs.mkdirSync(path.join(root, 'models', 'private', 'flint'), { recursive: true })
+  fs.writeFileSync(path.join(root, 'models', 'private', 'flint', 'lessons.md'), '# lessons \u2014 vant wrote this\n')
+  fs.writeFileSync(path.join(root, 'models', 'state.json'), '{}\n')
+  const r = run(root)
+  assert(r.code === 0 && /PASS/.test(r.out), `models/ prose is out of scope and must not fail the battery:\n${r.out}`)
+}
+
+// 5d. the scope is a HOLE, not a blanket: prose railyard owns still bites
+{
+  const root = fixture({})
+  fs.mkdirSync(path.join(root, 'models', 'private', 'flint'), { recursive: true })
+  fs.writeFileSync(path.join(root, 'models', 'private', 'flint', 'lessons.md'), '# ok\n')
+  fs.mkdirSync(path.join(root, 'labs'), { recursive: true })
+  fs.writeFileSync(path.join(root, 'labs', 'TASKS.md'), '# log \u2014 mine\n')
+  const r = run(root)
+  assert(r.code === 1 && /labs\/TASKS\.md/.test(r.out), `an em dash in railyard's own prose must still FAIL even beside a scoped brain:\n${r.out}`)
+}
+
 // 6. version drift refused
 {
   const r = run(fixture({ changelog: '# Changelog\n\n## [0.8.0] - 2026-01-01\n\n### Added\n- x\n' }))
@@ -136,4 +160,4 @@ if (fails.length) {
   console.error('RAILYARD SELF-TEST FAIL:\n  ' + fails.join('\n  '))
   process.exit(1)
 }
-console.log('railyard self-test: whole tree PASS, missing key / non-kebab / bad tier / missing boot README / rename split / em dash / version drift / non-kebab mount name all refused, horcrux out-of-scope honored - PASS')
+console.log('railyard self-test: whole tree PASS, missing key / non-kebab / bad tier / missing boot README / rename split / em dash / version drift / non-kebab mount name all refused, horcrux + models out-of-scope honored (own prose still bites) - PASS')

@@ -1,5 +1,85 @@
 # TASKS - the rolling work log
 
+## 2026-11-27 - session: the brain seat, and the family audited from one spot
+
+Prior conversation was lost again, so this entry re-establishes state and then
+does the first real work of the maintainer seat.
+
+- **The stone was valid and hollow.** `horcrux/flint-p_sparkstone-2026.svg`
+  restores cleanly (187 files) but only 4 of those were flint: the other 174
+  were the stock vant template, which is why `vant horcrux inspect` reported
+  `Real: 0 / Carcass: 1`. A whole-install backup is not a brain stone. Reseeded
+  the brain properly and it is now scoped to one brain.
+- **Two blockers had to be cleared before a brain could live here at all.**
+  (1) `models/` was not gitignored, so a live brain would have been committed.
+  (2) The dash law walks the filesystem rather than git, so it scans ignored
+  dirs too: the stock vant brain carries 9 em dashes and red the battery from a
+  directory git would never track. Fixed both. `models` joins `horcrux` in the
+  battery's `OUT_OF_SCOPE`, with fixture 5c proving the exemption holds and
+  fixture 5d proving railyard's own prose still bites beside a scoped brain.
+  Both fixtures were mutation-checked: reverting the scope reds the self-test.
+- **The brain is now a seat, not a seed.** `identity.md` (who holds the yard),
+  `goals.md` (what is actually next), `lessons.md` (the 2026-11-07 knowledge
+  carried forward with dashes normalised, plus today's), `lanes.md` (the family
+  roster derived from govstruct and verified against the registry), and
+  `stranded.md` (the unpushed-work audit). The orgchart is real vant data:
+  org `org_mwzj57o379b6688dcd4b4730` -> dept `Yard` -> team `Keepers` -> role
+  `yard-keeper`, with agent `flint` assigned and persisted.
+- **The org model works; the agent inside it does not, and that is fine.** I
+  verified `vant org demo` end to end and then checked the claims: `delegate()`
+  returns `success:true` in 6ms echoing its own input, `act()` is a pass-through,
+  and `vant run` is a 39-line banner that ignores `-p`. No model call exists in
+  the core runtime. That is correct by design here: the model is a cloud agent
+  over the mesh and vant supplies memory plus doors. Recorded so nobody later
+  mistakes the org chart for a workforce.
+- **Ledger caught real drift, and I nearly blamed the wrong party.** The live
+  check failed on tresridge: ledger 1.0.0 / 3 versions, registry 1.1.0 / 4.
+  My first read was "the repo published a version it does not carry". Wrong:
+  `origin/main` carries release `a6ce3b3` at 1.1.0 and the LOCAL clone is 13
+  commits stale. The ledger was the stale party. Corrected `mounts/npm.json`
+  and `check-npm-tracking.cjs --live` is green across all thirteen.
+- **The largest risk is not versions, it is unpushed work.** Sixteen clones,
+  zero on main, zero feature branches pushed: 33 commits reachable from HEAD and
+  from no remote ref (`git rev-list --count HEAD --not --remotes`). Every clone
+  reports `dirty=0`, which reads as clean and is not the same as landed. This
+  repeats my own 2026-11-07 lesson almost exactly. Held the push per the owner's
+  hold on cross-repo edits; recorded the recovery in the brain.
+- **Two members have no publish lane** (vant, stegoframe) and one roster row is
+  stale (govstruct records monoforge with no npm name; the registry serves
+  `monoforge` 1.2.0). vant's declared `vant-os` does not exist on the registry,
+  and the bare `vant` name is taken by an unrelated Vue UI kit at 4.10.2.
+
+No version bump (0.13.0).
+
+## 2026-11-03 - session: vant installed + the family parity gates earned teeth
+
+Continuation of the family maintenance pass (the prior conversation was lost, so this entry re-establishes the state).
+
+- **vant installed.** npm `vant-os` is 404, so it installed from the local clone (`npm link`, linked into `~/.npm-global` because `/usr/local/lib/node_modules` is root-owned). PATH persisted via `~/.profile` and `~/.bashrc`. Found a real bug on the way: `package.json` declares two bins but only `bin/vant.js` carried the shebang, so the declared `mcp` bin was unrunnable for every consumer (`syntax error near unexpected token '('`). One line, matching `vant.js`. Verified: `mcp` registers 347 tools on `127.0.0.1:3457`. Committed in vant.
+- **The parity survey found the gates were not biting.** All 13 published repos carry an npm-parity test and all are wired into their test scripts, which is why the earlier pass looked complete. But the shape was `hits.length > 0` over a list of candidate surfaces, so a link deleted from one surface stayed green as long as another still had it. Measured, not assumed: deleting the npm link from crashtest's `docs/_layouts/default.html` and rerunning its gate gave 3 pass, 0 fail.
+- **Rewritten as a predicate over an explicit REQUIRED list** in 10 repos (crashtest, eyestruct, freestruct, gistory, govstruct, memstruct, monoforge, packstruct, poststruct, prestruct). Each named surface is checked alone, and all three lawful link shapes resolve to their real source of truth: the literal URL, `{{ site.npm_url }}` against `docs/_config.yml`, and `{{ site.title }}` against the docs title. A templated link is accepted only while the value it interpolates names the package, which is what catches the gistory case (`gistory-sync` package, `gistory` docs title). Two mutation tests prove the bite.
+- **Per-repo dialects respected, not steamrolled.** CommonJS repos keep `.cjs`/`.test.js`, prestruct got a vitest-dialect gate because it runs vitest and a `node:test` file would never execute there.
+- **Verified both ways in every repo:** clean tree green, and the same deleted-link fixture red (2 fails). Full batteries green after the change: crashtest 512, govstruct 287, eyestruct 234, prestruct 396 (23 files), gistory 68, packstruct 60+, memstruct 51+, monoforge, freestruct, poststruct all 0 fail.
+- **Left alone, with reasons.** coreforge already asserts the full authored-once -> sync -> render chain and provably bites (footer var removed: 1 fail). tresridge's gate is bespoke and documents that coreforge 1.0.0 does not fan `npm_url`, so its header builds the URL from the docs title; it bites too. stegoframe and vant are unpublished (404), so a parity gate would advertise a package that does not exist.
+
+State: all 15 repos clean. No version bumps, no pushes.
+
+## 2026-11-03 - session: tresridge onboarded (the 13th repo)
+
+Owner added `dhaupin/tresridge` to the family after the 12-repo parity pass. Cloned, surveyed, and brought to parity.
+
+- **Surveyed.** The `.tres` relation standard - one edge grammar + one resolution contract, a zero-dependency lint over a tree of Godot records. Published 1.0.0 on npm. Two halves in the coreforge shape: the tool is the package, the site is a coreforge rig. It self-declares as a struct-family **member** (roster fact) and a **synmergia project** (deployment fact), and deliberately holds no govstruct entry and no family-domain site - read that from its own AGENTS.md, not inferred.
+- **Verified clean before touching anything.** `npm test` 6/6 sections clean (172 CLI checks, 21 ship tests), then `npm install` (published coreforge 1.0.0 + packstruct 1.1.2) and `npm run site:check` - all gates PASS. A clean baseline first, so any later red is mine.
+- **Found one gap.** `site.config.js` had `npm` and the web nav rendered it; the docs header did not. A search visitor landing in the docs had no `npm install` path.
+- **Fixed it the census-clean way.** First attempt was the memstruct footer literal - and `npm run check` refused it: `BRAND-CENSUS: FAIL`, two hits, because `docs/_layouts/default.html` and `docs/_data/nav.yml` are structural surfaces. Corrected to a header button built from `{{ site.title }}` (the sync-generated docs title). Census PASS.
+- **Checked the published limit rather than assuming.** coreforge's dogfood renders `{{ site.npm_url }}` because its `sync` fans that key - but that fan-out is on the local parity branch only. Pulled the published coreforge 1.0.0 tarball and grepped it: no `npm_url` anywhere. So the templated `site.title` form is the right published-consumer answer, and the limit is recorded in both logs.
+- **The teeth.** `test/npm-parity.mjs`, 7 tests, wired as battery `[7/7]`. Proved to bite on real bytes twice: replacing the URL tail with another package name red 2 legs; the earlier footer-literal removal red 5. Restored, 7/7 green.
+- **Ledger.** `mounts/npm.json` gains the `tresridge` row, verified live against the registry (1.0.0 / 3 versions / 2026-11-27). Offline battery now 13 packages, 13 published.
+- **Flagged, not fixed.** `check-npm-tracking --live` also reds on `gamestruct` (local clone tree 1.3.0 vs registry 1.5.1). That is a stale checkout, not a ledger bug - refreshing it would mean recording a tree version this workspace cannot verify, so it stays flagged for the owner.
+- **Branch.** `feat/npm-parity-links` in tresridge, committed locally; not pushed (policy: hold for go-ahead).
+
+---
+
 ## 2026-10-29 - session: the railyard skeleton
 
 Owner created dhaupin/railyard (private) and asked for the skeleton: the `mounts/{public,private,local}` registry, a commented gitignore, `factory.json`, and a PRD stub.
@@ -1007,3 +1087,17 @@ Chasing why gistory was the one repo whose posts still stayed out of the sitemap
 - **The lesson, now a rule.** "No post in the sitemap" is necessary but not sufficient to call the permalink bug: a `noindex` layout produces the same symptom, and so does an intentionally noindexed subtree. Before claiming the bug, check the layout's robots meta and the live page head. crashtest (5), poststruct (4), and packstruct (5) were the genuine permalink cases and now ride their sitemaps live; eyestruct (7) was the origin; gistory was an explicit noindex, now removed.
 
 - **Live receipt (post-deploy).** Every repo's sitemap now carries 100% of its release posts: eyestruct 7/7, crashtest 5/5, poststruct 4/4, packstruct 5/5, prestruct 7/7, gistory 4/4 (was 0), coreforge 1/1, gamestruct 6/6, govstruct 4/4, memstruct 1/1, monoforge 5/5, freestruct 7/7. gistory's post head now carries og:url + rel=canonical and no robots meta. A final audit over every `*/docs/discussions/announcing-*.md` finds no slashless permalink left.
+
+---
+
+### 2026-11-14 - session: the npm link parity pass family-wide (+ the fleet ledger refresh)
+
+Owner directive: every project's web/docs surface must link its npm package; then build a real lander for coreforge. This session is the first half.
+
+- **Survey.** A census over all 14 repos (docs footer, docs nav, landing nav) found the npm link missing on 8 repos' footers, 10 repos' docs navs, and 6 repos' web navs. stegoframe has no docs layout at all; vant's docs exist but `vant-os` is not on the registry.
+- **Fix.** Links added per the repo's own pattern: the generated `npm_url` chain where the shell derives docs identity (coreforge, govstruct), a literal where the shell is the published coreforge tool (memstruct), and the plain footer/nav link elsewhere. gistory's docs-nav checker forbids external URLs by design, so its footer carries the link.
+- **Test.** An npm-parity test per repo (11 repos; the repo's own module flavor), wired into each battery. Proven to bite on coreforge.
+- **Ledger.** `mounts/npm.json` refreshed from the registry (5 rows had drifted); `--live` passes 12/12. stegoframe/vant-os remain unpublished (flagged, not faked).
+- **Flagged for the owner.** stegoframe and vant have nothing to link until they publish. vant's docs `Sites` group could carry an npm row once `vant-os` lands.
+- **Next.** TASK-2: the coreforge real lander (what it does, why it's useful, who needs it, what it works with).
+- **The coreforge lander (TASK-2).** Built the real marketing lander; the template keeps a neutral placeholder (HANDKEPT), so the dogfood's copy does not leak into stamped sites. Fixed a latent npm-token bug the work surfaced (`site.npm` -> `package__DOCS_BASEURL__`), with a biting test. 137/137, check + lint:docs green, 3/3 prerender.

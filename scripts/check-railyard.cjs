@@ -143,7 +143,12 @@ if (state && state.mounts && typeof state.mounts === 'object' && !Array.isArray(
 // payloads). It is OUTSIDE railyard's product scope - stones are vant's
 // output, not railyard prose - so the dash law does not police it. Its own
 // README is maintained by the carrying agent, not this battery.
-const OUT_OF_SCOPE = new Set(['horcrux'])
+//
+// models/ is the same ruling applied to the live brain: a vant brain is vant's
+// output, written by the agent that wakes in it, and its stock files carry
+// em dashes vant authored. Policing them would red the battery for a file
+// railyard does not own. The battery still polices every .md railyard authors.
+const OUT_OF_SCOPE = new Set(['horcrux', 'models'])
 function walk(dir) {
   const out = []
   for (const f of fs.readdirSync(dir, { withFileTypes: true })) {

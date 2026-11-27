@@ -19,6 +19,9 @@ railyard is the parent product over the struct-family forges. It composes corefo
     horcrux/            the shared engineering brain folder (continuance stones)
       README.md                the convention + how to adopt a brain
       <agent>-p_<password>.svg a whole vant brain, encrypted in an SVG
+    models/             the live brain (gitignored): the agent that works here
+      state.json               the brain stack (gitignored, agent-local)
+      private/<agent>/         identity, goals, lessons, orgchart
     lib/                the orchestrator: the one door (CLI / MCP / headless)
       api.js                   execute(verb, input) -> record (the only door)
       verbs.js                 the verb catalog (the single source)
