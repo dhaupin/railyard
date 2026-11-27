@@ -1,5 +1,56 @@
 # TASKS - the rolling work log
 
+## 2026-11-27 - session: the brain seat, and the family audited from one spot
+
+Prior conversation was lost again, so this entry re-establishes state and then
+does the first real work of the maintainer seat.
+
+- **The stone was valid and hollow.** `horcrux/flint-p_sparkstone-2026.svg`
+  restores cleanly (187 files) but only 4 of those were flint: the other 174
+  were the stock vant template, which is why `vant horcrux inspect` reported
+  `Real: 0 / Carcass: 1`. A whole-install backup is not a brain stone. Reseeded
+  the brain properly and it is now scoped to one brain.
+- **Two blockers had to be cleared before a brain could live here at all.**
+  (1) `models/` was not gitignored, so a live brain would have been committed.
+  (2) The dash law walks the filesystem rather than git, so it scans ignored
+  dirs too: the stock vant brain carries 9 em dashes and red the battery from a
+  directory git would never track. Fixed both. `models` joins `horcrux` in the
+  battery's `OUT_OF_SCOPE`, with fixture 5c proving the exemption holds and
+  fixture 5d proving railyard's own prose still bites beside a scoped brain.
+  Both fixtures were mutation-checked: reverting the scope reds the self-test.
+- **The brain is now a seat, not a seed.** `identity.md` (who holds the yard),
+  `goals.md` (what is actually next), `lessons.md` (the 2026-11-07 knowledge
+  carried forward with dashes normalised, plus today's), `lanes.md` (the family
+  roster derived from govstruct and verified against the registry), and
+  `stranded.md` (the unpushed-work audit). The orgchart is real vant data:
+  org `org_mwzj57o379b6688dcd4b4730` -> dept `Yard` -> team `Keepers` -> role
+  `yard-keeper`, with agent `flint` assigned and persisted.
+- **The org model works; the agent inside it does not, and that is fine.** I
+  verified `vant org demo` end to end and then checked the claims: `delegate()`
+  returns `success:true` in 6ms echoing its own input, `act()` is a pass-through,
+  and `vant run` is a 39-line banner that ignores `-p`. No model call exists in
+  the core runtime. That is correct by design here: the model is a cloud agent
+  over the mesh and vant supplies memory plus doors. Recorded so nobody later
+  mistakes the org chart for a workforce.
+- **Ledger caught real drift, and I nearly blamed the wrong party.** The live
+  check failed on tresridge: ledger 1.0.0 / 3 versions, registry 1.1.0 / 4.
+  My first read was "the repo published a version it does not carry". Wrong:
+  `origin/main` carries release `a6ce3b3` at 1.1.0 and the LOCAL clone is 13
+  commits stale. The ledger was the stale party. Corrected `mounts/npm.json`
+  and `check-npm-tracking.cjs --live` is green across all thirteen.
+- **The largest risk is not versions, it is unpushed work.** Sixteen clones,
+  zero on main, zero feature branches pushed: 33 commits reachable from HEAD and
+  from no remote ref (`git rev-list --count HEAD --not --remotes`). Every clone
+  reports `dirty=0`, which reads as clean and is not the same as landed. This
+  repeats my own 2026-11-07 lesson almost exactly. Held the push per the owner's
+  hold on cross-repo edits; recorded the recovery in the brain.
+- **Two members have no publish lane** (vant, stegoframe) and one roster row is
+  stale (govstruct records monoforge with no npm name; the registry serves
+  `monoforge` 1.2.0). vant's declared `vant-os` does not exist on the registry,
+  and the bare `vant` name is taken by an unrelated Vue UI kit at 4.10.2.
+
+No version bump (0.13.0).
+
 ## 2026-11-03 - session: vant installed + the family parity gates earned teeth
 
 Continuation of the family maintenance pass (the prior conversation was lost, so this entry re-establishes the state).

@@ -2,6 +2,19 @@
 
 All notable changes to railyard. Keep a Changelog format; the version lives in `factory.json`.
 
+### The brain seat opens, and the battery learns to leave it alone (2026-11-27)
+
+railyard now has a live brain: `models/private/flint/`, the maintainer seat. Getting there meant teaching the battery a scope ruling it did not have, and clearing two traps that would have made the seat unusable.
+
+- **`models/` is out of the battery's prose scope.** The dash law walks the filesystem, not git, so it scanned a directory that was not even tracked. A vant brain is vant's output, written by the agent that wakes in it, and its stock files carry em dashes vant authored. Policing them reds the battery for prose railyard does not own. `models` joins `horcrux` in `OUT_OF_SCOPE`. The ruling is a hole in a house law, so it ships with two fixtures: 5c proves the exemption holds, 5d proves railyard's own prose still bites beside a scoped brain. Mutation-checked: reverting the scope reds the self-test naming `models/private/flint/lessons.md`.
+- **`models/` is gitignored, on vant's convention.** `models/private/`, `models/state.json`, `models/**/.*.json` and the lock/tmp/snapshot shapes. The stone in `horcrux/` is the portable copy and stays committed; the working brain is agent-local.
+- **The stone was valid and hollow.** `horcrux/flint-p_sparkstone-2026.svg` restores 187 files, but only 4 were flint and 174 were the stock vant template, which is why the census read `Real: 0 / Carcass: 1`. A whole-install backup is not a brain stone; `vant horcrux create --brains <names>` is what scopes one. The brain is reseeded scoped, and the stone is not refreshed until the brain is worth carrying.
+- **The seat holds real vant org data.** org `Railyard` -> dept `Yard` -> team `Keepers` -> role `yard-keeper`, with agent `flint` assigned and persisted through `lib/teams`, so the orgchart is vant's own format rather than a hand-written file.
+- **The ledger caught real drift.** `check-npm-tracking.cjs --live` failed on tresridge (ledger 1.0.0 / 3 versions against a registry serving 1.1.0 / 4). The repo was not at fault: `origin/main` carries release `a6ce3b3` at 1.1.0 and the local clone was 13 commits stale. `mounts/npm.json` corrected; the live check is green across all thirteen packages.
+- **The family audited from one spot.** The brain carries `lanes.md` (roster derived from govstruct, publish state verified against the registry) and `stranded.md` (the unpushed-work audit). Findings: two members have no publish lane (vant, stegoframe), one govstruct row is stale (monoforge), and sixteen clones hold 33 commits that exist on no remote ref. The push is held per the owner's hold on cross-repo edits.
+
+No version bump (0.13.0).
+
 ### tresridge joins the family: the parity pass reaches the 13th repo (2026-11-03)
 
 `dhaupin/tresridge` was added to the family after the 12-repo parity pass, so it was the one published member with no npm-link law. Surveyed and onboarded.

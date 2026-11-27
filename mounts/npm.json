@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-11-14",
+  "updated": "2026-11-27",
   "registry": "https://registry.npmjs.org",
   "note": "The published-version view of the struct family: one row per package, the tree version beside the registry latest. This is the fleet's publish ledger (PRD section 8.6, G13) - railyard reads it, the forges own their cuts. Refresh with `node scripts/check-npm-tracking.cjs --live`; validate offline in CI.",
   "packages": {
@@ -115,9 +115,9 @@
     "tresridge": {
       "repo": "dhaupin/tresridge",
       "tier": "public",
-      "tree": "1.0.0",
-      "latest": "1.0.0",
-      "versions": 3,
+      "tree": "1.1.0",
+      "latest": "1.1.0",
+      "versions": 4,
       "published": "2026-11-27",
       "status": "published"
     }
