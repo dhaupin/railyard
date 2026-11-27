@@ -2,6 +2,25 @@
 
 All notable changes to railyard. Keep a Changelog format; the version lives in `factory.json`.
 
+### The stranded work lands on staging across the family (2026-11-27)
+
+The push held at the end of the audit session was released. All fifteen repos moved their stranded work into `staging` through a green PR, and the family is level again.
+
+- **15 branches pushed, 14 PRs opened, 15 PRs merged.** Work went `feat/npm-parity-links` -> `staging` everywhere, stegoframe from `fix/family-pin-advance` (its PR #11 was already open, so it was merged rather than duplicated). railyard's own work landed as #122.
+- **Every PR was green before merge, and every staging run after.** The test job passed on all fifteen heads, and the post-merge staging runs read `completed/success`. stegoframe is the one exception with no CI workflow at all, so its gate is the local battery alone; that gap is pre-existing and is now written down rather than assumed.
+- **Three tooling traps, plus one real bug.** A stale remote-tracking ref made three merges look force-pushed away (`git ls-remote` proved they were present); an unfetched commit made a merged tree look empty (`git cat-file -t` proved the object was absent, so the read was not evidence); and the check-runs API reported zero checks on a PR whose workflow run had completed with all fifteen job steps green. The rules that came out of them are in `labs/TASKS.md`.
+- **The one real bug the audit found: a duplicate ledger key.** The tresridge
+  merge kept both sides of one row in `mounts/npm.json`, the corrected
+  `1.1.0 / published` entry above and the stale `0.9.0 / held` entry below.
+  `JSON.parse` keeps the last, so the ledger silently read as held while the
+  registry serves 1.1.0, and no shape check could see it. The stale row is
+  deleted and `check-npm-tracking.cjs` now scans the raw text for repeated
+  package keys, with a fixture that is mutation-checked (removing the scan reds
+  it). `--live` is green across all 13 packages.
+- **Nothing promoted to `main`.** Every repo sits `staging` ahead of `main` by its merge commit(s), which is the intended shape after a feature merge. Promotion is a separate owner call.
+
+No version bump (0.13.0).
+
 ### The brain seat opens, and the battery learns to leave it alone (2026-11-27)
 
 railyard now has a live brain: `models/private/flint/`, the maintainer seat. Getting there meant teaching the battery a scope ruling it did not have, and clearing two traps that would have made the seat unusable.

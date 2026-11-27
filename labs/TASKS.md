@@ -1,5 +1,61 @@
 # TASKS - the rolling work log
 
+## 2026-11-27 (cont.) - session: the stranded work lands, and the family moves to staging
+
+The push held last session is released: the owner asked for the uncommitted work
+to be vetted and merged to `staging` across the family. All of it is landed and
+green. This entry records what shipped and, more usefully, the three places
+where the tooling lied about the state of the world.
+
+- **15 branches pushed, 14 PRs opened, 15 PRs merged.** Every repo's work went
+  `feat/npm-parity-links` -> `staging` (stegoframe from `fix/family-pin-advance`).
+  stegoframe already had PR #11 open for its branch, so it was merged rather
+  than re-opened. PR numbers: coreforge #80, crashtest #130, eyestruct #115,
+  freestruct #89, gamestruct #47, gistory #95, govstruct #84, memstruct #37,
+  monoforge #91, packstruct #118, poststruct #136, prestruct #144,
+  stegoframe #11, tresridge #44, railyard #122.
+- **Every PR was green before merge, and every staging run after.** The
+  `test` job passed on all 15 PR heads; the post-merge staging runs are
+  `completed/success` on all 15 (stegoframe has no CI workflow at all - it
+  publishes no test job, so its gate is the local battery only).
+- **Trap 1: a stale fetch ref reads as data loss.** Three merges (gistory,
+  packstruct, stegoframe) looked like they had been force-pushed away: the
+  merge SHA was unreachable from the local `origin/staging` ref. It was not
+  data loss. These clones use a custom refspec (`fetch -q origin +refs/heads/
+  staging:refs/remotes/origin/staging`), so `origin/*` is a snapshot taken by
+  the last fetch, not the live ref. `git ls-remote --heads origin` is the
+  receipt; it showed all three merge SHAs present. **Rule: verify remote state
+  with `ls-remote`, never with a local remote-tracking ref.**
+- **Trap 2: an absent object reads as an empty tree.** Asking for
+  `git ls-tree <sha>:.github/workflows/` on a commit not yet fetched printed
+  `(none)` and I nearly reported stegoframe's merge as empty. `git cat-file -t`
+  said `absent` - the command had nothing to read. **Rule: a `ls-tree`/`show`
+  result is only evidence after `cat-file -t` confirms the object exists.**
+- **Trap 3: check-runs API reports zero while CI is green.** railyard PR #122
+  showed `checks: none` and a `pending` combined status, yet the workflow run
+  for the exact head SHA `2fdea26` was `completed/success` with all 15 steps
+  of the `battery` job green. The check-runs endpoint simply did not surface
+  it. **Rule: confirm CI from `actions/runs?branch=<b>`, read the job steps,
+  and treat the check-runs endpoint as convenience, not truth.**
+- **Trap 4, and the one real bug: the merge produced a duplicate ledger key.**
+  The tresridge merge kept both sides of the same row in `mounts/npm.json`:
+  the corrected `1.1.0 / published` row above and the stale `0.9.0 / held` row
+  below. JSON keeps the last, so the ledger silently read as held while the
+  live registry serves 1.1.0. Nothing caught it: `JSON.parse` cannot see a
+  duplicate, so no shape check could. Deleted the stale row and closed the
+  hole in `check-npm-tracking.cjs` - it now scans the raw text for repeated
+  package keys - with two fixtures (a duplicate is refused; a unique-key
+  ledger still passes). Mutation-checked: removing the new scan reds exactly
+  that fixture and nothing else. `--live` is green across all 13 packages.
+  **Rule: a merge is not vetted until the merged files are parsed, not just
+  the branch diffed.**
+- **The staging flow is intact.** Every repo now sits `staging` ahead of `main`
+  by its merge commit(s), which is the intended shape: feature -> staging ->
+  promote PR -> main. The `staging-ff-sync` workflow keeps staging a
+  fast-forward mirror of main and self-heals it if deleted; it is fast-forward
+  only, so it could not have moved staging backwards. Nothing needs promoting
+  yet - promotion is a separate owner call.
+
 ## 2026-11-27 - session: the brain seat, and the family audited from one spot
 
 Prior conversation was lost again, so this entry re-establishes state and then
