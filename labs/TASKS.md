@@ -55,6 +55,28 @@ where the tooling lied about the state of the world.
   fast-forward mirror of main and self-heals it if deleted; it is fast-forward
   only, so it could not have moved staging backwards. Nothing needs promoting
   yet - promotion is a separate owner call.
+- **The roster was audited against the registry, and two entries rot.** govstruct
+  is the authority for roles, so `lanes.md` was re-derived from
+  `origin/staging:registry.json` rather than from memory. Two findings:
+  (1) tresridge is an **arm** in the registry, not a product; it refuses bad
+  relations at author time, which is exactly what an arm does, and the earlier
+  "no govstruct entry, deliberately" note was superseded when the row landed.
+  (2) govstruct's `pending` notes are stale in a way nothing catches: coreforge
+  and tresridge both still say "npm name declared but not yet published" while
+  the registry serves 1.0.0 and 1.1.0. Nothing in govstruct reads `pending`, so
+  the notes rot silently. That is a govstruct fix (house rule 1), filed as a
+  goal, not patched here.
+- **The survey itself.** Twenty-six registry members, thirteen published
+  packages, all thirteen live-verified. Sixteen local clones; fifteen are now
+  level on `staging` and vant is untouched under the owner's hold. The
+  components railyard dispatches read as follows, in each repo's own words:
+  prestruct prerenders before the build, freestruct injects after an SSG,
+  poststruct audits the baked artifact, packstruct owns the pack contract that
+  crashtest and poststruct consume, eyestruct gates appearance the way crashtest
+  gates attackability, tresridge lints declared edges, memstruct freezes the
+  memory interchange, gamestruct gives one semantic tree two lanes, gistory
+  syncs prompts E2EE, monoforge stamps repos, coreforge ships the site rig.
+  railyard composes the two forges and holds the mounts; it owns no flow.
 
 ## 2026-11-27 - session: the brain seat, and the family audited from one spot
 
