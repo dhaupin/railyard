@@ -1,5 +1,18 @@
 # TASKS - the rolling work log
 
+## 2026-11-03 - session: vant installed + the family parity gates earned teeth
+
+Continuation of the family maintenance pass (the prior conversation was lost, so this entry re-establishes the state).
+
+- **vant installed.** npm `vant-os` is 404, so it installed from the local clone (`npm link`, linked into `~/.npm-global` because `/usr/local/lib/node_modules` is root-owned). PATH persisted via `~/.profile` and `~/.bashrc`. Found a real bug on the way: `package.json` declares two bins but only `bin/vant.js` carried the shebang, so the declared `mcp` bin was unrunnable for every consumer (`syntax error near unexpected token '('`). One line, matching `vant.js`. Verified: `mcp` registers 347 tools on `127.0.0.1:3457`. Committed in vant.
+- **The parity survey found the gates were not biting.** All 13 published repos carry an npm-parity test and all are wired into their test scripts, which is why the earlier pass looked complete. But the shape was `hits.length > 0` over a list of candidate surfaces, so a link deleted from one surface stayed green as long as another still had it. Measured, not assumed: deleting the npm link from crashtest's `docs/_layouts/default.html` and rerunning its gate gave 3 pass, 0 fail.
+- **Rewritten as a predicate over an explicit REQUIRED list** in 10 repos (crashtest, eyestruct, freestruct, gistory, govstruct, memstruct, monoforge, packstruct, poststruct, prestruct). Each named surface is checked alone, and all three lawful link shapes resolve to their real source of truth: the literal URL, `{{ site.npm_url }}` against `docs/_config.yml`, and `{{ site.title }}` against the docs title. A templated link is accepted only while the value it interpolates names the package, which is what catches the gistory case (`gistory-sync` package, `gistory` docs title). Two mutation tests prove the bite.
+- **Per-repo dialects respected, not steamrolled.** CommonJS repos keep `.cjs`/`.test.js`, prestruct got a vitest-dialect gate because it runs vitest and a `node:test` file would never execute there.
+- **Verified both ways in every repo:** clean tree green, and the same deleted-link fixture red (2 fails). Full batteries green after the change: crashtest 512, govstruct 287, eyestruct 234, prestruct 396 (23 files), gistory 68, packstruct 60+, memstruct 51+, monoforge, freestruct, poststruct all 0 fail.
+- **Left alone, with reasons.** coreforge already asserts the full authored-once -> sync -> render chain and provably bites (footer var removed: 1 fail). tresridge's gate is bespoke and documents that coreforge 1.0.0 does not fan `npm_url`, so its header builds the URL from the docs title; it bites too. stegoframe and vant are unpublished (404), so a parity gate would advertise a package that does not exist.
+
+State: all 15 repos clean. No version bumps, no pushes.
+
 ## 2026-11-03 - session: tresridge onboarded (the 13th repo)
 
 Owner added `dhaupin/tresridge` to the family after the 12-repo parity pass. Cloned, surveyed, and brought to parity.
