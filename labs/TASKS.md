@@ -2,10 +2,17 @@
 
 ## 2026-11-29 (cont.) - session: the PR queue drained, and four ways the forge lied
 
-The 54 open PRs across the family are resolved: 2 human PRs vetted and merged,
-**28 dependabot PRs merged**, 18 majors and 6 genuinely-red bumps left open with
-their reasons recorded. `staging` is green on all 15 repos. Three of the four
-traps below were tooling reporting a state the world did not have.
+The open PR queue is drained. **40 PRs merged** in this session - 2 human PRs
+vetted and merged, **38 dependabot** - leaving **25 open**, every one of them
+accounted for: 18 majors deferred as owner calls, 6 safe bumps held back because
+they are genuinely red, and 1 workflow-only bump (coreforge#73) held back because
+it is red too. `staging` is green on all 15 repos. Three of the four traps below
+were tooling reporting a state the world did not have.
+
+Counts come from the API, not from my own arithmetic: `merged_at` between
+21:19 and 22:25, filtered by author. An earlier draft of this entry said "28
+dependabot" - that was a guess, and it was wrong. It is recorded here because the
+first number I wrote down was the one I had not checked.
 
 - **The two human PRs, both read before merge.** prestruct #143 adds a `<main>`
   landmark to the generated 404 (mutation-tested: `<main>`->`<div>` re-reds it;
@@ -67,6 +74,52 @@ traps below were tooling reporting a state the world did not have.
   sweep because it held 0 commits ahead of `staging` - which proves the guard was
   wrong: commit-containment says nothing about whether a branch is someone's live
   working branch. Non-dependabot branches should not have been candidates at all.
+
+### The survey: what railyard is holding, and the gaps in its own truth
+
+Asked to read the family cold, so this is the map as the repos describe
+themselves, not as memory has it.
+
+**The five arms.** govstruct (govern: one member manifest, one doctor over suite
+truth), packstruct (spec: the `/packs` manifest, frozen at v1), crashtest
+(attack: in-process adversarial QA), eyestruct (watch: deterministic capture and
+diff), poststruct (audit: walks baked HTML). **The two forges.** monoforge (stamps
+a fleet repo from proven template blocks) and coreforge (the landing + docs shell,
+`site.config.js` is the one file a rebrand edits). **The composer.** railyard.
+
+**The standards and the rest.** memstruct (memory record + merge contract, frozen
+v1), tresridge (the `.tres` edge grammar, owner synmergia), gamestruct (the lane
+bridge: one semantic tree serving assistive tech and agents), prestruct (AI-first
+SEO prerender for Vite+React), freestruct (framework-agnostic post-build SEO for
+static docs), gistory (E2EE multi-device prompt sync), stegoframe
+(identity-agnostic steganographic transport), vant (the memory-first agent OS).
+
+**Gap 1: `mounts/state.json` registers 3 of 15.** Only monoforge, coreforge and
+tresridge are mounts. That is consistent with the PRD calling `mounts/` a
+proto-spec, but it means railyard cannot currently route to prestruct, crashtest,
+eyestruct, poststruct, govstruct, packstruct, memstruct, gamestruct, gistory,
+freestruct, stegoframe or vant - the twelve the arms and standards depend on.
+
+**Gap 2: the PRD's status line claims a version the code does not have.** Line 3
+of `labs/prd-railyard.md` says "`factory.json` carries the identity; version
+0.9.0" while `factory.json` says **0.13.0**. The battery passes because it checks
+`factory.json` against the CHANGELOG heading, and the PRD's version is prose
+inside a sentence rather than a heading it parses. This is exactly the class of
+drift the battery exists to catch and currently does not - worth a rule before
+the next release touches either file.
+
+**Gap 3: one human PR in the queue was not mine.** packstruct#121 (20:16, the
+lint probe cwd fix) merged before this session began, from the prior session's
+work. The 2026-11-27 block claims "Battery green: 63 pass / 0 fail (was 60)" for
+packstruct - I did not re-run packstruct's suite, so treat that number as the
+prior session's claim, not a verified one. The other two human PRs (prestruct
+#143, gistory #87) I read and merged myself.
+
+**One thing that held up.** railyard's own battery is honest: `check-railyard.cjs`
+passes and `check-railyard.test.cjs` proves it bites - whole tree PASS, and
+refusals for missing key, non-kebab, bad tier, missing boot README, rename split,
+em dash, version drift, non-kebab mount name, with horcrux + models correctly
+out of scope. The validator is not the weak point; its *coverage* is.
 
 ## 2026-11-27 (cont.) - session: the stranded work lands, and the family moves to staging
 
