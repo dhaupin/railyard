@@ -2,6 +2,19 @@
 
 All notable changes to railyard. Keep a Changelog format; the version lives in `factory.json`.
 
+### The packstruct walk: ledger closed, two PRs vetted, three defects found (2026-11-29)
+
+The repo sweep starts at packstruct. The ledger drift is fixed; everything else is triage with receipts, and three findings want a decision before they can close.
+
+- **The tresridge row is true again.** `mounts/npm.json` recorded 1.1.0 / 4 versions / 2026-11-27 against a registry serving 1.2.0 / 5 / 2026-11-29. Corrected; `check-npm-tracking.cjs --live` went from 3 issues to PASS 13/13, and the offline CI validate still passes.
+- **Both dependabot PRs are vetted and left open.** #117 (npm minor/patch) and #115 (github-actions: checkout v4->v7.0.1, setup-node v4->v7.1.0) are based on current `main` and green on the full battery. The two v7 majors looked risky and are not: no workflow uses `pull_request_target`/`workflow_run` (checkout v7's only breaking change), and `publish.yml` authenticates by OIDC with no `NPM_TOKEN`, so setup-node v7 dropping the dummy `NODE_AUTH_TOKEN` export is a no-op.
+- **A family-wide dependabot bug.** All 14 configs say "majors come alone" in their header and then group `github-actions` with no `update-types` filter. #115 is the bug in the wild: three majors in one PR. The npm group in the same files gets it right. Needs one shape decided once and propagated.
+- **`lint --deep` is cwd-dependent.** The entry probe inherits the caller's cwd, so six vant packs that call `resolve('lib/...')` at module scope false-fail when linted from another repo (`entry-import` on `lib/traveler.js`), and pass from their own tree. No other host trips it.
+- **The showcase counts drift with no guard.** `web/src/hosts.js` claims 9 hosts / 69 packs; measured, poststruct is 13 (total 70), and tresridge and gamestruct ship `packs/` dirs the page's own comment promises to list but does not.
+- **Issues #84 and #71 are already satisfied** (memstruct + `profiles/memory.md`; crashtest's two-directional `env.routes` dogfood test naming #71). Both stay open with the evidence recorded - closing is the owner's call.
+
+No version bump (0.13.0).
+
 ### The stranded work lands on staging across the family (2026-11-27)
 
 The push held at the end of the audit session was released. All fifteen repos moved their stranded work into `staging` through a green PR, and the family is level again.
