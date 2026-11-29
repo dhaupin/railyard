@@ -1,5 +1,156 @@
 # TASKS - the rolling work log
 
+## 2026-11-29 (cont.) - session: packstruct 1.1.3 cut and published, and the family follows it
+
+The cut approved last session is done end to end: **1.1.3 is on npm, tagged, and
+released**, and **ten family consumers now pin it**. crashtest's SPEC drift is
+closed by a re-transcription rather than a version bump, because that pin is a
+byte contract.
+
+### The cut
+
+PR #122 (`release/v1.1.3` -> `staging`, 1626172) merged as 3c78f94. Promotion PR
+#123 (`staging` -> `main`) merged as **32ece32**, and `v1.1.3` is tagged on that
+merge commit - the same shape as v1.1.2 on 0263760, and as v1.1.0 on 5e47312.
+
+The publish ladder ran all three legs green: `publish` (OIDC trusted publishing,
+tag == packaged version gate), `release` (notes extracted from the changelog,
+refuses empty; GH release cut; served tarball attached), `verify` (post-publish
+trust ladder). npm serves **1.1.3**; the release asset is 38591 bytes, identical
+to a direct `npm pack` of the published version.
+
+### Trap 5: a silent fetch lied about the merge
+
+After PR #122 merged I fetched, read `origin/staging`, and saw the pre-merge
+head. The merge commit `3c78f94` did not exist locally. `git ls-remote` - which
+asks the server directly - returned `3c78f94` for `refs/heads/staging`, so the
+remote was right and my local ref was stale. `git fetch origin` had returned
+success without moving it. `git fetch origin +refs/heads/staging:refs/remotes/origin/staging`
+fixed it.
+
+This is the fifth variant of the same class this family has logged: **tooling
+reporting a state the world does not have**. The rule that caught it is the one
+already written down - verify against the authority (the API, `ls-remote`), not
+against the cached local view. A fetch that exits 0 is not a fetch that
+transferred.
+
+**It bit a second time in the same session, on the closing sweep.** After all
+ten PRs merged I re-read each repo's `origin/staging` and saw gistory at `1.1.2`
+and vant at `^1.1.2` - both already merged. The local refs were stale again. The
+API, asked directly, showed all ten correct. Same cause, same fix. Recorded
+because the trap firing twice is the useful fact: one green sweep is not
+evidence the local mirror is honest, and the second check has to go to the
+authority too.
+
+### crashtest: the pin is a byte contract, so this is a re-transcription
+
+crashtest pinned packstruct **1.1.0**, and its transcript
+`labs/packstruct-backfill/SPEC-v1.md` had drifted from the shipped SPEC.
+Dependabot had already proposed 1.1.2 with the transcript untouched; the lane
+correctly refused, because it cannot know the contract exists.
+
+Re-transcribed byte-exact from the published package at the v1.1.3 release
+commit 32ece32 (was 5e47312 at v1.1.0). The delta is **spec-only**: the v1.2.0
+`memory` and `sync` profile rows, and the v1.3.0 `requires` key plus the
+skip-before-import relevance norm. The linter changes in 1.1.1 through 1.1.3
+(the deep-probe host root, the npm parity gate) move no spec text.
+
+**No matrix row moved, and that was checked rather than assumed.** All ten
+`specKey`s were resolved mechanically against the new SPEC before the pin was
+touched; every one stays `§2/...` and still matches verbatim. Provenance SHA,
+the backfill README, the top README pin line, the CI comment, and the pin test's
+SHA assert all moved in the same commit, per the folder's own rule 2.
+
+Receipts: `verify-spec` byte-equal; backfill pin tests 8/8; suite **519 tests,
+512 pass, 0 fail**; `lint packs` 9 clean; `lint --deep` 9 modules / 47 ids clean.
+
+### The ten consumers, and the two that were not just a version bump
+
+Every repo on an exact packstruct pin moved to 1.1.3 and merged to `staging`:
+prestruct #148, eyestruct #118, poststruct #139, govstruct #87, gistory #98,
+gamestruct #50, tresridge #46, monoforge #94, vant #406, crashtest #133. All ten
+PRs were green on their own gates before merge.
+
+Two had real semantic drift, and neither was a number to bump:
+
+- **monoforge** pinned the literal string `9/9 case(s) honored`. The conformance
+  corpus grew to **10** with the v1.3.0 `requires-claims` row, so an additive
+  upstream case redded the repo even though its loader honors everything. The
+  old assertion conflated "the corpus has nine cases" (a fact about packstruct)
+  with "this loader honors every case" (the claim the repo makes). It now
+  asserts `N/N`. Regression teeth intact; growth no longer reds it.
+
+- **vant** carried a **second, floating pin**: `scripts/audit-packs-gate.js`
+  ran `npx packstruct@1.1.0`, a hardcoded version *and* a live registry fetch,
+  independent of the devDependency. The gate could therefore audit against a
+  different engine than the lint lane used. It now runs `1.1.3`, and
+  `expectedCaseCount` moved 9 to 10. At 1.1.3 the run is **7/10** with the same
+  three pinned findings (`description`, `name-dir-match`, `version`); the new
+  `requires-claims` case passes. **No allowlist row was added, widened, or
+  deleted** - those are open crashtest engine gaps, and the gate's own law is to
+  delete a row on the pass that closes it.
+
+vant's devDependency stays a **caret** (`^1.1.3`), as it was (`^1.1.2`). The
+family convention is an exact pin, but vant chose otherwise, and a dependency
+bump is not the place to silently tighten someone's policy.
+
+### Pre-existing red, read to the bottom and filed
+
+`vant` `npm run check:battery` fails `FAIL A: contract table` in
+`tests/ci-crashtest-gate.js` at 429 passed / 1 failed. Not from this work: the
+identical failure with identical counts reproduces on clean `origin/staging`.
+
+Reading it properly rather than parking it: the failing row is
+**`traveler-scope-escrow-durability`**, deterministic across 3/3 runs. The
+discriminating fact is that it **passes when its pack runs alone**
+(`scripts/crashtest-run.js --pack=vant-carriers`) and fails inside the full
+suite, so the escrow lane is sound in isolation and the suite perturbs it. The
+consumer resolves approvals through a fresh instance that hydrates from
+`models/private/<currentBrain>/orgchart/escrow.json`, and that path is recomputed
+per call from `stateStore.currentBrain()` while the suite `chdir`s into a sandbox
+and at least one row calls `brain.switchBrain('vant','private')`. A writer and a
+consumer straddling that switch see different files, which is exactly the
+`reason: not_found` observed. Not proved - two mechanisms fit, and the issue says
+so rather than picking one.
+
+Two more findings came out of the same read, and the second one generalises:
+
+- **`lib/brain.js:2489` calls `_getMemory()`, which does not exist in that
+  module.** It is private to `lib/context.js:175` and `brain.js` never imports
+  it, so the evolution-session memory write throws `ReferenceError` on every
+  call and a `catch` downgrades it to a console line. It fired **63 times** under
+  `--pack=vant-brain` and **0 times** in the full suite, because those rows never
+  drive that path in-process. A green suite over provably dead code.
+
+- **"Clean run" is not quiet.** A passing suite emits ~8.8k warnings, including
+  `[config] Sandbox not configured; allowing by default` - a security-shaped
+  subsystem reporting *fail-open* and failing nothing - and the ephemeral
+  signing-key warning, which is correct and important and buried in rate-limit
+  spam. The gate only inspects output when a phase **fails**, so a new warning
+  class can appear forever unseen. The `_getMemory` case is that shape exactly:
+  a real defect that reports as a warning on a passing run.
+
+**The generalisable rule, and it is the same one this log keeps re-learning:
+a green run is not a clean run.** Every lane in the family checks exit codes. A
+lane that never asserts on its own *noise* cannot tell "nothing happened" from
+"something failed quietly." The proposal in the issue is a warning census
+modelled on the `ALLOWED_VIOLATIONS` allowlist vant already uses for
+conformance: count warning classes, compare to a committed table, fail on a new
+class or count drift, fail outright on `[ERROR]`, and delete a row when its
+upstream fix lands rather than widening it. That shape is worth considering for
+every battery in the family, not just vant's.
+
+Filed as **vant#410** with receipts for all three.
+
+### What is still open
+
+- vant#410 - the three findings above.
+- The 25 open PRs from last session (18 majors deferred as owner calls, 6 safe
+  but red, 1 workflow-only red) are untouched by this session.
+- The family survey requested at the start of this session - reading all 15
+  repos plus railyard - was done incidentally while locating consumers, not as
+  a documented audit. If a written survey is wanted, it is still owed.
+
 ## 2026-11-29 (cont.) - session: the PR queue drained, and four ways the forge lied
 
 The open PR queue is drained. **40 PRs merged** in this session - 2 human PRs
