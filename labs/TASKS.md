@@ -1,5 +1,73 @@
 # TASKS - the rolling work log
 
+## 2026-11-29 (cont.) - session: the PR queue drained, and four ways the forge lied
+
+The 54 open PRs across the family are resolved: 2 human PRs vetted and merged,
+**28 dependabot PRs merged**, 18 majors and 6 genuinely-red bumps left open with
+their reasons recorded. `staging` is green on all 15 repos. Three of the four
+traps below were tooling reporting a state the world did not have.
+
+- **The two human PRs, both read before merge.** prestruct #143 adds a `<main>`
+  landmark to the generated 404 (mutation-tested: `<main>`->`<div>` re-reds it;
+  391/391 across 22 files). gistory #87 adds SiteNav plus a phone burger
+  (typecheck/eslint/vitest/build green). #87's UI suite is 22/23, but the one
+  failure is a pre-existing React #418 on `staging` - and `staging` baseline
+  fails **8** UI checks on its own, so the suite was already red. CI never saw
+  either: `ci.yml` lines 9-11 exclude the browser suites on purpose.
+
+- **Trap 1: a green check is not a current check.** Retargeting a PR from `main`
+  to `staging` fires `edited`, which does **not** re-run CI. Every "green" run I
+  first read was earned against `main` on a Nov 13/21/23 SHA. Retargeting 16 PRs
+  and merging on that signal would have shipped unverified. The check-runs API
+  also returns *historical* runs on the same SHA, so "latest conclusion" silently
+  means "oldest run I happened to see" - the fix is newest-run-per-check-name,
+  compared against a timestamp cutoff.
+
+- **Trap 2: `PUT /pulls/{n}/update-branch` returns 202 and does nothing.** All 12
+  calls came back "Updating pull request branch" with the head SHA unchanged
+  afterwards. Nothing was updated. The reliable move is a local
+  `merge origin/staging` + push to the dependabot ref.
+
+- **Trap 3: close/reopen to force CI makes dependabot close the PR.** Reopening
+  fires `reopened` and re-runs checks - but it also makes dependabot re-evaluate,
+  and it then closes the PR as "updatable in another way". All 11 closed this
+  way. `PATCH {state:"open"}` reopens them with their commits intact, and the
+  bumps did **not** land on `staging` in the meantime (verified: gistory still
+  held eyestruct 1.1.0 after the closure). Recovered by reopening, letting CI run
+  on the staging-merged head, then merging.
+
+- **Trap 4: "not mergeable" was a stale mergeability computation, not a
+  conflict.** `mergeable_state` sat at `unknown` for 10+ minutes across 11 PRs.
+  A local `git merge-tree` dry run against `staging` showed **0 conflict hunks**
+  for all 11. The block was the "require branches up to date" rule, not content.
+  When the state is `unknown`, attempt the merge - the server is authoritative.
+
+- **Lockfile conflicts need dependabot, not me.** After the first batch landed,
+  11 later PRs genuinely conflicted (lockfiles only). `@dependabot rebase`
+  regenerated all 11 clean. Hand-resolving a lockfile is inventing a resolution
+  where a generator exists.
+
+- **Six bumps stay open because they are genuinely red**, not stale:
+  prestruct #137 bumps crashtest to 1.4.0 but `tests/qc.test.mjs` pins the devDep
+  to `labs/run-meta.json.crashtestVersion` (1.3.0) - the repo ships
+  `npm run crashtest:bump` for exactly this, so the fix is a ledger regen, not a
+  test edit. crashtest #127 fails because packstruct's `SPEC.md` SHA moved
+  meaning ("re-transcribe + bump the pin + re-derive the moved specKeys in the
+  SAME review"). monoforge #89 and coreforge #74 trip family contract gates
+  (spec harness 9/9; birth-gate / sync:check / template:check). vant #390 and
+  #389 fail `livefire-stress.test.js` gate A. `staging` is green on every one of
+  these repos, so each failure is bump-induced, and each needs a real fix.
+
+- **18 majors are untouched on purpose.** eslint 9->10, express 4->5,
+  react-router-dom 6->7, vite 6->8, react 18->19, typescript 5->7, js-yaml 4->5,
+  and the internal `coreforge`/`memstruct` 0.x->1.0 pins. These are owner calls,
+  not dependabot's.
+
+- **vant `axolotl` restored** at `edfe6641`. It was deleted by the family-wide
+  sweep because it held 0 commits ahead of `staging` - which proves the guard was
+  wrong: commit-containment says nothing about whether a branch is someone's live
+  working branch. Non-dependabot branches should not have been candidates at all.
+
 ## 2026-11-27 (cont.) - session: the stranded work lands, and the family moves to staging
 
 The push held last session is released: the owner asked for the uncommitted work
