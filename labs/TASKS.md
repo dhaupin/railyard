@@ -1219,3 +1219,69 @@ Owner asked for a look over every component before the railyard work starts. Rea
 **Staging is ahead of main in 13 of 15 repos** - the intended shape after a feature merge, and the ff-sync keeps them one-directional. tresridge and vant are level. Nothing here is broken; promotion to `main` is an owner call, as recorded on 2026-11-27.
 
 **Two caveats for the next session.** The local clones under `workspace/family/` sit on stale feature branches (`feat/npm-parity-links`, last commit 2026-11-27) and several have a narrowed fetch refspec (`+refs/heads/main:...` only), so `origin/staging` and other branches read stale until an explicit `+refs/heads/*` fetch. Both traps produced wrong answers in this session before `git ls-remote` caught them. Read remote truth from `ls-remote` or a full-refspec fetch, never from a cached remote-tracking ref.
+
+### 2026-11-30 - the family sweep, closed out (PRs, issues, branches, the `--deep` fix)
+
+Owner asked for five things in one pass: merge the open PRs to `staging`, close solved
+issues, report the family-wide dependabot bug on every repo, fix the `--deep` cwd
+defect, and delete the old working branches leaving only `main` and `staging`. Done
+in that order, each with a receipt.
+
+**PRs to `staging`.** packstruct #117 (npm minor/patch) and #115 (github-actions) were
+retargeted from `main` and merged (`b6c647d`, `2a4adfc`). #121 (the `--deep` fix, below)
+merged as `fb930cb` after its own CI went green. All three are merge commits, matching
+the eyestruct precedent. `origin/staging` for packstruct is now `fb930cb`.
+
+**Issues closed.** packstruct #84 (the memory-profile docket row) - resolved by its own
+thread: `memstruct` exists as the neutral standard and PR #87 shipped the `memory` /
+`sync` binding into SPEC v1.2.0. packstruct #71 (`env` / `armedByKey` undogfooded) -
+both halves landed: `conformance/cases/env-claims/` declares all four binding classes,
+and crashtest's shipped `crashtest-site` pack exercises `env.routes`, held by two tests
+(one asserts the claims resolve against the real run root, the other that a run root
+missing routes surfaces exactly those unmet claims). Both closed with evidence
+comments, not assertions.
+
+**The dependabot bug, filed on all 15.** The `github-actions` group carries
+`patterns: ["*"]` with **no `update-types`**, so it matches majors - while the config's
+own header promises "majors come alone". The npm group above it does filter correctly.
+Receipt: packstruct #115 bundled `actions/checkout` 4->7.0.1 and `actions/setup-node`
+4->7.1.0 in one PR. Filed as: prestruct #145, freestruct #90, packstruct #119,
+crashtest #131, eyestruct #116, poststruct #137, govstruct #85, monoforge #92,
+gistory #96, memstruct #38, gamestruct #48, coreforge #81, tresridge #45,
+stegoframe #12, vant #404. Each asks for a decision (filter majors out of the group, or
+fix the header comment) before I propagate a patch - the shape is the owner's call.
+
+**The `--deep` cwd defect, fixed.** packstruct #120, PR #121. `childProbe` spawned its
+child with no `cwd`, so it inherited the linter's; six vant packs call
+`resolve('lib/...')` at module scope, so the same tree reported
+`VIOLATION ... Cannot find module '<packstruct>/lib/traveler.js'` from packstruct's cwd
+and `24 packs, 333 ids, clean` from vant's. A cross-repo census that lies is the one
+thing this linter cannot do. The probe now runs in the host root
+(`dirname(resolve(dir))`, the root `resolvePacksRoot` already discovers), threaded to
+both probe call sites including `--against`. `test/deep-probe-cwd.test.mjs` holds it:
+three real-tree cases, no mocks, and mutation-checked - dropping the `cwd` argument
+re-reds the first case with the original symptom verbatim. Battery green: 63 pass /
+0 fail (was 60), full `npm run check` clean.
+
+**Branches: 140 retired, 111 actually deleted.** Every candidate had to pass three
+guards before the delete call: not `main`/`staging`, not the head of an open PR
+(deleting one closes its PR), and `0` commits ahead of `staging` (nothing unique to
+lose). 140 passed; 111 deleted; the other 29 came back `Reference does not exist` -
+stale local tracking refs for branches already gone remotely. A restore manifest with
+every deleted branch's SHA is at `/tmp/retire-manifest.json` (session-local; re-derive
+from `staging` history if it is ever needed). `packstruct`, `tresridge` and `stegoframe`
+now carry only `main` and `staging`.
+
+**What was deliberately kept, and why.** 54 open PRs and their branches (unchanged by
+the sweep - verified after, no PR was closed). vant's
+`legacy/main-pre-multi-brain-2026-10-05` anchor: it holds 0 unique commits, but the
+name says it is a deliberate historical marker, so it is the owner's call, not mine.
+Seven branches that hold real unmerged work: vant `chore/staging-ff-sync` (3),
+`chore/crashtest-1.4-shard-356`, `chore/eyestruct-1.3.2-271`, `release/v0.8.4` (2);
+gamestruct `docs/v1.5.1-post-release`, `fix/version-truth-release-posts`; gistory
+`feat/lander-mobile-nav`. Each differs from `staging` by content, not just by commit,
+so none is safe to assume merged. They need a read, not a delete.
+
+**Rule 11 earned its keep again.** The `freestruct` dependabot config looked absent
+locally; it is present on `origin/main`. A stale checkout would have produced a
+15th-repo false negative in the bug report.
