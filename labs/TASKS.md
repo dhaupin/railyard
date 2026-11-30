@@ -1557,3 +1557,48 @@ so none is safe to assume merged. They need a read, not a delete.
 **Rule 11 earned its keep again.** The `freestruct` dependabot config looked absent
 locally; it is present on `origin/main`. A stale checkout would have produced a
 15th-repo false negative in the bug report.
+
+## 2026-11-30 - the family-wide dependabot filter, propagated (13 repos)
+
+**The bug the CHANGELOG named, closed.** The 2026-11-29 sweep found that all 14
+dependabot configs say "majors come alone" in their header and then group
+`github-actions` with no `update-types` filter. prestruct and freestruct were fixed
+in the prior session; this pass closed the remaining 13.
+
+**Receipts.** A real YAML parse (`js-yaml`, not a string grep) over every config:
+before, 2/15 carried `update-types: [minor, patch]`; after, **15/15**. The npm groups
+in the same files were already correct and were left untouched (re-verified: no
+`npm-minor-patch` group lost its filter). One shape, applied once:
+
+    update-types:
+      - minor
+      - patch
+
+**A grep nearly lied to me.** My first detector used a 300-character window after
+`groups:` and reported prestruct as MISSING - a false negative, because the comment
+block pushed `update-types` past the window. Re-run through a parser, prestruct read
+correct and the true gap was 13. The lesson is the family's own: parse the artifact,
+do not pattern-match near it.
+
+**coreforge earned its template gate.** Editing `.github/dependabot.yml` made
+`npm run check` fail with `template:check: FAIL (1 drifted file(s))` - the same file
+under `templates/site/` had to move with it. `npm run template` rewrote 43 files and
+the diff was exactly the two dependabot files, 6 lines each. A guard that bites on a
+6-line change is working.
+
+**Branch hygiene caught two stale lanes.** Nine of the ten `chore/packstruct-1.1.3`
+rollout branches were already merged into `staging`; committing on them would have
+put the fix on a dead branch. All work moved to `staging` first, then committed.
+gistory was the exception: its `chore/packstruct-1.1.3` held an **unpushed** pin bump
+to packstruct 1.1.3 (the deep-probe fix), which I cherry-picked onto `staging` before
+the dependabot commit, so the pin and the filter land together.
+
+**Gates.** packstruct, crashtest, eyestruct, poststruct, govstruct, monoforge,
+memstruct, gamestruct, coreforge, tresridge, vant: `npm run check` PASS. gistory:
+`lint` + `test` PASS. stegoframe: `npm test` PASS (43, 0 fail; it has no `check`
+script). No repo was left dirty.
+
+**One correction to the ledger, found on the way in.** `mounts/npm.json` still said
+packstruct 1.1.2 / 6 versions / 2026-11-13 while the registry serves 1.1.3 / 7 /
+2026-11-29. `check-npm-tracking.cjs --live` reported exactly 3 issues, all packstruct.
+Corrected; now PASS 13/13 live and offline.

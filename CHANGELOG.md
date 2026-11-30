@@ -2,6 +2,17 @@
 
 All notable changes to railyard. Keep a Changelog format; the version lives in `factory.json`.
 
+### The dependabot filter reaches the whole family (2026-11-30)
+
+The bug the previous sweep named and left open - "all 14 configs say majors come alone, then group `github-actions` with no `update-types`" - is closed. prestruct and freestruct were fixed then; the remaining 13 are fixed now, so **15/15** configs carry the filter. Verified by parsing each file with `js-yaml` rather than grepping near it, after a first grep gave a false negative on prestruct. The npm groups in the same files were already correct and untouched.
+
+- **coreforge's template gate bit.** Editing the root `.github/dependabot.yml` made `template:check` fail on the copy under `templates/site/`. `npm run template` rewrote 43 files; the diff was exactly those two dependabot files. The gate did its job.
+- **Branch hygiene first.** Nine of the ten `chore/packstruct-1.1.3` rollout branches were already merged into `staging`; the fix was moved to `staging` before committing so it did not land on a dead lane. gistory's chore branch held an unpushed packstruct 1.1.3 pin, cherry-picked onto `staging` so pin and filter land together.
+- **The ledger drifted again.** `mounts/npm.json` said packstruct 1.1.2 / 6 versions / 2026-11-13 against a registry serving 1.1.3 / 7 / 2026-11-29. `check-npm-tracking.cjs --live` reported exactly 3 issues, all packstruct; corrected, now PASS 13/13 live and offline.
+- **Gates.** Every touched repo's own gate was run and passes: `npm run check` on packstruct, crashtest, eyestruct, poststruct, govstruct, monoforge, memstruct, gamestruct, coreforge, tresridge, vant; `lint` + `test` on gistory; `npm test` on stegoframe (no `check` script). No repo left dirty.
+
+No version bump (0.13.0).
+
 ### The packstruct walk: ledger closed, two PRs vetted, three defects found (2026-11-29)
 
 The repo sweep starts at packstruct. The ledger drift is fixed; everything else is triage with receipts, and three findings want a decision before they can close.
