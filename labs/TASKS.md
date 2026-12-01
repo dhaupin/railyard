@@ -1639,3 +1639,24 @@ Two jobs in one pass: finish the prestruct/freestruct dependabot queue, then re-
 **Batteries.** prestruct `npm run gate` 413/413 (23 files), lint 0 errors. freestruct `npm test` 225/225 across its five `node --test` suites; `lint:pins` and `lint:prestruct-pins` PASS. railyard `check-railyard.cjs` PASS and all four validator self-tests (`check-railyard`, `check-action-pins`, `check-dependabot`, `check-npm-tracking`) PASS.
 
 **A gap in the pin guard, noted not fixed.** `check-action-pins.cjs` validates a SHA's *shape* (40 hex) and never that the commit exists. A well-formed but nonexistent ref passes it, so verifying the bumps in #91 needed an upstream existence call by hand. Same class as the dependabot gap above: a validator that cannot see the failure it exists to prevent.
+
+---
+
+### 2026-12-01 (cont.) - prestruct/freestruct: the backlog counted honestly
+
+Owner asked why the two repos look empty when there should be a queue. The answer is the queue was drained on 2026-12-01, not that it never existed - so this entry records the drain as a receipt rather than leaving "0 PRs" to look like a claim.
+
+**The drain, in numbers.** prestruct: **18 PRs closed** since 2026-11-25. freestruct: **3**. Most merged through the normal lane; the remainder were closed unmerged because the change was applied straight to `staging`, which is legitimate only if the change is actually there - so each was checked against the tree rather than the PR's say-so:
+
+- #153 eslint 10 -> `/init` has `^10.16.0`, lockfile resolves `10.16.0`.
+- #124 express 5 -> root has `express ^5.3.0`.
+- #152 / #119 / #116 react-router-dom 7 -> `/init` `^7.18.7`, `/example` `^7.18.7`.
+- #150 / #151 lucide-react 1.82 -> `/example` `^1.82.0`.
+- #149 freestruct docs-lane pin -> prestruct's `docs.yml` calls `dhaupin/freestruct/.../docs-lane.yml@cd2536b`, which is freestruct's current `main`.
+- freestruct #91 action pins -> `staging` carries checkout `3d3c42e` (v7), setup-node `949feb2` (v7), ruby `1452439` (v1).
+
+**The issue backlog is the real product work, and it is not empty.** prestruct holds **7** open issues, all verified unimplemented in `origin/staging` before this entry was written - not stale filings: #142 (AEO robots preset emits only named bots), #141 (JSON-LD has no `@id`/logo/author, no route can reference a node), #140 (`faqs` is an allowed config key with no implementation - `validate-config.js` lists it in the allowed set and `audit.js` names it in a warning, but nothing consumes it), #139 (BreadcrumbList emits non-canonical URLs, invents intermediate pages, uses the document title as the leaf), #138 (`og:type` hardcoded `website` in `inject-brand.js:329`), #135 (vite 9 readiness, `ssrLoadModule` deprecation), #134 (per-route `noindex` in prerendered HTML and sitemap). freestruct holds **0** after this pass.
+
+**Two issues closed here, with evidence.** prestruct #145 and freestruct #90 were the family-wide `github-actions` group defect - the group carried `patterns: ["*"]` with no `update-types`, so majors bundled into the weekly PR against each config's own "majors come alone" header. Both are resolved by the filter propagated in the entry above; closed with the `git show origin/staging:...` receipt and the `check-dependabot.cjs` PASS rather than a bare assertion.
+
+**Lane state unchanged.** prestruct `staging` `38c6d86`, freestruct `staging` `7c4f968`; `main` a clean ancestor of both (31 and 10 ahead, 0 behind), so promotion stays a fast-forward when the owner calls it.
