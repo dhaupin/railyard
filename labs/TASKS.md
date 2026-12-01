@@ -1602,3 +1602,32 @@ script). No repo was left dirty.
 packstruct 1.1.2 / 6 versions / 2026-11-13 while the registry serves 1.1.3 / 7 /
 2026-11-29. `check-npm-tracking.cjs --live` reported exactly 3 issues, all packstruct.
 Corrected; now PASS 13/13 live and offline.
+
+---
+
+### 2026-12-01 - the lane drain, closed out, and the family re-read
+
+Two jobs in one pass: finish the prestruct/freestruct dependabot queue, then re-read every component so the railyard work starts from the current tree rather than the 2026-11-29 snapshot.
+
+**The queue is now empty.** Five PRs were open across the two repos; all five are closed, with the change landed on `staging` rather than merged from a `main`-based head. Every one was vetted, because three of the five were not what their titles said.
+
+- **prestruct #153, eslint 9 -> 10 (major).** Installed both 9.39.4 and 10.16.0 and ran them over the *same* tree, then diffed the `-f json` output: 11 warnings each, identical file/line/rule triples, 0 errors, exit 0. Also checked that 10.16.0 still accepts the lint script's `--ext` flag - an unrecognised flag there would have looked like a clean bump while silently linting fewer files.
+- **prestruct #124, express 4 -> 5 (major).** Vetted live: built the app, listened on a real socket, fetched a deep path, got 302 with the expected `Location`. Express 5 dropped `app.all('*')` as a catch-all, but the proxy already uses a pathless `app.use`, so no code change was needed. That is now a receipt, not a reading.
+- **prestruct #149 and #119 were already done** - verified against the tree before closing: staging already calls the docs lane at `cd2536b`, and `/init` is on `react-router-dom ^7.18.7`, above #119's 7.18.5.
+- **freestruct #91 was stale on three of four changes.** `checkout` v7 and `setup-node` v7 were already on staging in both `test.yml` and `publish.yml`; only the `ruby/setup-ruby` pin was real. Staging and the PR carried *different* v1-line SHAs, so compared commit dates upstream and took the newer (2026-11-25 vs 2026-11-06). All three bumped SHAs confirmed to resolve (HTTP 200).
+
+**The family re-read (read-only).** 15 repos, all clean, all on `staging`, no work lost. Versions: prestruct 1.5.1, freestruct 1.4.1, crashtest 1.4.0, packstruct 1.1.3, eyestruct 1.3.2, poststruct 1.2.0, monoforge 1.2.0, govstruct 1.1.1, gamestruct 1.5.1, gistory-sync 1.1.1, coreforge 1.0.0, memstruct 1.0.0, tresridge 1.2.0, vant-os 0.8.6, stegoframe 1.0.0. `mounts/npm.json` tracks 13 with **zero drift**; stegoframe and vant are the two it omits, correctly - neither name resolves on the registry (404).
+
+**The shape that matters for railyard.** Measured from the manifests, not remembered. `packstruct` is the keystone: **10 of 15** components consume it (only freestruct, coreforge, memstruct, stegoframe, and packstruct itself do not), so a pack-contract change is the widest blast radius in the family. `crashtest` is next (7 consumers), then `eyestruct` (4) and `freestruct` (3). `vant` sits at the top of the stack, consuming 8 components; nothing consumes vant. coreforge is the *shell*, consumed by memstruct and tresridge only - the site rigs are stamped copies, so a shell fix reaches adopters through `sync`, not through a version bump.
+
+**Four family pins are below their dependency's tree version, all in `devDependencies`, so none is a runtime break.** monoforge dev-pins `crashtest 1.3.0` and `eyestruct 1.1.0` (tree: 1.4.0 / 1.3.2); memstruct dev-pins `coreforge ^0.9.0` (tree 1.0.0); vant dev-pins `memstruct ^0.9.0` and actually installs 0.9.0. Not urgent - memstruct 1.0.0 records "the standard is unchanged (format `memstruct@1`)" - but vant is dogfooding a generation-old memstruct, which is the kind of drift that only shows up when a format test is added.
+
+**A gap this pass found, and did not fix.** The `target-branch: staging` repair reached prestruct, freestruct, and tresridge only. **11 repos carry a `staging` branch and an `staging-ff-sync` workflow and still send every dependabot update to `main`**: coreforge, crashtest, eyestruct, gamestruct, gistory, govstruct, memstruct, monoforge, packstruct, poststruct, stegoframe. railyard itself has the same hole and its own `check-dependabot.cjs` cannot see it - the guard enforces schema, interval, absolute directory, duplicate pairs, and the github-actions ecosystem, but never asks which branch an update targets. So the defect that forced this repair is still unguarded family-wide, and the validator calls those trees clean.
+
+**Two traps from the 2026-11-29 survey, re-checked and still live.** Local clones can sit on stale branches and some carry a narrowed fetch refspec. Confirmed remote truth with `git ls-remote` for both repos touched here: local `origin/main` and `origin/staging` match the live refs exactly, so the lane readings below are sound.
+
+**Lane state.** `main` is a clean ancestor of `staging` in prestruct (30 ahead) and freestruct (10 ahead), 0 commits the other way in both - promotion is a fast-forward whenever the owner calls it. CI green on both staging heads: prestruct `Test`/`crashtest`/`engine sync` success, freestruct `test`/`Deploy Docs` success.
+
+**Batteries.** prestruct `npm run gate` 413/413 (23 files), lint 0 errors. freestruct `npm test` 225/225 across its five `node --test` suites; `lint:pins` and `lint:prestruct-pins` PASS. railyard `check-railyard.cjs` PASS and all four validator self-tests (`check-railyard`, `check-action-pins`, `check-dependabot`, `check-npm-tracking`) PASS.
+
+**A gap in the pin guard, noted not fixed.** `check-action-pins.cjs` validates a SHA's *shape* (40 hex) and never that the commit exists. A well-formed but nonexistent ref passes it, so verifying the bumps in #91 needed an upstream existence call by hand. Same class as the dependabot gap above: a validator that cannot see the failure it exists to prevent.
