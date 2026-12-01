@@ -75,6 +75,19 @@ Two family laws that bite in practice: every tree publishes its own battery (`np
 ## Release
 0.13.0, the family manual lane. railyard is a service, not an npm package: the components (coreforge, monoforge, the engines) are the packages. It carries no `package.json` and no npm toolchain, so the family OIDC publish / release / phone-ship lane (which mints an npm tarball) does not apply here - railyard's release surface is `factory.json` + `CHANGELOG.md`, and what it DOES adopt from the family canon is the prose convention, the pins-never-float guard, and the vant door model (the orchestrator in `lib/`).
 
+### How a family cut moves
+A published tree (prestruct, freestruct, poststruct, crashtest, eyestruct, packstruct, govstruct, memstruct, tresridge, gamestruct, gistory, coreforge) releases on a `v*` tag, and the tag drives the whole ladder: npm trusted publish, the GH release object, then verify against the served tarball. So the order is **staging -> PR -> main -> tag**, never a tag on a branch. `staging` is a fast-forward mirror of `main` (`staging-ff-sync.yml`), so it is a routing branch, not a second line of history.
+
+The tag is the owner gate. railyard does not cut one; it records which trees are cut and which are ahead of the registry.
+
+What a cut must move together, in every tree:
+- `CHANGELOG.md` - the `[Unreleased]` arc folds under a dated `## [x.y.z] - date` heading, and a fresh empty `[Unreleased]` stays on top. `scripts/release-notes.cjs` extracts that heading for the GH release body, so an empty extraction refuses the cut.
+- The version surfaces, which the tree's own census pins: `package.json`, `package-lock.json`, `init/VERSION` and the side `package.json`s where the tree has them, the README current-version line, and the tree's battery assertion where it hardcodes the version.
+- `docs/discussions/announcing-vX.Y.Z.md` (or `announcing-<tree>-vX.Y.Z.md`), its row in `docs/discussions/index.md`, and its entry in `docs/_data/nav.yml`.
+- Downstream pins: a tree that is pinned exactly by another tree (`freestruct` by eyestruct/gistory/prestruct, `prestruct` by gistory, the docs lane's `freestruct-version` default) needs those pins reviewed, and `mounts/npm.json` refreshed with `node scripts/check-npm-tracking.cjs --live` once npm serves the new version.
+
+Two laws for this work. A fix that changes what a consumer's build DOES - a new refusal, a changed join, a new required field - is not a silent patch; it is the version's reason to exist and belongs in the changelog body as an action item. And a doc that names a version or a tag state must be checkable or numberless: the trees do not fetch tags in CI, so a page claiming "tag not yet cut" drifts the moment the owner cuts and nothing reds.
+
 ## Commands
     node scripts/check-railyard.cjs         # validate identity + registry + prose
     node scripts/check-railyard.test.cjs    # prove the validator bites
