@@ -8,6 +8,30 @@
 ## What this is
 railyard is the parent product over the struct-family forges. It composes coreforge (the site shell) and monoforge (the fleet factory) into one service: mint, cut, create, update, push, track, download. A web interface comes later.
 
+## The family it drives
+Sixteen trees, one per directory under `/workspace/family` unless noted. Read this before assuming what a name means - `flowforge` was renamed `coreforge`, so an old log entry naming flowforge means coreforge today.
+
+| tree | package | what it is |
+| --- | --- | --- |
+| prestruct | `prestruct` | build-time SEO prerender for Vite + React (the flagship engine) |
+| freestruct | `freestruct` | post-build SEO layer for static doc sites, any SSG |
+| poststruct | `poststruct` | audit what shipped: walks baked HTML and grades it |
+| crashtest | `crashtest` | in-process adversarial QA for agent-built code |
+| eyestruct | `eyestruct` | deterministic visual look / look-diff for production agents |
+| packstruct | `packstruct` | the shared `/packs` spec: manifest, entry, lifecycle |
+| govstruct | `govstruct` | the controller layer: one manifest of rules over a family |
+| memstruct | `memstruct` | one record format + one merge contract for memory |
+| tresridge | `tresridge` | the `.tres` relation standard: one edge grammar, one resolver |
+| gamestruct | `gamestruct` | the game-agent lane bridge |
+| gistory | `gistory-sync` | E2EE multi-device sync for prompt libraries |
+| coreforge | `coreforge` | the site shell (formerly flowforge) |
+| monoforge | `monoforge` | the fleet factory: stamps repos from proven template blocks |
+| stegoframe | `stegoframe` | (unpublished - the registry returns 404) |
+| vant | `vant-os` | the agent OS / connector model railyard's door is shaped after (unpublished) |
+| railyard | (no package) | this repo, under `/workspace/project/railyard` |
+
+Two family laws that bite in practice: every tree publishes its own battery (`npm test` is the entry point, and each one's gate adds docs/pins/claims on top), and every tree carries a version census that derives the truth from source rather than trusting a hand-copied number. When a count or a version in a doc disagrees with the tree, the tree wins and the doc moves.
+
 ## Layout
     factory.json        the product identity
     mounts/             the mount registry (public/private/local + state.json)

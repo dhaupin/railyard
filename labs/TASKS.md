@@ -1660,3 +1660,59 @@ Owner asked why the two repos look empty when there should be a queue. The answe
 **Two issues closed here, with evidence.** prestruct #145 and freestruct #90 were the family-wide `github-actions` group defect - the group carried `patterns: ["*"]` with no `update-types`, so majors bundled into the weekly PR against each config's own "majors come alone" header. Both are resolved by the filter propagated in the entry above; closed with the `git show origin/staging:...` receipt and the `check-dependabot.cjs` PASS rather than a bare assertion.
 
 **Lane state unchanged.** prestruct `staging` `38c6d86`, freestruct `staging` `7c4f968`; `main` a clean ancestor of both (31 and 10 ahead, 0 behind), so promotion stays a fast-forward when the owner calls it.
+
+## 2026-11-03 - the family survey (16 trees read, 3 truth defects fixed)
+
+A full read of every tree railyard drives, because the previous session's
+context was lost and the family is the product. Not a scan for open issues:
+each tree was read and its battery run, and the findings below were
+reproduced before anything was changed.
+
+**Battery state, all green.** prestruct 466 (24 files), freestruct 201,
+crashtest 512/519, govstruct 287, eyestruct 234/257, coreforge 137, gistory
+68, packstruct 74, memstruct 51, gamestruct 127, stegoframe 43, tresridge 7,
+poststruct, monoforge 106+, vant build-test. railyard's own `check-railyard`
+PASS and its self-test refuses all eight planted faults.
+
+**Three defects, all of the same species - a surface that states a fact the
+tree contradicts.** This is the class railyard exists to catch, and none of
+the three had a red test behind it:
+
+- **prestruct: route collisions that silently overwrote a page.** `/blog` and
+  `/blog/` are distinct strings and one file; `//a` vs `/a` likewise; an
+  NFC/NFD pair likewise. Each class wrote both routes and kept only the second
+  page. Now errors keyed on a disk identity. The case-only class (`/Blog` vs
+  `/blog`) is legal on Linux and fatal on macOS/Windows, so it warns instead of
+  failing - the config builds correctly for its author and only breaks after a
+  deploy. An existing test asserted the trailing-slash pair was legal; it
+  encoded the bug and was flipped with the proof.
+- **prestruct + freestruct: a `siteUrl`/`site.url` carrying a query or fragment
+  corrupted every canonical.** `https://e.test/?x=1` + `/about` is the HOME
+  page with a junk query, not `/about`, so every route on such a site claimed
+  one canonical. The first fix stripped to the bare origin and broke
+  subdirectory deploys; the correct helper drops query and fragment and keeps
+  the path. Both engines now also refuse/warn on the shape.
+- **monoforge: `factory.json` said 1.1.0 while `package.json` said 1.2.0.** The
+  1.2.0 release commit moved package.json, README and CHANGELOG and left the
+  factory card behind - and that card is what `src/cut.mjs:190`,
+  `src/lock.mjs:23` and `src/stamp.mjs:66` READ, so a stale card stamps new
+  repos with a version the factory no longer is. The version census pinned
+  `web/package.json` and the README H1 and never looked at the root card.
+  Both halves fixed: the card moves, and the census now pins it.
+
+**The ledger is honest.** `mounts/npm.json` matches all 13 tracked trees
+version for version. Two packages are deliberately absent - `vant-os` (0.8.6)
+and `stegoframe` (1.0.0) - and the registry agrees: both return 404, so
+neither is published. A row for them would be a claim the registry refuses.
+
+**Verified sound, deliberately not changed.** freestruct's `escAttr` leaves a
+raw `&`; probed with parse5, a plain `&` round-trips unchanged and
+`&copy=`/`&reg=` in attribute values are not decoded, so escaping it would
+double-encode and the existing pin is right. The prestruct `llms.txt` "exists -
+leaving it untouched" log line was the previous session's open anomaly: the
+example ships its own `public/llms.txt` and Vite copies it, and the two files
+are byte-identical, so the engine's refusal to overwrite is correct.
+
+**Lane state.** prestruct `staging` at the fix commit, freestruct `staging` at
+its fix commit, monoforge `staging` at its fix commit; nothing pushed, so the
+promotion lane is untouched until the owner calls it.
