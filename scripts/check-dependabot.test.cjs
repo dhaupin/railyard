@@ -17,6 +17,7 @@ const GOOD = `version: 2
 updates:
   - package-ecosystem: npm
     directory: /
+    target-branch: staging
     schedule:
       interval: weekly
       day: monday
@@ -33,6 +34,7 @@ updates:
 
   - package-ecosystem: github-actions
     directory: /
+    target-branch: staging
     schedule:
       interval: weekly
       day: monday
@@ -42,6 +44,9 @@ updates:
       github-actions:
         patterns:
           - "*"
+        update-types:
+          - minor
+          - patch
 `;
 
 function runGuard(body) {
@@ -121,4 +126,53 @@ updates:
 `);
   assert.equal(res.status, 1);
   assert.match(res.stderr, /duplicate update/);
+});
+
+test('a group with no update-types fails (it would bundle majors)', () => {
+  const body = GOOD.replace(
+    `      github-actions:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+`,
+    `      github-actions:
+        patterns:
+          - "*"
+`,
+  );
+  const res = runGuard(body);
+  assert.equal(res.status, 1);
+  assert.match(res.stderr, /group "github-actions" has no update-types/);
+});
+
+test('a group that admits majors fails', () => {
+  const body = GOOD.replace(
+    `        update-types:
+          - minor
+          - patch
+`,
+    `        update-types:
+          - major
+          - minor
+          - patch
+`,
+  );
+  const res = runGuard(body);
+  assert.equal(res.status, 1);
+  assert.match(res.stderr, /admits major updates/);
+});
+
+test('a missing target-branch fails (updates would land on main)', () => {
+  const body = GOOD.split('\n').filter((l) => !/target-branch:/.test(l)).join('\n');
+  const res = runGuard(body);
+  assert.equal(res.status, 1);
+  assert.match(res.stderr, /missing target-branch/);
+});
+
+test('a non-staging target-branch fails', () => {
+  const res = runGuard(GOOD.replaceAll('target-branch: staging', 'target-branch: main'));
+  assert.equal(res.status, 1);
+  assert.match(res.stderr, /target-branch "main" must be staging/);
 });

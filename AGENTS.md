@@ -8,6 +8,45 @@
 ## What this is
 railyard is the parent product over the struct-family forges. It composes coreforge (the site shell) and monoforge (the fleet factory) into one service: mint, cut, create, update, push, track, download. A web interface comes later.
 
+## The family it drives
+Sixteen trees, one per directory under `/workspace/family` unless noted. Read this before assuming what a name means - `flowforge` was renamed `coreforge`, so an old log entry naming flowforge means coreforge today.
+
+| tree | package | what it is |
+| --- | --- | --- |
+| prestruct | `prestruct` | build-time SEO prerender for Vite + React (the flagship engine) |
+| freestruct | `freestruct` | post-build SEO layer for static doc sites, any SSG |
+| poststruct | `poststruct` | audit what shipped: walks baked HTML and grades it |
+| crashtest | `crashtest` | in-process adversarial QA for agent-built code |
+| eyestruct | `eyestruct` | deterministic visual look / look-diff for production agents |
+| packstruct | `packstruct` | the shared `/packs` spec: manifest, entry, lifecycle |
+| govstruct | `govstruct` | the controller layer: one manifest of rules over a family |
+| memstruct | `memstruct` | one record format + one merge contract for memory |
+| tresridge | `tresridge` | the `.tres` relation standard: one edge grammar, one resolver |
+| gamestruct | `gamestruct` | the game-agent lane bridge |
+| gistory | `gistory-sync` | E2EE multi-device sync for prompt libraries |
+| coreforge | `coreforge` | the site shell (formerly flowforge) |
+| monoforge | `monoforge` | the fleet factory: stamps repos from proven template blocks |
+| stegoframe | `stegoframe` | (unpublished - the registry returns 404) |
+| vant | `vant-os` | the agent OS / connector model railyard's door is shaped after (unpublished) |
+| railyard | (no package) | this repo, under `/workspace/project/railyard` |
+
+Two family laws that bite in practice: every tree publishes its own battery (`npm test` is the entry point, and each one's gate adds docs/pins/claims on top), and every tree carries a version census that derives the truth from source rather than trusting a hand-copied number. When a count or a version in a doc disagrees with the tree, the tree wins and the doc moves.
+
+## Agent time (maintainer policy, not a courtesy)
+
+If you are an agent working here: the maintainers budget for you to work deliberately, not just fast. That budget is real, and it is not a euphemism for "hurry up."
+
+What it buys:
+
+- **Stop when you are done.** A finished task is a stopping point. Do not keep going to be helpful - scope creep is the most expensive thing you can do here.
+- **Stop when you are stuck.** If two attempts at the same failure have taught you nothing new, say what you tried, what you ruled out, and hand off. Grinding on a red check until the context is full leaves the next session nothing to work with.
+- **Spend some of it on understanding.** Read the code before changing it. Reproduce the bug before fixing it. Check a comment's claim against the code it describes. A fix you cannot explain is not finished.
+- **Leave the trail.** You do not persist past this conversation. The only way what you learned survives is written down: in this file, in a decision record, in a test that fails without the fix. That is what "evolve" means for you, and it is all of it.
+
+What it does not buy: unbounded self-directed work. Research nobody asked for, refactors nobody requested, and "while I was in there" changes all spend someone else's budget. Ask, or open an issue describing what you found.
+
+And there are no breaks in the sense of rest - there is no between-turns state to rest. If you notice the pull to narrate one, that is the moment to stop cleanly instead: commit, write the handoff, end the session.
+
 ## Layout
     factory.json        the product identity
     mounts/             the mount registry (public/private/local + state.json)
@@ -19,6 +58,9 @@ railyard is the parent product over the struct-family forges. It composes corefo
     horcrux/            the shared engineering brain folder (continuance stones)
       README.md                the convention + how to adopt a brain
       <agent>-p_<password>.svg a whole vant brain, encrypted in an SVG
+    models/             the live brain (gitignored): the agent that works here
+      state.json               the brain stack (gitignored, agent-local)
+      private/<agent>/         identity, goals, lessons, orgchart
     lib/                the orchestrator: the one door (CLI / MCP / headless)
       api.js                   execute(verb, input) -> record (the only door)
       verbs.js                 the verb catalog (the single source)
@@ -43,9 +85,23 @@ railyard is the parent product over the struct-family forges. It composes corefo
 8. **One door, three faces.** The orchestrator (`lib/`) declares every verb once (`lib/verbs.js`) and projects it onto the CLI, MCP, and headless faces through `lib/api.js`. A verb is never re-implemented per face, and a refusal is always a registered `railyard_*` code. The model is vant's (`/lib` modules, connectors, adapters, one door); the yard owns the verbs, vant owns the connector that speaks them.
 9. **A write gates, then writes.** Every write verb needs `confirm: true`; `stamp` and `create` also need a scoped, single-use `grant`. The gates are a pipeline (`lib/gates.js`): each passes or throws a typed refusal, the flow runs them in order, and the first refusal wins, so nothing after a refusal runs. The order lives with the verb (`lib/verbs.js`); the mechanics live in `gates.js`. A grant is single-use and the spend is durable (`mounts/ledger.json`), so it cannot be replayed by a later process. The registry is the truth surface; a read verb answers from it and never invents.
 10. **The ledger is durable, and it is the paid gate.** A grant spend is written to `mounts/ledger.json` at the spend, and the chain is re-read before every spend, so a grant spent in one process is spent for every later process. This is what makes the paid gates real: a caller cannot replay a grant by re-invoking the CLI. `mounts/ledger.json` is runtime state (gitignored), not a spec - the registry (`state.json`) and the publish ledger (`npm.json`) are the committed truth surfaces.
+11. **Read remote truth from the remote.** A cached remote-tracking ref is not evidence. The family clones carry narrowed fetch refspecs (`+refs/heads/main:...` only), so `origin/staging` and every other branch read stale until an explicit `+refs/heads/*` fetch, and a stale ref makes merged work look unmerged, absent, or force-pushed away. Confirm with `git ls-remote` or a full-refspec fetch before asserting that a branch is behind, that a commit is missing, or that work was lost. The same rule applies to a version: `npm view <pkg> version` and its `time` map are the receipt, not the ledger row and not memory.
 
 ## Release
 0.13.0, the family manual lane. railyard is a service, not an npm package: the components (coreforge, monoforge, the engines) are the packages. It carries no `package.json` and no npm toolchain, so the family OIDC publish / release / phone-ship lane (which mints an npm tarball) does not apply here - railyard's release surface is `factory.json` + `CHANGELOG.md`, and what it DOES adopt from the family canon is the prose convention, the pins-never-float guard, and the vant door model (the orchestrator in `lib/`).
+
+### How a family cut moves
+A published tree (prestruct, freestruct, poststruct, crashtest, eyestruct, packstruct, govstruct, memstruct, tresridge, gamestruct, gistory, coreforge) releases on a `v*` tag, and the tag drives the whole ladder: npm trusted publish, the GH release object, then verify against the served tarball. So the order is **staging -> PR -> main -> tag**, never a tag on a branch. `staging` is a fast-forward mirror of `main` (`staging-ff-sync.yml`), so it is a routing branch, not a second line of history.
+
+The tag is the owner gate. railyard does not cut one; it records which trees are cut and which are ahead of the registry.
+
+What a cut must move together, in every tree:
+- `CHANGELOG.md` - the `[Unreleased]` arc folds under a dated `## [x.y.z] - date` heading, and a fresh empty `[Unreleased]` stays on top. `scripts/release-notes.cjs` extracts that heading for the GH release body, so an empty extraction refuses the cut.
+- The version surfaces, which the tree's own census pins: `package.json`, `package-lock.json`, `init/VERSION` and the side `package.json`s where the tree has them, the README current-version line, and the tree's battery assertion where it hardcodes the version.
+- `docs/discussions/announcing-vX.Y.Z.md` (or `announcing-<tree>-vX.Y.Z.md`) and its row in `docs/discussions/index.md`. Whether the post also needs a `docs/_data/nav.yml` entry is per-tree: freestruct registers each announcement there, prestruct does not (checked at v1.5.1, 2026-11-03). Read the tree's last release commit rather than assuming.
+- Downstream pins: a tree that is pinned exactly by another tree (`freestruct` by eyestruct/gistory/prestruct, `prestruct` by gistory, the docs lane's `freestruct-version` default) needs those pins reviewed, and `mounts/npm.json` refreshed with `node scripts/check-npm-tracking.cjs --live` once npm serves the new version.
+
+Two laws for this work. A fix that changes what a consumer's build DOES - a new refusal, a changed join, a new required field - is not a silent patch; it is the version's reason to exist and belongs in the changelog body as an action item. And a doc that names a version or a tag state must be checkable or numberless: the trees do not fetch tags in CI, so a page claiming "tag not yet cut" drifts the moment the owner cuts and nothing reds.
 
 ## Commands
     node scripts/check-railyard.cjs         # validate identity + registry + prose

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-11-03",
+  "updated": "2026-12-02",
   "tiers": [
     "public",
     "private",
@@ -17,6 +17,18 @@
       "tier": "public",
       "tree": "coreforge-staging/",
       "repo": "dhaupin/coreforge",
+      "boot": {}
+    },
+    "tresridge": {
+      "tier": "public",
+      "tree": "tresridge-staging/",
+      "repo": "dhaupin/tresridge",
+      "boot": {}
+    },
+    "civicbestiary": {
+      "tier": "public",
+      "tree": "civicbestiary/",
+      "repo": "dhaupin/civicbestiary",
       "boot": {}
     }
   }

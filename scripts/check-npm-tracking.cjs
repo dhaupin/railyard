@@ -40,6 +40,19 @@ function readJson(p) {
   try { return JSON.parse(fs.readFileSync(p, 'utf8')) } catch (e) { problems.push(`${rel(p)}: not valid JSON - ${e.message}`); return null }
 }
 
+// Package keys repeated in the raw text. JSON.parse cannot report these: it
+// keeps the last occurrence and drops the rest, so a merge that lands both
+// sides of one row reads as a single, stale row.
+function duplicateKeys(text) {
+  const seen = new Set()
+  const dups = new Set()
+  for (const m of text.matchAll(/^ {4}"([^"]+)"\s*:/gm)) {
+    if (seen.has(m[1])) dups.add(m[1])
+    else seen.add(m[1])
+  }
+  return [...dups]
+}
+
 // The tiers the registry declares - a ledger row's tier must be one of them.
 function declaredTiers() {
   const statePath = path.join(ROOT, 'mounts', 'state.json')
@@ -65,6 +78,12 @@ const rows = []
 if (ledger) {
   if (typeof ledger.schemaVersion !== 'number') problems.push('mounts/npm.json: schemaVersion must be a number')
   if (typeof ledger.registry !== 'string' || !/^https:\/\//.test(ledger.registry)) problems.push('mounts/npm.json: registry must be an absolute https URL')
+  // A duplicate key is invisible to JSON.parse - the last one silently wins -
+  // so it must be read off the raw text. A merge that keeps both sides of a row
+  // leaves the stale one in charge while the corrected one sits above it.
+  for (const name of duplicateKeys(fs.readFileSync(ledgerPath, 'utf8'))) {
+    problems.push(`mounts/npm.json: "${name}" appears more than once (JSON keeps the last; delete the stale row)`)
+  }
   const tiers = declaredTiers()
   const packages = ledger.packages
   if (!packages || typeof packages !== 'object' || Array.isArray(packages)) {

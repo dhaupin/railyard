@@ -29,3 +29,19 @@ docs/Gemfile.lock
 # mounts). Runtime state per install, not a spec - the registry (state.json)
 # and the publish ledger (npm.json) are the committed truth surfaces.
 mounts/ledger.json
+
+# --- the live brain (vant's models/ convention) ---------------------------
+# The agent that works in this repo wakes in models/. It is agent-local state,
+# not a product surface: the same ruling as horcrux/ (the stone is the
+# portable copy; this is the working one). Vant's own .gitignore ignores
+# models/private/ wholesale, models/state.json, models/**/.*.json and the
+# runtime ledgers - the same shapes are ignored here.
+models/private/
+models/state.json
+models/**/.*.json
+models/**/.*.ini
+models/backup-receipts.json
+models/**/*.lock
+models/tmp-space/
+models/.snapshots/
+models/.locks/

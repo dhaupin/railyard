@@ -2,11 +2,19 @@
 # package; stegoframe's package.json carries none), so only the
 # github-actions ecosystem applies: it moves the SHA-pinned `uses:` refs
 # (packstruct#69) without a hand-edit. Shape: railyard#31.
+#
+# Two laws the family sweep found broken in the wild (PR #88 bundled
+# checkout v4 -> v7 and setup-node v4 -> v7 in one group):
+#   - the group filters to minor/patch, so majors arrive alone;
+#   - updates target `staging`, the integration branch, so a dependabot
+#     merge cannot leave `staging` behind `main` and refuse the ff-sync.
+# scripts/check-dependabot.cjs enforces both.
 
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
+    target-branch: staging
     schedule:
       interval: weekly
       day: monday
@@ -16,3 +24,6 @@ updates:
       github-actions:
         patterns:
           - "*"
+        update-types:
+          - minor
+          - patch

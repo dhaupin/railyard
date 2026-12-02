@@ -2,6 +2,95 @@
 
 All notable changes to railyard. Keep a Changelog format; the version lives in `factory.json`.
 
+### The Dependabot group filter reaches the yard (2026-12-02)
+
+railyard was the one config the family sweep left out, and the bug was live in the queue: PR #88 asked to move `actions/checkout` 4.4.0 to 7.0.1 and `actions/setup-node` 4 to 7.1.0 in one group PR, which is exactly the shape every family config's header forbids. The config now filters the `github-actions` group to `minor` and `patch`, so majors arrive alone, and every update targets `staging`, so a dependabot merge cannot leave the integration branch behind `main` and refuse the ff-sync.
+
+The guard was blind to both laws, which is why the battery stayed green. `scripts/check-dependabot.cjs` now refuses an unfiltered group, a group that admits `major`, a missing `target-branch`, and a `target-branch` that is not `staging`. Five new fixtures drive those refusals (12 cases total), each asserted to bite by name. PR #88 is superseded; Dependabot reads the config from the default branch, so the new shape takes effect when this lands on `main`.
+
+No version bump (0.13.0).
+
+### The dependabot filter reaches the whole family (2026-11-30)
+
+The bug the previous sweep named and left open - "all 14 configs say majors come alone, then group `github-actions` with no `update-types`" - is closed. prestruct and freestruct were fixed then; the remaining 13 are fixed now, so **15/15** configs carry the filter. Verified by parsing each file with `js-yaml` rather than grepping near it, after a first grep gave a false negative on prestruct. The npm groups in the same files were already correct and untouched.
+
+- **coreforge's template gate bit.** Editing the root `.github/dependabot.yml` made `template:check` fail on the copy under `templates/site/`. `npm run template` rewrote 43 files; the diff was exactly those two dependabot files. The gate did its job.
+- **Branch hygiene first.** Nine of the ten `chore/packstruct-1.1.3` rollout branches were already merged into `staging`; the fix was moved to `staging` before committing so it did not land on a dead lane. gistory's chore branch held an unpushed packstruct 1.1.3 pin, cherry-picked onto `staging` so pin and filter land together.
+- **The ledger drifted again.** `mounts/npm.json` said packstruct 1.1.2 / 6 versions / 2026-11-13 against a registry serving 1.1.3 / 7 / 2026-11-29. `check-npm-tracking.cjs --live` reported exactly 3 issues, all packstruct; corrected, now PASS 13/13 live and offline.
+- **Gates.** Every touched repo's own gate was run and passes: `npm run check` on packstruct, crashtest, eyestruct, poststruct, govstruct, monoforge, memstruct, gamestruct, coreforge, tresridge, vant; `lint` + `test` on gistory; `npm test` on stegoframe (no `check` script). No repo left dirty.
+
+No version bump (0.13.0).
+
+### The packstruct walk: ledger closed, two PRs vetted, three defects found (2026-11-29)
+
+The repo sweep starts at packstruct. The ledger drift is fixed; everything else is triage with receipts, and three findings want a decision before they can close.
+
+- **The tresridge row is true again.** `mounts/npm.json` recorded 1.1.0 / 4 versions / 2026-11-27 against a registry serving 1.2.0 / 5 / 2026-11-29. Corrected; `check-npm-tracking.cjs --live` went from 3 issues to PASS 13/13, and the offline CI validate still passes.
+- **Both dependabot PRs are vetted and left open.** #117 (npm minor/patch) and #115 (github-actions: checkout v4->v7.0.1, setup-node v4->v7.1.0) are based on current `main` and green on the full battery. The two v7 majors looked risky and are not: no workflow uses `pull_request_target`/`workflow_run` (checkout v7's only breaking change), and `publish.yml` authenticates by OIDC with no `NPM_TOKEN`, so setup-node v7 dropping the dummy `NODE_AUTH_TOKEN` export is a no-op.
+- **A family-wide dependabot bug.** All 14 configs say "majors come alone" in their header and then group `github-actions` with no `update-types` filter. #115 is the bug in the wild: three majors in one PR. The npm group in the same files gets it right. Needs one shape decided once and propagated.
+- **`lint --deep` is cwd-dependent.** The entry probe inherits the caller's cwd, so six vant packs that call `resolve('lib/...')` at module scope false-fail when linted from another repo (`entry-import` on `lib/traveler.js`), and pass from their own tree. No other host trips it.
+- **The showcase counts drift with no guard.** `web/src/hosts.js` claims 9 hosts / 69 packs; measured, poststruct is 13 (total 70), and tresridge and gamestruct ship `packs/` dirs the page's own comment promises to list but does not.
+- **Issues #84 and #71 are already satisfied** (memstruct + `profiles/memory.md`; crashtest's two-directional `env.routes` dogfood test naming #71). Both stay open with the evidence recorded - closing is the owner's call.
+
+No version bump (0.13.0).
+
+### The stranded work lands on staging across the family (2026-11-27)
+
+The push held at the end of the audit session was released. All fifteen repos moved their stranded work into `staging` through a green PR, and the family is level again.
+
+- **15 branches pushed, 14 PRs opened, 15 PRs merged.** Work went `feat/npm-parity-links` -> `staging` everywhere, stegoframe from `fix/family-pin-advance` (its PR #11 was already open, so it was merged rather than duplicated). railyard's own work landed as #122.
+- **Every PR was green before merge, and every staging run after.** The test job passed on all fifteen heads, and the post-merge staging runs read `completed/success`. stegoframe is the one exception with no CI workflow at all, so its gate is the local battery alone; that gap is pre-existing and is now written down rather than assumed.
+- **Three tooling traps, plus one real bug.** A stale remote-tracking ref made three merges look force-pushed away (`git ls-remote` proved they were present); an unfetched commit made a merged tree look empty (`git cat-file -t` proved the object was absent, so the read was not evidence); and the check-runs API reported zero checks on a PR whose workflow run had completed with all fifteen job steps green. The rules that came out of them are in `labs/TASKS.md`.
+- **The one real bug the audit found: a duplicate ledger key.** The tresridge
+  merge kept both sides of one row in `mounts/npm.json`, the corrected
+  `1.1.0 / published` entry above and the stale `0.9.0 / held` entry below.
+  `JSON.parse` keeps the last, so the ledger silently read as held while the
+  registry serves 1.1.0, and no shape check could see it. The stale row is
+  deleted and `check-npm-tracking.cjs` now scans the raw text for repeated
+  package keys, with a fixture that is mutation-checked (removing the scan reds
+  it). `--live` is green across all 13 packages.
+- **Nothing promoted to `main`.** Every repo sits `staging` ahead of `main` by its merge commit(s), which is the intended shape after a feature merge. Promotion is a separate owner call.
+
+No version bump (0.13.0).
+
+### The brain seat opens, and the battery learns to leave it alone (2026-11-27)
+
+railyard now has a live brain: `models/private/flint/`, the maintainer seat. Getting there meant teaching the battery a scope ruling it did not have, and clearing two traps that would have made the seat unusable.
+
+- **`models/` is out of the battery's prose scope.** The dash law walks the filesystem, not git, so it scanned a directory that was not even tracked. A vant brain is vant's output, written by the agent that wakes in it, and its stock files carry em dashes vant authored. Policing them reds the battery for prose railyard does not own. `models` joins `horcrux` in `OUT_OF_SCOPE`. The ruling is a hole in a house law, so it ships with two fixtures: 5c proves the exemption holds, 5d proves railyard's own prose still bites beside a scoped brain. Mutation-checked: reverting the scope reds the self-test naming `models/private/flint/lessons.md`.
+- **`models/` is gitignored, on vant's convention.** `models/private/`, `models/state.json`, `models/**/.*.json` and the lock/tmp/snapshot shapes. The stone in `horcrux/` is the portable copy and stays committed; the working brain is agent-local.
+- **The stone was valid and hollow.** `horcrux/flint-p_sparkstone-2026.svg` restores 187 files, but only 4 were flint and 174 were the stock vant template, which is why the census read `Real: 0 / Carcass: 1`. A whole-install backup is not a brain stone; `vant horcrux create --brains <names>` is what scopes one. The brain is reseeded scoped, and the stone is not refreshed until the brain is worth carrying.
+- **The seat holds real vant org data.** org `Railyard` -> dept `Yard` -> team `Keepers` -> role `yard-keeper`, with agent `flint` assigned and persisted through `lib/teams`, so the orgchart is vant's own format rather than a hand-written file.
+- **The ledger caught real drift.** `check-npm-tracking.cjs --live` failed on tresridge (ledger 1.0.0 / 3 versions against a registry serving 1.1.0 / 4). The repo was not at fault: `origin/main` carries release `a6ce3b3` at 1.1.0 and the local clone was 13 commits stale. `mounts/npm.json` corrected; the live check is green across all thirteen packages.
+- **The family audited from one spot.** The brain carries `lanes.md` (roster derived from govstruct, publish state verified against the registry) and `stranded.md` (the unpushed-work audit). Findings: two members have no publish lane (vant, stegoframe), one govstruct row is stale (monoforge), and sixteen clones hold 33 commits that exist on no remote ref. The push is held per the owner's hold on cross-repo edits.
+
+No version bump (0.13.0).
+
+### tresridge joins the family: the parity pass reaches the 13th repo (2026-11-03)
+
+`dhaupin/tresridge` was added to the family after the 12-repo parity pass, so it was the one published member with no npm-link law. Surveyed and onboarded.
+
+- **What it is.** The `.tres` relation standard: one edge grammar and one resolution contract over a tree of Godot records, with a zero-dependency lint that refuses an undeclared or dangling reference at author time. Published on npm (1.0.0, three versions, live 2026-11-27). Two halves, the coreforge shape: the tool (`bin/`, `src/`, `spec/`, `packs/`) is the package, and the site (`web/`, `docs/`, `site.config.js`) is a coreforge rig. It is a struct-family **member** by roster fact and a **synmergia project** by deployment fact - it deliberately holds no govstruct roster entry and no family-domain site, which is its own stated position, not an omission.
+- **The gap found.** `site.config.js` carried `npm` and the web nav rendered it, but the docs header offered GitHub and search only - no `npm install` path on the page a search visitor lands on.
+- **The fix, and the law it had to respect.** The memstruct shape (a footer literal) is refused here: `docs/_layouts/default.html` is a brand-census structural surface, and a brand literal there reds the gate. The header button builds the URL from `{{ site.title }}`, the docs title `site:sync` generates from `site.config.js` - one source, no literal, census clean. The published-coreforge limit is recorded: coreforge 1.0.0's `sync` has no `npm_url` fan-out (verified against the registry tarball), so `{{ site.npm_url }}` would render empty here.
+- **The teeth.** `test/npm-parity.mjs` proves the web nav, the docs header, and the docs-title-equals-package-name equality the templated URL rests on; mutation-checked on real bytes (a stale package name reds two legs, a dropped surface reds its leg). Wired into the battery as `[7/7]`.
+- **The ledger.** `mounts/npm.json` gains a `tresridge` row (1.0.0 / 1.0.0 / 3 versions / 2026-11-27 / published), verified against the live registry. The offline battery is 13 packages, 13 published.
+- **Receipts.** tresridge `npm test` 7/7 sections clean, `npm run check` exit 0, BRAND-CENSUS PASS; railyard `check-railyard.cjs` PASS. Found in passing: the local `gamestruct` clone is behind the registry (tree 1.3.0 vs 1.5.1), which reds `check-npm-tracking --live` - a stale-clone artifact, flagged not fixed here.
+
+### The npm link parity pass family-wide, and the fleet ledger catches up (2026-11-14)
+
+Every struct-family project publishes to npm, but the project's own surfaces did not always say so. This pass makes the npm link a surface on every repo, holds it with a biting test, and refreshes railyard's own publish ledger to the registry.
+
+- **The parity pass (12 repos).** The docs footer, the docs nav, and the landing nav now link the published package wherever they did not: coreforge, crashtest, eyestruct, freestruct, gamestruct, gistory, govstruct, memstruct, monoforge, packstruct, poststruct, prestruct. Where the shell derives its docs identity from `site.config.js` (coreforge, govstruct), the npm URL is authored once there and fanned into the generated `docs/_config.yml` (`npm_url`) - the brand census gate stays happy. Where the shell is the published coreforge tool (memstruct), the footer takes the literal.
+- **A new law ships with a test.** Each repo gains an npm-parity test (node:test CJS/ESM, vitest for prestruct) proving the shipped surfaces link the `package.json` name, so a rename or a dropped surface reds. coreforge's leg was proven to bite (removing the footer line reds it).
+- **stegoframe + vant are flagged, not faked.** Neither name is on the registry (`stegoframe`, `vant-os` both 404), so neither gets an npm link - inventing one would break "receipts, not invention."
+- **The fleet ledger catches up.** `mounts/npm.json` had drifted from the registry: prestruct 1.5.0->1.5.1, freestruct 1.4.0->1.4.1, packstruct 1.1.1->1.1.2, eyestruct 1.3.0->1.3.2, monoforge 1.1.1->1.2.0. Refreshed from the registry; `check-npm-tracking --live` now passes 12/12.
+- **Receipts.** Each repo's battery + docs gates green; the parity tests run in each battery.
+
+### The coreforge landing becomes a real pitch (2026-11-14)
+
+coreforge's landing was a hero-only placeholder; it is now a full marketing lander (hero, thesis band, four audience cards, a why-it-is-needed table, the five CLI verbs, a four-step on-ramp, six adoption reasons, an ecosystem band) - the shape the family's richer landers carry, transcribed. The dogfood keeps coreforge's copy; the generated template keeps its NEUTRAL placeholder landing (`web/src/pages/Home.jsx` joins the hand-kept set, the same pattern as the brand art), so no adopter is handed a site that sells coreforge. The work surfaced and fixed a latent parity-pass bug: `site.npm` tokenized to `package__DOCS_BASEURL__`, coupling the published package name to the docs baseurl (invisible in the dogfood, where both are `/coreforge`). Receipts: 137/137 tests, `check` green, `lint:docs` green, web build 3/3 prerender.
+
 ### The release-post permalink fix lands family-wide, and the discussions index becomes a release trail (2026-11-13)
 
 The eyestruct permalink bug (a dotted, slashless post permalink makes Jekyll emit an extensionless file freestruct's scanner never sees) is swept across the affected repos, each with its own biting test per house law. And eyestruct's discussions index is reworked from a bare-filename census into a release-announcements index.
