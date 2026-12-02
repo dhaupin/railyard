@@ -2213,3 +2213,5 @@ No version bump in any of these trees; the bumps ride their next cuts.
 **Gates.** check-railyard PASS, self-test PASS, action pins PASS, npm tracking PASS (13 packages), orchestrator battery 40/40.
 
 **Correction (same session).** The repo is now `dhaupin/civic-bestiary` (the API redirects the old `civicbestiary` name), so the mount id follows the repo: `civic-bestiary` in `state.json`, `mounts/public/civic-bestiary/boot/README.md`, and `tree: civic-bestiary/`.
+
+**#125 rollout.** The prose landed in fifteen trees on staging, each gated by its own battery: coreforge #84, monoforge #97, prestruct #159, poststruct #147, packstruct #127, tresridge #49, eyestruct #126, gistory #105, govstruct #90, memstruct #42, gamestruct #61, crashtest #136, freestruct #93, vant #479, stegoframe #13. civic-bestiary already carried it (its #84). Railyard carries it on main. Promotion to main per tree rides the next release cut, not a docs-only promote.
