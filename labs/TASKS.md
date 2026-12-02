@@ -2101,3 +2101,40 @@ neither fixed - they are packstruct's to fix under house rule 1.
 
 Checked and found sound, for the record: the SSRF guard (literal spellings,
 per-hop redirect re-check), `resolveIn` traversal (4 spellings, all null).
+
+### packstruct 1.1.4 - both deep-pass bugs FIXED, not just filed
+
+The mistype paid. Two bugs that would not have been looked for, both fixed and
+shipped (`b25bef9`, staging), issues #125/#126 closed.
+
+**#125 - the refusal was printed and then ignored.** `shallowFlagged` was a Map
+keyed by pack holding ONE norm - the last pushed. `entry` is pushed early, so
+any later violation overwrote it and the escaping entry was imported anyway.
+Now the map holds the SET of norms and the skip tests membership. Before:
+`modulesProbed: 1`, `idsCensused: 2` (ids from outside the pack). After: 0/0.
+Skipping stays per-entry - a pack with an unrelated violation is still probed,
+and a leg pins that, because the lazy version of this fix is "skip any pack with
+any violation", which would silently switch the deep pass off family-wide.
+
+**#126 - the census was forgeable by its subject.** Report moved from stdout
+behind a public `PROBE::` marker to **fd 3**, a pipe only the parent holds. The
+pack's own writes cannot reach the channel, so there is nothing to outguess and
+`lastIndexOf` is gone. Forging on stdout, stderr, AND fd 3 cannot buy a clean
+pass - it corrupts the report into unparseable JSON and is refused by name.
+That is the property that matters: the failure mode is loud, never silent.
+
+**The lesson worth keeping.** My first #125 repro was VACUOUS. It wrote the
+escape target to the fixture root while the entry resolved `../../../../`
+relative to the pack, so the target did not exist - and a nonexistent entry is
+refused on a different code path, giving `modulesProbed: 0` both before and
+after the fix. I had "verified" the fix against a case that never exercised it.
+The mutation run is what caught it: reverting the guard left the test green.
+A green test after reverting the fix means the test was never testing the fix.
+Fixed by writing the target to a separate temp root with a real relative path;
+now reverting turns 2 legs red.
+
+Also caught by the battery: the version-truth census refused the release three
+times (`web/package.json`, `web/VERSION`, `web/package-lock.json`, `docs/index.md`)
+because I bumped only the root. The census is the receipt; it did its job.
+Refusal matrix regenerated - only the version stamp moved, which confirms no
+refusal TEXT changed, so nothing in the refusal contract drifted.
