@@ -2184,3 +2184,20 @@ Owner gate: "Let's do it, if eyestruct is good to go we can cut v1.4.0."
 **Live receipts.** The 1.4.0 post serves 200 and is in the sitemap; the live start page carries the current pins (`packstruct 1.1.3`, `crashtest ^1.4.0`, `freestruct ^1.5.0`); the live status is asOf `5ff8a0a` with 48 pack cases.
 
 **Ledger.** `mounts/npm.json` eyestruct row -> tree/latest 1.4.0, 9 versions, 2026-12-02; `check-npm-tracking --live` passes across all 13 packages.
+
+## 2026-12-02 - session: the family pins catch up to eyestruct 1.4.0 and poststruct 1.3.1
+
+Owner request: update the family to the newest eyestruct/poststruct where they depend on them, and open issues (not PRs) on vant, gamestruct, and creadev.
+
+**Direct bumps (PRs merged to staging, CI green):**
+- poststruct #146 (`cea30a6`): `eyestruct 1.3.2 -> 1.4.0`.
+- gistory #104 (`e388562`): `eyestruct 1.3.2 -> 1.4.0`; the `ci.yml` comment names the pin.
+- monoforge #96 (`eb289d8`): `eyestruct 1.1.0 -> 1.4.0`; the test-workflow comments name the exact trio.
+- coreforge #83 (`27d3e38`): the arm-gated `eyestruct@1.1.0` row in `test.yml` and the adopter template -> `1.4.0`; `MANIFEST.md` and `tests/template.test.cjs` follow.
+- govstruct #89 (`5170c1e`) and memstruct #41 (`06aaae3`): the arm-gated workflow row -> `eyestruct@1.4.0`.
+
+**Issues (the owner asked for issues, not PRs):** vant #475 (`eyestruct ^1.3.2 -> ^1.4.0`, `poststruct ^1.2.0 -> ^1.3.1`, and the two `npx eyestruct@1.1.0 spot` calls), gamestruct #60 (`eyestruct@1.1.0 -> 1.4.0`, plus the #55 `spot --session` follow-up), creadev #60 (`eyestruct ^1.1.0 -> ^1.4.0`).
+
+**Why additive:** eyestruct 1.4.0 keeps the existing verbs, reason codes, MCP tools, and schemas; poststruct 1.3.1 changes finding order only. Every direct bump ran the tree's own battery before the PR, and the staging push CI is green on all six.
+
+No version bump in any of these trees; the bumps ride their next cuts.
