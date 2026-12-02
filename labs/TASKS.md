@@ -1764,3 +1764,60 @@ land on `staging` so the only remaining move is promote -> tag.
   railyard check PASS + self-test PASS. Gates run before the tags, not after.
 - **Still the owner's to do:** nothing on these two. The remaining lane work is
   the rest of the family, which still pins the older freestruct.
+
+## 2026-12-02 - the sweep: the family adopts the new heads
+
+- **The task.** Adopt prestruct 1.6.0 and freestruct 1.5.0 across the family,
+  plus crashtest 1.4.0 and packstruct 1.1.3, and land it all on `staging`.
+  vant and Creadev are issues only - they were excluded on purpose.
+- **Registry is the source of truth, not the lanes.** crashtest 1.4.0,
+  packstruct 1.1.3, prestruct 1.6.0, freestruct 1.5.0. Every pin was set from
+  `npm view`, never from what a sibling repo claimed.
+- **Two pin shapes, and mixing them would have been wrong.** gistory holds
+  prestruct at the root; every other repo holds it under `web/` with its own
+  lockfile. The nested manifests under `govstruct/test/fixtures/fleet/repos/`
+  are fixtures and were left alone.
+- **A pin policy I broke and reverted.** govstruct got `crashtest` widened from
+  `1.4.0` to `^1.4.0` by a careless sed. 1.4.0 is already the registry head, so
+  loosening it adopted nothing and changed pin policy for free. Reverted.
+- **The lane SHA moved once, for everyone.** `docs-lane.yml@cd2536b` ->
+  `@733c0fe` (the v1.5.0 merge), `freestruct-version` -> `'1.5.0'`. Two repos
+  were further back than that: coreforge and the monoforge headless template
+  both sat on `7dfb172` from 2026-11-05, two releases stale.
+- **Templates are inherited pins.** coreforge's `templates/site/` and
+  monoforge's `templates/monoforge-headless/` stamp files into new repos, so a
+  stale pin there is a stale pin in everything minted next. coreforge's is
+  generated - `npm run template`, never a hand edit, and `template:check` was
+  already red on drift before this session touched it.
+- **prestruct had no `freestruct-version` input at all.** It declared
+  `freestruct: ^1.3.0`, so its lane silently took the lane default. That is why
+  its last main run installed 1.4.1 while the pin read 1.3.0. Now `^1.5.0` with
+  an explicit `'1.5.0'`, and the latest run logs
+  `installing: ... freestruct@1.5.0`.
+- **freestruct's own dogfood leg was testing a snapshot nobody ships.**
+  `crashtest-ref: 8738287` is an ancestor of both v1.3.0 and v1.4.0 - a
+  mid-cycle commit, not a release. Moved to `7d56caf` (the v1.4.0 merge).
+- **Receipts.** Every docs lane now logs `installing: ... freestruct@1.5.0` in
+  the build step. That is the proof the pin takes effect; the green check alone
+  is not, because a lane that falls back to its default also goes green.
+- **Gates, per repo.** gistory 68 tests; eyestruct 234 pass / 23 skip, 6 packs
+  `lint --deep`, conformance 10/10; govstruct 287; poststruct full `check` exit
+  0 with self-test 16/16 expected FAIL ids; monoforge forge-shapes all PASSED;
+  crashtest 519 / 0 fail, catalog sync 52 attacks over 14 modules; packstruct
+  10/10 conformance, 11 tests; coreforge 137; gamestruct 37; memstruct 51;
+  tresridge 7; prestruct 466 over 24 files; freestruct gate green.
+- **A dependency bump does not bump a repo version.** Precedent `3d80a15`
+  (packstruct stayed 1.1.3 through a pin bump). No version changed this session.
+- **The one push that failed, and why it was fine.** prestruct's
+  `git push origin main staging` took main and refused staging, because local
+  staging was behind origin. The `staging-ff-sync` job fast-forwarded staging to
+  main on its own within the minute - which is exactly what that workflow is
+  for. No force-push, no second line of history. Freestruct the same way.
+- **Issues filed, not edits.** vant#431 (exact prestruct pin at 1.3.0, a docs
+  lane that is not a thin caller, and `DEPLOY.md` lines that still install
+  1.3.0 by hand) and creadev#59 (no docs lane at all; `monoforge.lock.json` at
+  `0049055`, which is an ancestor of v1.2.0 and **102 commits behind it** - so
+  Creadev runs a doctor that predates the `packs-undelivered` check it needs).
+- **Not done, deliberately.** No promote to `main` for the swept repos; that is
+  the family's own lane and the owner's gate. No version bumps. No PRs opened.
+  vant and Creadev untouched.
