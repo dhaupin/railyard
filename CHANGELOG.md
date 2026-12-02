@@ -2,6 +2,14 @@
 
 All notable changes to railyard. Keep a Changelog format; the version lives in `factory.json`.
 
+### The Dependabot group filter reaches the yard (2026-12-02)
+
+railyard was the one config the family sweep left out, and the bug was live in the queue: PR #88 asked to move `actions/checkout` 4.4.0 to 7.0.1 and `actions/setup-node` 4 to 7.1.0 in one group PR, which is exactly the shape every family config's header forbids. The config now filters the `github-actions` group to `minor` and `patch`, so majors arrive alone, and every update targets `staging`, so a dependabot merge cannot leave the integration branch behind `main` and refuse the ff-sync.
+
+The guard was blind to both laws, which is why the battery stayed green. `scripts/check-dependabot.cjs` now refuses an unfiltered group, a group that admits `major`, a missing `target-branch`, and a `target-branch` that is not `staging`. Five new fixtures drive those refusals (12 cases total), each asserted to bite by name. PR #88 is superseded; Dependabot reads the config from the default branch, so the new shape takes effect when this lands on `main`.
+
+No version bump (0.13.0).
+
 ### The dependabot filter reaches the whole family (2026-11-30)
 
 The bug the previous sweep named and left open - "all 14 configs say majors come alone, then group `github-actions` with no `update-types`" - is closed. prestruct and freestruct were fixed then; the remaining 13 are fixed now, so **15/15** configs carry the filter. Verified by parsing each file with `js-yaml` rather than grepping near it, after a first grep gave a false negative on prestruct. The npm groups in the same files were already correct and untouched.
