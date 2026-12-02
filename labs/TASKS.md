@@ -1821,3 +1821,57 @@ land on `staging` so the only remaining move is promote -> tag.
 - **Not done, deliberately.** No promote to `main` for the swept repos; that is
   the family's own lane and the owner's gate. No version bumps. No PRs opened.
   vant and Creadev untouched.
+
+## 2026-11-03 - eyestruct + poststruct walked; the dependabot branch gap closed
+
+Second pair in the family walk (no promotion to `main`; that gate is the
+owner's). Both repos surveyed, every open issue and PR triaged against
+`staging` rather than against memory.
+
+- **The root cause behind all four stale PRs.** Neither repo set
+  `target-branch`, so Dependabot opened every PR on `main` - which is 15
+  commits behind `staging` on both. That is how eyestruct#120 came to ask for
+  freestruct 1.4.1 and packstruct 1.1.2 while staging carried 1.5.0 and 1.1.3,
+  and how #119 asked to move the docs-lane pin *backwards* to `cd2536b`. Fixed
+  in eyestruct `8d40986` and poststruct `b41b2b3`: all three ecosystems now
+  target `staging`, with the header carrying the same reasoning freestruct,
+  prestruct and tresridge already state. This is the prestruct#146/#147 shape -
+  an update on main leaves main ahead and refuses the staging-ff-sync push.
+- **Closed as already shipped, with registry receipts.** eyestruct#60 asked for
+  a React/Vite capture pack; `eye-spa-dist` shipped in v1.1.0 (`2798644`). The
+  receipt that matters is the tarball, not the tree - `npm pack eyestruct@1.3.2`
+  lists six pack dirs, because the packs were committed and green but
+  *undeliverable* until `files` carried `packs/` (poststruct#79). A tree listing
+  would have been a false receipt for a year.
+- **poststruct#7 and #4 closed on evidence.** #7's five requirements all answer:
+  text profile (`proseOf`), frontmatter as a first-class surface, count+snippet,
+  stable counts/findings, and determinism pinned by `test/language-run.mjs:123`.
+  One honest gap recorded rather than papered over: there is no literal
+  `version` key in the audit JSON, so the shape is stable by semver only.
+  #4's adoption package is live: 13 packs, `lint --deep` clean, conformance
+  10/10.
+- **poststruct#1 closed** - the host-owned `env` key it warned about is declared
+  by every pack that needs one and `lint --deep` accepts it with no false
+  positive. The predicted false-positive generator never fired.
+- **Two left open because they are still true.** eyestruct#78 (`noOverlay`
+  reaches look/spot only, grep = 0 in `lib/ratify.js`), poststruct#97 (no
+  vite/spa pack in the tree), poststruct#3 (its checklist question 3 - are
+  code-adjacent rows a defined row type - is a real fork nobody has taken).
+- **The find worth the walk: eyestruct#114 is sharper than filed.** `slot:` has
+  two readers that disagree. `candidateName` honors it; `ratify.slotDir` derives
+  from `path`. So a row carrying `slot: chapter-i` names its candidate
+  `walk__chapter-i_*` while its canon lives under
+  `chapters-performative-identity/` - the rows that set the field are exactly
+  the ones that cannot pair. **Not patched:** `slotDir` is in the 1.0.0
+  stability law's frozen surface and honoring `slot:` there moves existing canon
+  directories, which is a 2.0 semantic change. Recorded on the issue instead of
+  decided unilaterally. The additive fix - a `baseline` field on `walk --json`
+  rows - is unpinned by any contract test, so it can land as a minor.
+- **No version bump, and here is why.** `git diff <tag>..staging -- lib src bin
+  packs` is empty for both. The `Unreleased` entries are test-only, and `tests/`
+  is not in `files`, so nothing shipped moved. Both stay at 1.3.2 / 1.2.0, which
+  is also what the registry serves.
+- **Gates.** eyestruct 234 pass / 23 skip; poststruct full `check` exit 0.
+  CI green on both new heads (`8d40986`, `b41b2b3`).
+- **Not done, deliberately.** No promotion to `main` for anything. No version
+  bumps. The eyestruct#114 `slotDir` change is flagged, not made.
