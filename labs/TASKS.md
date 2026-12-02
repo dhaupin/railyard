@@ -2138,3 +2138,13 @@ times (`web/package.json`, `web/VERSION`, `web/package-lock.json`, `docs/index.m
 because I bumped only the root. The census is the receipt; it did its job.
 Refusal matrix regenerated - only the version stamp moved, which confirms no
 refusal TEXT changed, so nothing in the refusal contract drifted.
+
+## 2026-12-02 - session: the yard's own Dependabot config, and the guard that could not see it
+
+The family sweep fixed the `github-actions` group filter in 15 configs and left railyard out, so the yard carried the bug the sweep named: a group with no `update-types` takes majors too. It was live in the queue as PR #88, which bundled `actions/checkout` 4.4.0 -> 7.0.1 with `actions/setup-node` 4 -> 7.1.0. The config now filters the group to `minor`/`patch` and targets `staging` (railyard had the same `target-branch` hole the 2026-11-30 log flagged, and a dependabot PR against `main` is the prestruct#146/#147 shape that refuses the ff-sync).
+
+The guard was blind to both laws, which is why the battery stayed green. `scripts/check-dependabot.cjs` now parses each update block's `target-branch` and its groups' `update-types`, and refuses an unfiltered group, a group that admits `major`, a missing `target-branch`, and a non-`staging` target. Five fixtures drive the refusals (12 cases total). Receipts: guard PASS on the live tree, self-test 12/12, full battery green.
+
+The audit also confirmed the family's staging configs are honest: all 15 carry the group filter. Only five carry `target-branch: staging` (eyestruct, freestruct, poststruct, prestruct, tresridge); the other ten still send updates to `main`, which remains the owner decision the 2026-11-30 entry named. PR #88 is superseded by this config and will be re-minted by Dependabot after the fix reaches `main`, the branch the service reads.
+
+No version bump (0.13.0).
