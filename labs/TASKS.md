@@ -1875,3 +1875,36 @@ owner's). Both repos surveyed, every open issue and PR triaged against
   CI green on both new heads (`8d40986`, `b41b2b3`).
 - **Not done, deliberately.** No promotion to `main` for anything. No version
   bumps. The eyestruct#114 `slotDir` change is flagged, not made.
+
+### Correction, same day: the #114 "second bug" was not a bug
+
+The entry above says `slot:` has two readers that disagree and calls it the
+find worth the walk. **That was wrong.** `tests/contract.test.js:212` and
+`lib/walk.js:18` both state the rule: `slot:` is a walk-candidate concern and
+the canon dir follows the path, deliberately, so a canon named for the page and
+a pipeline named for the path need no manual rename between them. Honoring
+`slot:` in `slotDir` would delete what the override is for.
+
+I reached the wrong conclusion by reading `candidateName` and `slotDir` side by
+side and inferring intent from the diff, instead of reading the test that pins
+the pair. The receipt was in the repo the whole time; I did not open it. Logged
+because "receipts, not invention" is the law I broke, not just the one I cited.
+
+What was real is narrower: the pairing was unreadable from `--json`. Fixed in
+eyestruct `1576b30` - each walk row carries `baseline` (the committed
+`labs/.eyes/<slot>/<view>/current.png`, or `null`), resolved through
+`ratify.slotDir` so walk owns no second copy of the rule, and the printed line
+carries it too. Mutation-proven: a baseline that never returns `null` fails the
+new contract leg, and letting `slot:` leak into the canon dir fails it.
+
+**The version lesson, which cost two red CI runs.** I bumped to 1.4.0 by hand.
+Two failures, both correct: `package.json` is not the only version truth
+(`web/package.json` and the README status line move with it), and promoting a
+section out of `[Unreleased]` trips the release-notes law. Both were the
+machinery telling me a release is a lane, not an edit. Reverted to `Unreleased`
+and 1.3.2 - the publish lane is tag-driven, and a bumped version without a tag
+claims a release npm does not serve. Version moves when the promotion gate
+opens.
+
+eyestruct#114 closed with the correction posted. Still open and still true:
+eyestruct#78, poststruct#97, poststruct#3.
