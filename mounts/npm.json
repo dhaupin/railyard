@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-11-03",
+  "updated": "2026-12-02",
   "registry": "https://registry.npmjs.org",
   "note": "The published-version view of the struct family: one row per package, the tree version beside the registry latest. This is the fleet's publish ledger (PRD section 8.6, G13) - railyard reads it, the forges own their cuts. Refresh with `node scripts/check-npm-tracking.cjs --live`; validate offline in CI.",
   "packages": {
@@ -8,21 +8,19 @@
       "repo": "dhaupin/prestruct",
       "tier": "public",
       "tree": "1.6.0",
-      "latest": "1.5.1",
-      "versions": 9,
-      "published": "2026-11-13",
-      "status": "pending",
-      "note": "1.6.0 staged on the prestruct staging branch - not tagged, so npm still serves 1.5.1"
+      "latest": "1.6.0",
+      "versions": 10,
+      "published": "2026-12-02",
+      "status": "published"
     },
     "freestruct": {
       "repo": "dhaupin/freestruct",
       "tier": "public",
       "tree": "1.5.0",
-      "latest": "1.4.1",
-      "versions": 8,
-      "published": "2026-11-13",
-      "status": "pending",
-      "note": "1.5.0 staged on the freestruct staging branch - not tagged, so npm still serves 1.4.1"
+      "latest": "1.5.0",
+      "versions": 9,
+      "published": "2026-12-02",
+      "status": "published"
     },
     "crashtest": {
       "repo": "dhaupin/crashtest",

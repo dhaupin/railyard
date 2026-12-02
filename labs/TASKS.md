@@ -1735,3 +1735,32 @@ land on `staging` so the only remaining move is promote -> tag.
   a cut shipped.
 - **Both staged, neither released.** No tag on either tree: the tag is the owner gate and the ladder publishes on `v*`. `--live` still reads prestruct 1.5.1
   and freestruct 1.4.1, which is now the honest record.
+
+## 2026-12-02 - the cut: prestruct 1.6.0 and freestruct 1.5.0 ship
+
+- **Owner gate passed.** The previous entry closed with "both staged, neither
+  released - the tag is the owner gate". That gate opened. Both trees promoted
+  from `staging` to `main` by PR, then tagged on the merge commit.
+- **Order mattered.** freestruct first (`#92`, merged `733c0fe`, tag `v1.5.0`),
+  prestruct second (`#154`, merged `be31ea4`, tag `v1.6.0`). prestruct's docs
+  lane consumes freestruct, so shipping the dependency before the dependent
+  keeps the registry from ever holding a prestruct whose engine floor is unmet.
+- **Receipts, not claims.** Each publish lane reports success, but the lane is
+  not the proof - the registry is. `npm view freestruct version` -> 1.5.0,
+  `npm view prestruct version` -> 1.6.0, and both exact versions resolve.
+  GH releases exist, not draft: `v1.5.0`, `v1.6.0`.
+- **The ledger went red on purpose, then green on fact.** After tagging,
+  `check-npm-tracking.cjs --live` reported 6 issues - the ledger still claimed
+  prestruct 1.5.1 / freestruct 1.4.1 with `status: pending`. Rows updated to
+  the measured registry facts (versions 10 and 9, published 2026-12-02), notes
+  dropped because the divergence they explained is gone. Now: 13 packages, 13
+  published, 0 pending, 0 held.
+- **An error I made and fixed mid-run.** A `GH_TOKEN=$GITHUB_TOKEN gh ...` with
+  an empty token wiped gh's stored auth and broke the CLI for several commands.
+  Recovered from the platform git credential helper. The lesson is narrow but
+  real: never assign an env var from a possibly-empty secret in a prefix
+  position, and verify auth after touching it.
+- **Battery.** freestruct 201 tests 0 fail; prestruct 466 tests / 24 files;
+  railyard check PASS + self-test PASS. Gates run before the tags, not after.
+- **Still the owner's to do:** nothing on these two. The remaining lane work is
+  the rest of the family, which still pins the older freestruct.
