@@ -43,10 +43,10 @@
     "eyestruct": {
       "repo": "dhaupin/eyestruct",
       "tier": "public",
-      "tree": "1.3.2",
-      "latest": "1.3.2",
-      "versions": 8,
-      "published": "2026-11-13",
+      "tree": "1.4.0",
+      "latest": "1.4.0",
+      "versions": 9,
+      "published": "2026-12-02",
       "status": "published"
     },
     "govstruct": {
