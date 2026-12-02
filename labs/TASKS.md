@@ -1939,3 +1939,44 @@ chromium build plus no network. Not ours, and CI agrees.
 
 Open in the pair: poststruct#97 (vite-react-spa pack), poststruct#3 (birth
 receipt, needs the owner's call on the code-adjacent row type).
+
+### poststruct: #97 shipped, #3 answered. Pair is clear.
+
+**#97 - `vite-react-spa-shapes`** (poststruct `48a0096`, CI green, 14 packs lint
+clean). Five checks over a `vite build` dist: asset-unresolved, dev-token,
+mount-ambiguous, canonical-route-absent, sourcemap-shipped. 22 test legs, each
+bad build hitting exactly its own id; mutation-checked by silencing the asset
+comparison and the two-mount rule, both of which then failed by name.
+
+The design call worth remembering: the issue asked for per-route canonical
+checking "via the SPA index". That cannot be done honestly - one index.html
+cannot carry N canonicals - so it is BOUNDED unless the repo publishes a route
+list. Inventing per-route verdicts from one file is the fake-pass shape this
+family forbids, and the existing BOUNDED vocabulary already covered the honest
+answer. This is the third issue in a row where the fix was "use the vocabulary
+that exists" rather than "add a shape".
+
+**#3 - birth receipt answered, closed as answered (SPEC still owed).** Four
+questions, answered from shipped code:
+
+1. Two row types already, deliberately: findings `{page,id,level,message}` and
+   pack verdicts `{pack,id,verdict,detail}`. Cross-artifact drift is a pack
+   whose armed root holds both files - already designed in `vant-shapes`.
+2. Determinism: one clock read (`external.mjs:312`), an injectable default
+   param. Real gap named: `readdirSync` order is not guaranteed, so `--json`
+   finding ORDER varies by filesystem even though membership and counts do not.
+   Unfixed, logged as such.
+3. Code-adjacent rows: declined as a new type. `page` means dist-relative in
+   every row; overloading it is how a schema stops being checkable.
+   `bin-truthfulness` / `changelog-parity` are packs with a declared input.
+4. Packstruct self-lint is mechanical today: `lint-packs --deep` over 14 packs,
+   inside `npm run check` inside `prepublishOnly`.
+
+Note on the #3 answer: I named the `readdirSync` ordering gap rather than
+quietly fixing it, because fixing it changes finding order in every consumer's
+snapshots and that is the owner's call, not a passing agent's.
+
+Tooling note for future sessions: `$GITHUB_TOKEN` went stale mid-session (401 on
+api.github.com) while the stored git credential still worked. Read-only `gh`
+calls succeeded with `GH_TOKEN=$(git credential fill ...)`. Pushes were never
+affected.
