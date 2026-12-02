@@ -2172,3 +2172,15 @@ The current request was a four-part sweep: latest family pins, a web/docs fictio
 **Shipped.** eyestruct PR #123 (`e2859e3`) and poststruct PR #144 (`07807f8`) merged to staging; test and Deploy docs green on both. The docs lane's deploy is main-gated, so the live docs still serve main's older text until promotion; the source is correct on staging.
 
 No version bump; railyard stays 0.13.0.
+
+## 2026-12-02 - session: eyestruct 1.4.0 cut
+
+Owner gate: "Let's do it, if eyestruct is good to go we can cut v1.4.0."
+
+**The release.** The release commit moved every version surface together (`package.json`, both lockfiles, `web/package.json`, the README status line), folded `[Unreleased]` under `## [1.4.0] - 2026-12-02` with a fresh empty `[Unreleased]` on top, and landed `docs/discussions/announcing-v1.4.0.md` plus its index row. The post is written against the shipped arc: `spot --session` (#121), `overlay: clean` (#78), the `walk --json` baseline (#114), the npm parity gate teeth, and the release-post SEO repair.
+
+**The ladder.** Release PR #124 -> staging `6935e8e`, promotion PR #125 -> main `5ff8a0a`, tag `v1.4.0` on the promotion merge. The tag-driven lane published, cut the GH release, and verified: npm serves 1.4.0 (2026-12-02T21:43Z), the release carries `eyestruct-1.4.0.tgz`, and `Deploy docs` + `test` are green on main. `staging-ff-sync` fast-forwarded staging to main.
+
+**Live receipts.** The 1.4.0 post serves 200 and is in the sitemap; the live start page carries the current pins (`packstruct 1.1.3`, `crashtest ^1.4.0`, `freestruct ^1.5.0`); the live status is asOf `5ff8a0a` with 48 pack cases.
+
+**Ledger.** `mounts/npm.json` eyestruct row -> tree/latest 1.4.0, 9 versions, 2026-12-02; `check-npm-tracking --live` passes across all 13 packages.
