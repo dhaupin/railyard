@@ -2201,3 +2201,13 @@ Owner request: update the family to the newest eyestruct/poststruct where they d
 **Why additive:** eyestruct 1.4.0 keeps the existing verbs, reason codes, MCP tools, and schemas; poststruct 1.3.1 changes finding order only. Every direct bump ran the tree's own battery before the PR, and the staging push CI is green on all six.
 
 No version bump in any of these trees; the bumps ride their next cuts.
+
+## 2026-12-02 - session: the railyard backlog (#121, #125, #31, PR #88)
+
+**#121 - civicbestiary registered.** `mounts/state.json` gains the civicbestiary row (public, `tree: civicbestiary/`). It was adopted from the coreforge template, so there is no `civicbestiary-staging/` to name; the tree field is a label, and the boot README says exactly that. The payload dir landed at `mounts/public/civicbestiary/boot/README.md` because the battery refuses a registered public mount without one. tresridge was already registered in both `state.json` and `npm.json` (1.2.0), so the issue's second row was stale.
+
+**#125 - Agent time adopted.** The prose now sits near the top of `AGENTS.md`, before Layout, as maintainer policy rather than advice. The rollout to the member repos rides separate PRs, each gated by its own prose check.
+
+**#31 - Dependabot flow.** The config fix (the group filters to minor/patch, updates target `staging`) is on staging; promoting staging to main lands it, after which the open Dependabot PR #88 (a bundled checkout v4->v7 + setup-node v4->v7 major group) is superseded and closes.
+
+**Gates.** check-railyard PASS, self-test PASS, action pins PASS, npm tracking PASS (13 packages), orchestrator battery 40/40.
