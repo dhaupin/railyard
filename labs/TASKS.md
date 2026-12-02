@@ -1980,3 +1980,41 @@ Tooling note for future sessions: `$GITHUB_TOKEN` went stale mid-session (401 on
 api.github.com) while the stored git credential still worked. Read-only `gh`
 calls succeeded with `GH_TOKEN=$(git credential fill ...)`. Pushes were never
 affected.
+
+### poststruct 1.3.0: findings are now a pure function of tree content
+
+Follow-up to the determinism gap I named in the #3 receipt and declined to fix
+without a ruling. Ruling: minor. Shipped at poststruct `22f796e`, CI green.
+
+**Probing the gap found a worse bug than the one I reported.** I had said
+finding ORDER varies by filesystem, which is cosmetic. What actually varies is
+the i18n VERDICT: it inferred the tree's canonical host from the first
+canonical link in walk order, then judged every page's hreflang edges against
+it. Two pages disagreeing about their host is a real misconfiguration, and one
+walk order reported the broken hreflang while the other silently discarded it.
+Same tree, same bytes, opposite verdict.
+
+Fix: each page is judged against its own canonical host; tree-host fallback is
+derived from the lexicographically first canonical (content, not walk order).
+Both walks sort. `loadPage` forward-slashes `page`.
+
+**The testing lesson is the part worth keeping.** My first determinism test
+compared two creation orders and passed. Then I removed the sort to check it
+bit - and it still passed, because every filesystem reachable in this container
+returns sorted entries (overlayfs and ext4 both, even at 400 files with a
+shuffled creation order). A creation-order test ASSERTS the law without
+EXERCISING it. I added two legs that inject a reversed `readdir`; those bite.
+This is the "a check that never fails proves nothing" rule applied to the test
+itself, and I nearly shipped the toothless version.
+
+I also had to inject `readdir` into `walkHtml`/`walkText` to make that possible,
+which is the same injectable-dependency pattern the 1.3.0 determinism law
+prescribes - the law applied to its own fix.
+
+One leg is honestly unprovable here: `loadPage` normalization is a no-op on
+Linux, so removing it changes nothing and the test stays green. It bites on
+Windows, where CI does not run. The test file says so rather than implying
+coverage it does not have.
+
+Battery: 97 PASS lines, all gates green (packs lint, conformance, docs
+frontmatter/links/style/fiction/jekyll/language, action pins, prestruct pins).
