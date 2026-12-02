@@ -1716,3 +1716,22 @@ are byte-identical, so the engine's refusal to overwrite is correct.
 **Lane state.** prestruct `staging` at the fix commit, freestruct `staging` at
 its fix commit, monoforge `staging` at its fix commit; nothing pushed, so the
 promotion lane is untouched until the owner calls it.
+
+### 2026-11-03 - session: two cuts staged, the ledger told the truth
+
+The owner called both bumps after the release audit, and asked that everything
+land on `staging` so the only remaining move is promote -> tag.
+
+- **prestruct 1.5.1 -> 1.6.0 (minor).** Two configs that used to build now fail validation (colliding routes, a query-bearing `siteUrl`), plus the cross-page audit and seven implemented SEO seams. Twelve surfaces moved; the release post
+  and its index row landed with it.
+- **freestruct 1.4.1 -> 1.5.0 (minor, correcting my own patch read).** No new
+  refusal, which is why I first said patch - but the audit gained four
+  site-level FAIL classes, and a tree that audits clean today can fail tomorrow on a real defect. A new FAIL class is a surface. Thirteen surfaces moved.
+- **The ledger earned its keep.** `mounts/npm.json` derives status from
+  (latest, tree), so moving each `tree` to the staged version flipped it to
+  `pending` and refused to pass until each row carried a note saying why npm
+  still serves the old version. That is the guard refusing an unexplained
+  divergence, not a formality - the alternative is a ledger that quietly claims
+  a cut shipped.
+- **Both staged, neither released.** No tag on either tree: the tag is the owner gate and the ladder publishes on `v*`. `--live` still reads prestruct 1.5.1
+  and freestruct 1.4.1, which is now the honest record.
