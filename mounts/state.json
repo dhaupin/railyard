@@ -25,10 +25,10 @@
       "repo": "dhaupin/tresridge",
       "boot": {}
     },
-    "civicbestiary": {
+    "civic-bestiary": {
       "tier": "public",
-      "tree": "civicbestiary/",
-      "repo": "dhaupin/civicbestiary",
+      "tree": "civic-bestiary/",
+      "repo": "dhaupin/civic-bestiary",
       "boot": {}
     }
   }
