@@ -2223,3 +2223,13 @@ No version bump in any of these trees; the bumps ride their next cuts.
 - Pins are the latest published, and the locks resolve them: eyestruct `prestruct ^1.6.0` (web), `freestruct ^1.5.0`, `packstruct 1.1.3`, `crashtest ^1.4.0`, `poststruct 1.3.1`; poststruct `prestruct ^1.6.0` (web), `packstruct 1.1.3`, `crashtest 1.4.0`, `eyestruct 1.4.0`.
 - No cut: the only unreleased changes are docs and a devDep, and poststruct's own rule is "never mint a patch version for a docs-only change". Both trees promoted to main without a tag (eyestruct #127, poststruct #148).
 - packstruct carries 1.1.4 on staging (two real `lint --deep` fixes, #125/#126) while the registry serves 1.1.3. Nothing pins 1.1.4, so it waits for its own cut.
+
+### 2026-12-02 - session: the dependabot sweep, and the queue it left
+
+- The group filter was already in every tree; the missing half of railyard#31 was `target-branch: staging`. Added to eight trees (crashtest, packstruct, govstruct, memstruct, gistory, coreforge, monoforge, stegoframe); tresridge already carried it. Nine issues closed with receipts.
+- coreforge's battery refused the config change until `templates/site/.github/dependabot.yml` was regenerated - the template is part of the battery, not a copy.
+- Merged: the 8 config PRs; prestruct #158/#157/#155; tresridge #48/#47; six web bumps (`react-router-dom 7.18.7` + `vite 8.4.0`: crashtest, packstruct, govstruct, memstruct, monoforge, coreforge); coreforge's `ruby/setup-ruby v1.345.0`; gamestruct #62 (`eyestruct@1.4.0`).
+- Closed as superseded: 11 stale dependabot PRs whose base predated staging's pins (crashtest #135/#134, packstruct #124, govstruct #88, memstruct #40, gistory #100/#99, monoforge #95/#89, coreforge #82/#73).
+- Left open with triage: the majors that break - govstruct #67 and coreforge #61 (js-yaml 5 has no default export), memstruct #35 (coreforge 1.0 drifts `sync:check`), gistory #103/#102/#101/#79 (eslint 10, TS 7).
+- packstruct #120 was already fixed on staging (`57d237c`); closed. 1.1.4 is staged and release-ready: 11/11 tests, `check` green, version surfaces at 1.1.4. The tag is the owner gate.
+- Queue: 85 -> 55 open items across the family (the 28 vant items and the coreforge/monoforge backlogs are untouched real work).
