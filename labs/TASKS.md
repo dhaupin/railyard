@@ -1908,3 +1908,34 @@ opens.
 
 eyestruct#114 closed with the correction posted. Still open and still true:
 eyestruct#78, poststruct#97, poststruct#3.
+
+### eyestruct#78 closed: `overlay: clean` is a route key, not a flag
+
+The issue asked for `--no-overlay` threaded through `ratify` and `walk`. I did
+thread it, but as a route-row key instead, because the issue's own warning rules
+out the flag shape: a flag is set by whoever ran the cut, so the next walk by
+someone else disagrees and every candidate reads DIFFERS forever. Canon is a
+committed artifact; the decision has to commit with it.
+
+`overlay: clean` | `annotated` (the default, absent = annotated), jailed at the
+manifest read like `tolerance:`. One reader, `manifest.noOverlayFor`, called by
+`ratify`, `walk`, and the MCP lane - and a contract leg now asserts no lane
+re-derives it inline. That last assertion is the one that would have caught the
+original gap, where all three lanes simply never passed the option.
+
+This is the second time in two issues that the fix was "route the decision
+through the existing named reader" rather than "add a parameter". Worth noting
+as a pattern: the family's stability comes from single-owner readers, and a
+new capability that arrives as a bare parameter tends to arrive with a second
+owner.
+
+Proof: real-browser test cuts clean canon, ratifies it at exit 0, and pairs the
+walk row to the same file; mutation-reverted each lane and each fails with the
+trap the issue named. eyestruct `cf58147`, CI green.
+
+Local suite still shows 3 failures (`look captures real pixels`, two `bundle
+lane`) - verified identical on clean HEAD before the change: this box's
+chromium build plus no network. Not ours, and CI agrees.
+
+Open in the pair: poststruct#97 (vite-react-spa pack), poststruct#3 (birth
+receipt, needs the owner's call on the code-adjacent row type).
