@@ -2018,3 +2018,86 @@ coverage it does not have.
 
 Battery: 97 PASS lines, all gates green (packs lint, conformance, docs
 frontmatter/links/style/fiction/jekyll/language, action pins, prestruct pins).
+
+## 2026-11-03 - poststruct 1.3.1: valid markup no longer fails
+
+dhaupin said "everything is valid", and that was the whole brief. The 1.3.0
+release fixed determinism; this one fixes the opposite failure mode - the audit
+reporting FAILs on input that is correct. Both are trust bugs, and this one is
+worse, because a false FAIL teaches the reader to skim past the FAIL column.
+
+**The class, not the instances.** Every module read HTML attributes with its own
+regex and each assumed one spelling: double quotes, lowercase names, `rel`
+before `href`. So `rel='canonical'` was reported `head/canonical-missing`, and
+`<META NAME="description">` was reported `head/description-missing`. Confirmed by
+probe before touching anything: 5 of 5 canonical spellings, 2 of 2 description
+spellings, all false FAILs on legal HTML.
+
+Fix: one attribute reader in `src/core.mjs` (`attrs`, `attr`, `hasAttr`,
+`relTokens`, `findTags`) and every module reads through it - head, i18n, feeds,
+a11y, links, external. `rel` is a TOKEN LIST (`rel="canonical alternate"`), not
+an opaque string. `findTags` is case-insensitive.
+
+Two false NEGATIVES fell out of the same seam and are fixed: `data-alt` counted
+as `alt` (any attribute containing the name matched), and an unquoted `href` was
+never extracted at all. My own test caught a third: stripping `/>` ate the
+trailing slash of `href=https://e.com/>`, truncating the URL.
+
+**Empty frontmatter is a valid block.** `---`/`---` with nothing between is what
+Jekyll, Eleventy, and Hugo emit. `splitFrontmatter` required a newline there, so
+the block read as absent and the delimiters were graded as prose - two false
+FAILs on a legal file. Unterminated blocks still report malformed.
+
+**Wrong-shaped config now refuses by name.** `scope.is404` (string),
+`scope.skip` (string/number), `checks` (string, iterated per-character as
+`checks['0'] is 'o'`), `bannedTerms` (string), `textDirs` (a file -> bare
+`ENOTDIR` with a temp path). All raw crashes before; all named config errors now.
+
+**The mistake I made and caught.** My first config guards were written from
+memory of the API, not from the code: I asserted `dashClasses` is an array (it is
+an object of name -> regex source) and that `bannedTerms` is strings (it accepts
+strings OR `{ term, level }`). The battery caught both - a guard that refuses a
+legal config is the same bug class as a check that fails valid markup. Both
+guards now validate the documented shapes, and the regression test pins the
+legal spellings as hard as the illegal ones.
+
+Also: feeds walk sorted (determinism law missed in one file), dead
+`expectedLocs` dropped.
+
+New leg `test/valid-markup-run.mjs`, mutation-proven 5 ways: reverting the
+canonical regex, making `attrs` case-sensitive, dropping a config guard, making
+`hasAttr` blind, and reverting `splitFrontmatter` each turn it red with the
+specific spelling named. The negative legs assert the real defects still fire, so
+tolerance can never be satisfied by going blind.
+
+Battery: 101 PASS lines, all gates green (packs lint, conformance, docs
+frontmatter/links/style/fiction/jekyll/language, action pins, prestruct pins).
+
+Held: no promotion to `main`. 1.3.1 is a patch - bug fixes against contracts
+already documented, nothing removed, no id renamed.
+
+### packstruct: two `--deep` bugs filed (issues #125, #126)
+
+Found while auditing 1.1.3 before the correction to poststruct. Both reproduced,
+neither fixed - they are packstruct's to fix under house rule 1.
+
+- **#125 - an escaping entry is imported anyway.** The deep pass guards with
+  `if (flagged === 'entry') continue`, but `shallowFlagged` is keyed
+  `${lane}/${pack}` and holds only the LAST violation norm per pack. `entry` is
+  pushed early, so any later violation (`requires`, `armedByKey`,
+  `armedCoverage`) overwrites it. Result: the run prints the escape refusal and
+  then imports the escaping file - `modulesProbed: 1`, ids censused from
+  `/tmp/outside2.mjs`. With the extra violation removed, `modulesProbed: 0`. The
+  guard works only when `entry` happens to be last. This is the containment
+  class `entryEscapesViaLink` exists to close, and in CI over a contributed pack
+  it is RCE under a check that says it refused.
+- **#126 - a pack can forge its own census.** The report is read with
+  `out.lastIndexOf('PROBE::')`, the marker is a public constant, and the pack
+  runs arbitrary top-level code in that child. A `process.on('exit')` handler
+  writing a fake report wins: duplicate id hidden, `idsCensused: 0`,
+  `violations: []`. Fix shape recommended in the issue: report on a dedicated fd
+  so the pack's stdout cannot reach the report channel at all (structural), with
+  a per-run nonce as the one-line stopgap.
+
+Checked and found sound, for the record: the SSRF guard (literal spellings,
+per-hop redirect re-check), `resolveIn` traversal (4 spellings, all null).
