@@ -2215,3 +2215,11 @@ No version bump in any of these trees; the bumps ride their next cuts.
 **Correction (same session).** The repo is now `dhaupin/civic-bestiary` (the API redirects the old `civicbestiary` name), so the mount id follows the repo: `civic-bestiary` in `state.json`, `mounts/public/civic-bestiary/boot/README.md`, and `tree: civic-bestiary/`.
 
 **#125 rollout.** The prose landed in fifteen trees on staging, each gated by its own battery: coreforge #84, monoforge #97, prestruct #159, poststruct #147, packstruct #127, tresridge #49, eyestruct #126, gistory #105, govstruct #90, memstruct #42, gamestruct #61, crashtest #136, freestruct #93, vant #479, stegoframe #13. civic-bestiary already carried it (its #84). Railyard carries it on main. Promotion to main per tree rides the next release cut, not a docs-only promote.
+
+### 2026-12-02 - session: pins audited, no cut warranted
+
+- eyestruct: 0 open issues/PRs; 1.4.0 published and tagged; battery 247 pass / 0 fail / 19 skipped; `npm run check` green. staging == main at cb1af1d.
+- poststruct: 0 open issues/PRs; 1.3.1 published and tagged; `npm run check` green. staging == main at a06d341.
+- Pins are the latest published, and the locks resolve them: eyestruct `prestruct ^1.6.0` (web), `freestruct ^1.5.0`, `packstruct 1.1.3`, `crashtest ^1.4.0`, `poststruct 1.3.1`; poststruct `prestruct ^1.6.0` (web), `packstruct 1.1.3`, `crashtest 1.4.0`, `eyestruct 1.4.0`.
+- No cut: the only unreleased changes are docs and a devDep, and poststruct's own rule is "never mint a patch version for a docs-only change". Both trees promoted to main without a tag (eyestruct #127, poststruct #148).
+- packstruct carries 1.1.4 on staging (two real `lint --deep` fixes, #125/#126) while the registry serves 1.1.3. Nothing pins 1.1.4, so it waits for its own cut.
