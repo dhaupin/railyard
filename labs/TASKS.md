@@ -2211,3 +2211,5 @@ No version bump in any of these trees; the bumps ride their next cuts.
 **#31 - Dependabot flow.** The config fix (the group filters to minor/patch, updates target `staging`) is on staging; promoting staging to main lands it, after which the open Dependabot PR #88 (a bundled checkout v4->v7 + setup-node v4->v7 major group) is superseded and closes.
 
 **Gates.** check-railyard PASS, self-test PASS, action pins PASS, npm tracking PASS (13 packages), orchestrator battery 40/40.
+
+**Correction (same session).** The repo is now `dhaupin/civic-bestiary` (the API redirects the old `civicbestiary` name), so the mount id follows the repo: `civic-bestiary` in `state.json`, `mounts/public/civic-bestiary/boot/README.md`, and `tree: civic-bestiary/`.
