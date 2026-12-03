@@ -2288,3 +2288,10 @@ No version bump in any of these trees; the bumps ride their next cuts.
 - Family ledger: `mounts/npm.json` coreforge 1.0.1 + gamestruct 1.6.0 (the 2026-12-03 gamestruct release was unledgered); family pack `1.0.1`; the govstruct roster synced (26 members; `check:family` PASS). railyard check PASS; npm tracking live PASS (13 published); action pins PASS.
 - Docs: the 1.0.1 post is live (`docs.creadev.org/coreforge/discussions/announcing-v1.0.1/`; the index row moved off "staged pending npm").
 - Open: the optional apps menu (the govstruct suite port) is designed in coreforge `labs/UPDATE-MODEL.md`; it is the next tranche.
+
+### 2026-12-03 - session: the suite launcher (coreforge 1.0.2, govstruct 1.1.2)
+
+- coreforge 1.0.2: `site.config.js` gains an `apps` list; the web `AppsMenu` and the docs `_includes/apps-menu.html` render the same list immediately LEFT of the burger/hamburger; `sync` fans it into `docs/_config.yml`; `create` starts empty; the template carries no roster. 155 tests pass; npm `coreforge@1.0.2` and GH `v1.0.2` live; the docs post is live.
+- govstruct 1.1.2: the launcher moves immediately LEFT of the menu trigger on both surfaces; 332 tests pass; npm `govstruct@1.1.2` and GH `v1.1.2` live; the docs post is live.
+- Family: pack 1.0.2; the coreforge member note; the ledger coreforge 1.0.2 / govstruct 1.1.2; the govstruct roster synced (26 members; check:family PASS) and the registry roll-up regenerated.
+- The user's correction landed: the launcher is LEFT of the burger on both surfaces, not right.

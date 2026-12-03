@@ -52,10 +52,10 @@
     "govstruct": {
       "repo": "dhaupin/govstruct",
       "tier": "public",
-      "tree": "1.1.1",
-      "latest": "1.1.1",
-      "versions": 5,
-      "published": "2026-11-13",
+      "tree": "1.1.2",
+      "latest": "1.1.2",
+      "versions": 6,
+      "published": "2026-12-03",
       "status": "published"
     },
     "monoforge": {
@@ -88,9 +88,9 @@
     "coreforge": {
       "repo": "dhaupin/coreforge",
       "tier": "public",
-      "tree": "1.0.1",
-      "latest": "1.0.1",
-      "versions": 4,
+      "tree": "1.0.2",
+      "latest": "1.0.2",
+      "versions": 5,
       "published": "2026-12-03",
       "status": "published"
     },
