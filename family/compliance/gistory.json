@@ -1,0 +1,13 @@
+{
+  "id": "gistory",
+  "floors": {
+    "consumer": ">=18",
+    "battery": ">=18"
+  },
+  "version": {
+    "repo": "1.0.0"
+  },
+  "env": [],
+  "pins": [],
+  "clause": {}
+}

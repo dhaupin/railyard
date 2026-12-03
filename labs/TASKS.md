@@ -1,5 +1,17 @@
 # TASKS - the rolling work log
 
+## 2026-12-03 - session: railyard becomes the family's canonical source
+
+**The pivot.** The family definition now lives in railyard. `family/family.json` is the frame config govstruct reads, `family/members/*.json` is the 26-entity roster, and `family/compliance/*.json` is the rules block per member. govstruct is the whitebox frame that doctors, checks, and renders that data; it ships no family facts of its own (its npm tarball already carried none).
+
+**The door.** Seven verbs, one table: `family.list` and `family.status` read the roster, `family.doctor` and `family.render` materialize a workspace and delegate to the installed `govstruct` binary through the cli connector, and `family.add`, `family.update`, and `family.sync` are confirm-gated writes that append to the ledger. `family.sync` writes the family into a frame checkout and removes blocks the family no longer holds, so a retired member cannot linger.
+
+**The teeth.** `scripts/check-railyard.cjs` gains the family truth check (kebab id, filename match, https url, order, aliases, a compliance block per member), and the self-test gains four cases that prove it bites. The orchestrator battery adds eleven family cases, including the frame delegation with a stub binary and the typed refusal when the frame is absent.
+
+**Spec.** PRD section 5 is amended: railyard answers "who is a member" and "where its bytes come from"; govstruct answers "does the data pass the frame's grammar, and what do the surfaces render". The old split (govstruct owns the governance record) is superseded.
+
+**Next.** Cut govstruct's repo over: `railyard family sync --dir /workspace/family/govstruct --confirm`, fence the generated copy, and add a govstruct battery check that refuses a hand edit.
+
 ## 2026-11-29 (cont.) - session: packstruct 1.1.3 cut and published, and the family follows it
 
 The cut approved last session is done end to end: **1.1.3 is on npm, tagged, and
