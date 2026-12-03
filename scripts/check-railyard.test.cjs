@@ -35,11 +35,14 @@ function writeTree(root, overrides = {}) {
   fs.writeFileSync(path.join(root, 'mounts', 'public', 'monoforge', 'boot', 'README.md'), '# monoforge boot\n')
   fs.writeFileSync(path.join(root, 'README.md'), overrides.readme ?? '# railyard\n')
   if (!overrides.noFamily) {
-    fs.mkdirSync(path.join(root, 'family', 'members'), { recursive: true })
-    fs.mkdirSync(path.join(root, 'family', 'compliance'), { recursive: true })
-    fs.writeFileSync(path.join(root, 'family', 'family.json'), overrides.familyConfig ?? JSON.stringify({ schemaVersion: 1, family: { name: 'acme', title: 'The acme family' }, members: { dir: 'members' }, compliance: { dir: 'compliance' } }, null, 2))
-    fs.writeFileSync(path.join(root, 'family', 'members', 'alpha.json'), overrides.member ?? JSON.stringify({ id: 'alpha', name: 'Alpha', url: 'https://alpha.example', repo: 'acme/alpha', order: 1 }, null, 2))
-    fs.writeFileSync(path.join(root, 'family', 'compliance', 'alpha.json'), JSON.stringify({ id: 'alpha' }, null, 2))
+    const pack = path.join(root, 'packs', 'public', 'family')
+    fs.mkdirSync(path.join(pack, 'members'), { recursive: true })
+    fs.mkdirSync(path.join(pack, 'compliance'), { recursive: true })
+    fs.writeFileSync(path.join(pack, 'pack.json'), overrides.pack ?? JSON.stringify({ schemaVersion: 1, name: 'family', description: 'The acme family.', version: '1.0.0', entry: overrides.entry ?? 'index.js' }, null, 2))
+    fs.writeFileSync(path.join(pack, 'index.js'), overrides.entryBody ?? "module.exports = { family: { name: 'acme' }, members: [], compliance: [] }\n")
+    fs.writeFileSync(path.join(pack, 'family.json'), overrides.familyConfig ?? JSON.stringify({ schemaVersion: 1, family: { name: 'acme', title: 'The acme family' }, members: { dir: 'members' }, compliance: { dir: 'compliance' } }, null, 2))
+    fs.writeFileSync(path.join(pack, 'members', 'alpha.json'), overrides.member ?? JSON.stringify({ id: 'alpha', name: 'Alpha', url: 'https://alpha.example', repo: 'acme/alpha', order: 1 }, null, 2))
+    fs.writeFileSync(path.join(pack, 'compliance', 'alpha.json'), JSON.stringify({ id: 'alpha' }, null, 2))
   }
 }
 
@@ -167,7 +170,7 @@ if (fails.length) {
   console.error('RAILYARD SELF-TEST FAIL:\n  ' + fails.join('\n  '))
   process.exit(1)
 }
-console.log('railyard self-test: whole tree PASS, missing key / non-kebab / bad tier / missing boot README / rename split / em dash / version drift / non-kebab mount name / family id-filename mismatch / missing compliance block / non-https url / missing family all refused, horcrux + models out-of-scope honored (own prose still bites) - PASS')
+console.log('railyard self-test: whole tree PASS, missing key / non-kebab / bad tier / missing boot README / rename split / em dash / version drift / non-kebab mount name / family id-filename mismatch / missing compliance block / non-https url / missing family pack / missing pack entry / pack name-dir mismatch / entry with no default export all refused, horcrux + models out-of-scope honored (own prose still bites) - PASS')
 
 // 12. a member id that does not match its filename refused
 {
@@ -178,7 +181,7 @@ console.log('railyard self-test: whole tree PASS, missing key / non-kebab / bad 
 // 13. a member with no compliance block refused
 {
   const root = fixture({})
-  fs.rmSync(path.join(root, 'family', 'compliance', 'alpha.json'))
+  fs.rmSync(path.join(root, 'packs', 'public', 'family', 'compliance', 'alpha.json'))
   const r = run(root)
   assert(r.code === 1 && /compliance block/.test(r.out), `a missing compliance block should FAIL:\n${r.out}`)
 }
@@ -189,8 +192,26 @@ console.log('railyard self-test: whole tree PASS, missing key / non-kebab / bad 
   assert(r.code === 1 && /family_invalid/.test(r.out), `a non-https url should FAIL naming the code:\n${r.out}`)
 }
 
-// 15. a tree with no family refused
+// 15. a tree with no family pack refused
 {
   const r = run(fixture({ noFamily: true }))
-  assert(r.code === 1 && /family_missing/.test(r.out), `a missing family/ should FAIL naming the code:\n${r.out}`)
+  assert(r.code === 1 && /family_pack_invalid/.test(r.out), `a missing family pack should FAIL naming the code:\n${r.out}`)
+}
+
+// 16. a pack entry that does not exist refused
+{
+  const r = run(fixture({ entry: 'missing.js' }))
+  assert(r.code === 1 && /does not exist/.test(r.out), `a missing pack entry should FAIL naming it:\n${r.out}`)
+}
+
+// 17. a pack name that disagrees with its directory refused
+{
+  const r = run(fixture({ pack: JSON.stringify({ schemaVersion: 1, name: 'other', description: 'x', version: '1.0.0', entry: 'index.js' }) }))
+  assert(r.code === 1 && /name must be/.test(r.out), `a pack name/dir mismatch should FAIL:\n${r.out}`)
+}
+
+// 18. a pack entry with no default export refused
+{
+  const r = run(fixture({ entryBody: 'module.exports = null\n' }))
+  assert(r.code === 1 && /default export/.test(r.out), `an entry with no default export should FAIL:\n${r.out}`)
 }
