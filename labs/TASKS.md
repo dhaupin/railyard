@@ -2311,3 +2311,7 @@ govstruct admits synmergia (27 members); the railyard family pack moves to 1.0.3
 ### 2026-12-03 - the two cuts
 
 coreforge 1.1.0 and govstruct 1.2.0 are cut, tagged, and live on npm. The family ledger moves to coreforge 1.1.0 / govstruct 1.2.0; the pack stays 1.0.3 with 27 members; the release posts are live.
+
+### 2026-12-03 - the whitebox patch
+
+coreforge 1.1.1 drops the dogfood site from the npm tarball and adds check:pack to the publish gate. npm serves 1.1.1; the 1.1.0 tarball was the only polluted one.
