@@ -566,6 +566,21 @@ test('family.sync needs confirm and materializes a frame workspace', () => {
   assert.ok(fs.existsSync(path.join(target, 'compliance', 'alpha.json')))
   assert.ok(!fs.existsSync(path.join(target, 'members', 'ghost.json')), 'a removed member must not linger')
   assert.ok(r.removed.includes(path.join('members', 'ghost.json')))
+  assert.ok(r.written.includes('family.generated.json'))
+  const sidecar = JSON.parse(fs.readFileSync(path.join(target, 'family.generated.json'), 'utf8'))
+  assert.strictEqual(sidecar.checksum, familyMod.workspaceChecksum(target))
+  assert.strictEqual(sidecar.members, 1)
+  assert.strictEqual(sidecar.compliance, 1)
+})
+
+test('a hand edit after sync changes the workspace checksum', () => {
+  const root = familyRoot()
+  const target = fs.mkdtempSync(path.join(os.tmpdir(), 'railyard-sync-'))
+  doorAt(root).execute('family.sync', { dir: target, confirm: true })
+  const sidecar = JSON.parse(fs.readFileSync(path.join(target, 'family.generated.json'), 'utf8'))
+  const member = path.join(target, 'members', 'alpha.json')
+  fs.writeFileSync(member, JSON.stringify({ ...ALPHA, name: 'Hand Edited' }, null, 2))
+  assert.notStrictEqual(familyMod.workspaceChecksum(target), sidecar.checksum)
 })
 
 test('family.doctor delegates to the frame and reports its record', () => {

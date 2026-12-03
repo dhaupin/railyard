@@ -16,7 +16,7 @@ This directory is railyard's roster: who the family is, what each member's role 
     railyard family update <id> --file <record.json> --confirm
     railyard family sync --dir <checkout> --confirm
 
-`doctor` and `render` write the family into a temp workspace, hand it to the installed `govstruct` binary, and clean up. `sync` writes the same workspace into a frame checkout and removes blocks that are no longer in the family, so a retired member does not linger.
+`doctor` and `render` write the family into a temp workspace, hand it to the installed `govstruct` binary, and clean up. `sync` writes the same workspace into a frame checkout, removes blocks that are no longer in the family so a retired member does not linger, and writes a `family.generated.json` sidecar (checksum plus counts) so the frame can refuse a hand edit.
 
 ## The law
 
