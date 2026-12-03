@@ -34,10 +34,10 @@
     "packstruct": {
       "repo": "dhaupin/packstruct",
       "tier": "public",
-      "tree": "1.1.3",
-      "latest": "1.1.3",
-      "versions": 7,
-      "published": "2026-11-29",
+      "tree": "1.1.4",
+      "latest": "1.1.4",
+      "versions": 8,
+      "published": "2026-12-03",
       "status": "published"
     },
     "eyestruct": {
