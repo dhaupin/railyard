@@ -10,7 +10,7 @@
 
 **Spec.** PRD section 5 is amended: railyard answers "who is a member" and "where its bytes come from"; govstruct answers "does the data pass the frame's grammar, and what do the surfaces render". The old split (govstruct owns the governance record) is superseded.
 
-**Next.** Cut govstruct's repo over: `railyard family sync --dir /workspace/family/govstruct --confirm`, fence the generated copy, and add a govstruct battery check that refuses a hand edit.
+**Cut over.** govstruct #102 merged. `railyard family sync --dir <checkout> --confirm` writes `family.generated.json` (checksum plus counts) into the frame checkout; `scripts/check-family-generated.cjs` recomputes it and `npm run check` runs it. The sync produced no other diff, so the move is a no-op on the frame side. The fence was proven on the real tree: a hand edit to `members/railyard.json` reds `check:family` naming the recorded and on-disk checksums, and restoring the block returns it to PASS. Staging: test, compliance, crashtest, and the docs build all green.
 
 ## 2026-11-29 (cont.) - session: packstruct 1.1.3 cut and published, and the family follows it
 
