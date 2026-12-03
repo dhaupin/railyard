@@ -2303,3 +2303,7 @@ The PRD for putting every family site on the coreforge shell and registering it 
 ### 2026-12-03 - the fleet PRD decisions
 
 The PRD now records the 20-tree family table + the railyard site (21 surfaces), the out-of-scope pack members, the coreforge-dogfood-first order, railyard owning the stamp, re-stamping the fleet, the synmergia `/web` rename, the full family apps, the copyright + Creadev.org footer, and one PR per site.
+
+### 2026-12-03 - the fleet roaster prep
+
+govstruct admits synmergia (27 members); the railyard family pack moves to 1.0.3 with the same member and compliance block. check:family PASS; govstruct 332 tests; railyard 51 tests; check-railyard PASS.
