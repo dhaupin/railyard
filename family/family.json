@@ -1,0 +1,75 @@
+{
+  "$schema": "https://govstruct.dev/config.schema.json",
+  "schemaVersion": 1,
+  "family": {
+    "name": "dhaupin",
+    "title": "The dhaupin struct family",
+    "github": "dhaupin"
+  },
+  "members": {
+    "dir": "members"
+  },
+  "compliance": {
+    "dir": "compliance"
+  },
+  "manifest": {
+    "out": "apps.json"
+  },
+  "surfaces": {
+    "react": "web/src/components/AppsMenu.jsx",
+    "partial": "web/public/apps-menu.html",
+    "readme": "labs/readme-members.md",
+    "registry": "registry.json",
+    "docs": "docs/_includes/apps-menu.html"
+  },
+  "gates": {
+    "packstruct": true,
+    "crashtest": true,
+    "poststruct": false
+  },
+  "adopters": {
+    "list": [
+      {
+        "id": "creadev-site",
+        "mode": "commit",
+        "note": "issue #23 ask #5: the first outside integrator (the creadev.org forge lane). Declared, mode commit (the interim transport until govstruct is npm-published). No public checkout is reachable yet, so the gate reports it UNCHECKED - a named state, never a silent pass."
+      }
+    ]
+  },
+  "names": {
+    "reserved": [
+      "govstruct",
+      "packstruct",
+      "crashtest",
+      "eyestruct",
+      "poststruct",
+      "tresridge",
+      "monoforge",
+      "coreforge",
+      "railyard",
+      "gistory",
+      "prestruct",
+      "freestruct",
+      "vant",
+      "creadev",
+      "migrare",
+      "stegoframe",
+      "audithole",
+      "threadforge",
+      "weisync",
+      "regarded",
+      "this",
+      "vibeflow",
+      "creadev-security",
+      "creadev-qos",
+      "memstruct",
+      "gamestruct",
+      "navstruct",
+      "flowforge"
+    ]
+  },
+  "lock": {
+    "out": "horcrux",
+    "name": "govstruct"
+  }
+}

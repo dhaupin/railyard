@@ -34,6 +34,13 @@ function writeTree(root, overrides = {}) {
   fs.writeFileSync(path.join(root, 'mounts', 'public', 'coreforge', 'boot', 'README.md'), '# coreforge boot\n')
   fs.writeFileSync(path.join(root, 'mounts', 'public', 'monoforge', 'boot', 'README.md'), '# monoforge boot\n')
   fs.writeFileSync(path.join(root, 'README.md'), overrides.readme ?? '# railyard\n')
+  if (!overrides.noFamily) {
+    fs.mkdirSync(path.join(root, 'family', 'members'), { recursive: true })
+    fs.mkdirSync(path.join(root, 'family', 'compliance'), { recursive: true })
+    fs.writeFileSync(path.join(root, 'family', 'family.json'), overrides.familyConfig ?? JSON.stringify({ schemaVersion: 1, family: { name: 'acme', title: 'The acme family' }, members: { dir: 'members' }, compliance: { dir: 'compliance' } }, null, 2))
+    fs.writeFileSync(path.join(root, 'family', 'members', 'alpha.json'), overrides.member ?? JSON.stringify({ id: 'alpha', name: 'Alpha', url: 'https://alpha.example', repo: 'acme/alpha', order: 1 }, null, 2))
+    fs.writeFileSync(path.join(root, 'family', 'compliance', 'alpha.json'), JSON.stringify({ id: 'alpha' }, null, 2))
+  }
 }
 
 function fixture(overrides) {
@@ -160,4 +167,30 @@ if (fails.length) {
   console.error('RAILYARD SELF-TEST FAIL:\n  ' + fails.join('\n  '))
   process.exit(1)
 }
-console.log('railyard self-test: whole tree PASS, missing key / non-kebab / bad tier / missing boot README / rename split / em dash / version drift / non-kebab mount name all refused, horcrux + models out-of-scope honored (own prose still bites) - PASS')
+console.log('railyard self-test: whole tree PASS, missing key / non-kebab / bad tier / missing boot README / rename split / em dash / version drift / non-kebab mount name / family id-filename mismatch / missing compliance block / non-https url / missing family all refused, horcrux + models out-of-scope honored (own prose still bites) - PASS')
+
+// 12. a member id that does not match its filename refused
+{
+  const r = run(fixture({ member: JSON.stringify({ id: 'beta', name: 'Beta', url: 'https://beta.example', repo: 'acme/beta', order: 1 }) }))
+  assert(r.code === 1 && /family_id_invalid/.test(r.out), `an id/filename mismatch should FAIL naming the code:\n${r.out}`)
+}
+
+// 13. a member with no compliance block refused
+{
+  const root = fixture({})
+  fs.rmSync(path.join(root, 'family', 'compliance', 'alpha.json'))
+  const r = run(root)
+  assert(r.code === 1 && /compliance block/.test(r.out), `a missing compliance block should FAIL:\n${r.out}`)
+}
+
+// 14. a member url that is not https refused
+{
+  const r = run(fixture({ member: JSON.stringify({ id: 'alpha', name: 'Alpha', url: 'http://alpha.example', repo: 'acme/alpha', order: 1 }) }))
+  assert(r.code === 1 && /family_invalid/.test(r.out), `a non-https url should FAIL naming the code:\n${r.out}`)
+}
+
+// 15. a tree with no family refused
+{
+  const r = run(fixture({ noFamily: true }))
+  assert(r.code === 1 && /family_missing/.test(r.out), `a missing family/ should FAIL naming the code:\n${r.out}`)
+}

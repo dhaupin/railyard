@@ -33,7 +33,7 @@ railyard's `mounts/state.json` and govstruct's `apps.json` are the same roster s
 | railyard | composer | this: the container the forges live in |
 | gistory | factory | holds staging trees, ferries proven blocks (superseded by railyard's mount registry) |
 
-The roster is **data**, not code. govstruct owns the governance record; railyard owns the operational record; they meet at `repo` plus `role`/`tier`.
+The roster is **data**, not code. railyard owns the governance record and the operational record; govstruct is the whitebox frame that validates and renders the data, and it ships no family facts. The two records meet at `repo` plus `role`/`tier`.
 
 ## 3. Scope (draft)
 - mint, cut, create, update, push, track, download
@@ -59,10 +59,12 @@ railyard's `mounts/state.json` and govstruct's `apps.json` are the **same roster
 
 | question | who answers it |
 |---|---|
-| who is a member, what is its role, is it live | govstruct (the governance record) |
-| where does its staged payload live, which tier, what boot bytes | railyard (the operational record) |
+| who is a member, what is its role, is it live | railyard (the canonical roster, `family/`) |
+| what rules must a member hold (floors, compliance) | railyard (`family/compliance/`) |
+| where does its staged payload live, which tier, what boot bytes | railyard (the operational record, `mounts/`) |
+| does the data pass the frame's grammar, and what do the surfaces render | govstruct (the whitebox frame, delegated) |
 
-Neither is authoritative for the other's field. govstruct does not know how a tar is cut; railyard does not know whether a member is `Live` or `Backburner`. They meet at `repo` + `tier`/`role`, and a **disagreement is drift** govstruct's doctor refuses (the home-drift rule, govstruct PRD section 16.6).
+The governance record and the operational record are both railyard's. govstruct is a frame: it takes a workspace (`govstruct.config.json` plus `members/` and `compliance/`) and doctors, checks, and renders it. railyard materializes that workspace from `family/` and delegates, so the frame never learns railyard's internals and railyard never reimplements the grammar. The two records still meet at `repo` + `tier`/`role`, and a **disagreement is drift** the frame's doctor refuses (the home-drift rule, govstruct PRD section 16.6).
 
 ### The home field
 
@@ -82,8 +84,8 @@ The flow, each step riding a gate that already exists:
 
 1. **Mint** - railyard runs `monoforge new`; the tree is born with `FORGE-TODO` slots, which are **failures, not warnings** (monoforge's law).
 2. **Doctor** - `monoforge doctor` refuses while any slot is unfilled. An agent cannot stamp a placeholder.
-3. **Register** - on green, railyard writes the mount entry and govstruct's manifest gains the member row.
-4. **Verify** - `govstruct doctor --suite` re-checks the new member like any other. **A stamp the suite refuses is not a member**, however green monoforge called it - two independent gates.
+3. **Register** - on green, railyard writes the mount entry and the family roster (`family/members/`) gains the member row; `family.sync` hands it to the frame.
+4. **Verify** - `railyard family doctor` re-checks the new member through the frame like any other. **A stamp the suite refuses is not a member**, however green monoforge called it - two independent gates.
 
 ### The door (the agent-facing verb family)
 

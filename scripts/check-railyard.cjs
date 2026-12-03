@@ -22,7 +22,10 @@
 //   3b. no rename split: the old and new id of a known rename (PRD 8) must
 //      not both be registered - a rename lands as one id, not two.
 //   4. dash law: no em/en dash in any committed prose (house law, none ever).
-//   5. version truth: factory.json version == the newest `## [x.y.z]`
+//   5. family truth: family/family.json + members/ + compliance/ validate
+//      (kebab id, filename match, https url, order, aliases, a block per
+//      member).
+//   6. version truth: factory.json version == the newest `## [x.y.z]`
 //      heading in CHANGELOG.md.
 //
 // Exit 1 on any violation, evidence inline (file:line where a line exists).
@@ -170,7 +173,26 @@ for (const p of walk(ROOT)) {
   })
 }
 
-// --- 5. version truth -----------------------------------------------------
+// --- 5. family truth (the canonical roster) -------------------------------
+// railyard governs who the family is; govstruct is the frame that doctors the
+// data. The roster is a truth surface, so the battery validates it here
+// rather than trusting a hand-edited block.
+try {
+  const family = require(path.join(__dirname, '..', 'lib', 'family'))
+  const v = family.validate(ROOT)
+  if (!v.ok) {
+    for (const f of v.findings) {
+      const where = f.details && f.details.file ? ` (${rel(f.details.file)})` : ''
+      problems.push(`family: [${f.code}] ${f.message}${where}`)
+    }
+  } else {
+    notes.push(`family: ${family.list(ROOT).count} member(s) validated`)
+  }
+} catch (err) {
+  problems.push(`family/: cannot validate (${err.code || err.message})`)
+}
+
+// --- 6. version truth -----------------------------------------------------
 const changelogPath = path.join(ROOT, 'CHANGELOG.md')
 if (!factory || typeof factory.version !== 'string') {
   problems.push('CHANGELOG.md: version truth not checked (factory.json version unreadable)')

@@ -435,3 +435,160 @@ test('the vant adapter execs the same door', () => {
   assert.deepStrictEqual(adapter.exec('mount.list').mounts, door.execute('mount.list').mounts)
   assert.strictEqual(adapter.verbs().length, verbs.names().length)
 })
+
+// --- family (the canonical roster; govstruct is the frame) ----------------
+
+const familyMod = require(path.join(ROOT, 'lib', 'family'))
+
+const ALPHA = {
+  id: 'alpha',
+  name: 'Alpha',
+  role: 'arm',
+  url: 'https://alpha.example',
+  repo: 'acme/alpha',
+  npm: null,
+  aliases: [],
+  home: null,
+  blurb: 'a',
+  icon: 'alpha',
+  order: 1,
+  status: 'Live',
+  section: 'open-source',
+  needs: [],
+  grants: [],
+}
+
+function familyRoot() {
+  const root = tmpRoot()
+  fs.mkdirSync(path.join(root, 'family', 'members'), { recursive: true })
+  fs.mkdirSync(path.join(root, 'family', 'compliance'), { recursive: true })
+  fs.writeFileSync(path.join(root, 'family', 'family.json'), JSON.stringify({
+    schemaVersion: 1,
+    family: { name: 'acme', title: 'The acme family', github: 'acme' },
+    members: { dir: 'members' },
+    compliance: { dir: 'compliance' },
+    surfaces: { apps: 'apps.json', registry: 'registry.json' },
+  }, null, 2))
+  fs.writeFileSync(path.join(root, 'family', 'members', 'alpha.json'), JSON.stringify(ALPHA, null, 2))
+  fs.writeFileSync(path.join(root, 'family', 'compliance', 'alpha.json'), JSON.stringify({ id: 'alpha', engines: { node: '>=20' } }, null, 2))
+  return root
+}
+
+// A stand-in frame: it answers the two delegations railyard routes.
+const FRAME_STUB = [
+  '#!/usr/bin/env node',
+  'const a = process.argv.slice(2)',
+  "if (a[0] === 'doctor') { console.log(JSON.stringify({ schema: 1, mode: 'doctor', ok: true, refusals: [], report: { memberCount: 1 } })); process.exit(0) }",
+  "if (a[0] === 'render') { console.log('<!-- stub surface ' + (a[1] || '') + ' -->'); process.exit(0) }",
+  'process.exit(0)',
+  '',
+].join('\n')
+
+function stubFrame() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'railyard-frame-'))
+  const bin = path.join(dir, 'govstruct')
+  fs.writeFileSync(bin, FRAME_STUB)
+  fs.chmodSync(bin, 0o755)
+  return bin
+}
+
+function withFrame(bin, fn) {
+  const { CliConnector } = require(path.join(ROOT, 'lib', 'connectors', 'cli'))
+  const original = connectors.FACTORIES.cli
+  connectors.FACTORIES.cli = () => new CliConnector({ govstruct: bin })
+  try {
+    return fn()
+  } finally {
+    connectors.FACTORIES.cli = original
+  }
+}
+
+test('family.list answers from the canonical roster', () => {
+  const r = doorAt(familyRoot()).execute('family.list')
+  assert.strictEqual(r.ok, true)
+  assert.strictEqual(r.count, 1)
+  assert.strictEqual(r.members[0].id, 'alpha')
+  assert.strictEqual(r.family.github, 'acme')
+})
+
+test('family.status refuses an unknown member typed', () => {
+  const r = doorAt(familyRoot()).execute('family.status', { id: 'ghost' })
+  assert.strictEqual(r.ok, false)
+  assert.strictEqual(r.error.code, errors.CODES.FAMILY_UNKNOWN)
+})
+
+test('family.add needs confirm, refuses a duplicate, and writes', () => {
+  const root = familyRoot()
+  const door = doorAt(root)
+  assert.strictEqual(door.execute('family.add', { member: ALPHA }).error.code, errors.CODES.CONFIRM_REQUIRED)
+  assert.strictEqual(door.execute('family.add', { member: ALPHA, confirm: true }).error.code, errors.CODES.FAMILY_EXISTS)
+  const beta = { ...ALPHA, id: 'beta', name: 'Beta', url: 'https://beta.example', repo: 'acme/beta', order: 2 }
+  const r = door.execute('family.add', { member: beta, confirm: true })
+  assert.strictEqual(r.ok, true)
+  assert.ok(fs.existsSync(path.join(root, 'family', 'members', 'beta.json')))
+})
+
+test('family.add refuses a member whose url is not https', () => {
+  const r = doorAt(familyRoot()).execute('family.add', { member: { ...ALPHA, id: 'beta', url: 'http://beta.example' }, confirm: true })
+  assert.strictEqual(r.ok, false)
+  assert.strictEqual(r.error.code, errors.CODES.FAMILY_INVALID)
+})
+
+test('family.update needs confirm, refuses an unknown id, and merges fields', () => {
+  const root = familyRoot()
+  const door = doorAt(root)
+  assert.strictEqual(door.execute('family.update', { id: 'alpha', member: { name: 'A2' } }).error.code, errors.CODES.CONFIRM_REQUIRED)
+  assert.strictEqual(door.execute('family.update', { id: 'ghost', member: { name: 'G' }, confirm: true }).error.code, errors.CODES.FAMILY_UNKNOWN)
+  const r = door.execute('family.update', { id: 'alpha', member: { name: 'Alpha Two' }, confirm: true })
+  assert.strictEqual(r.ok, true)
+  assert.strictEqual(familyMod.status('alpha', root).member.name, 'Alpha Two')
+})
+
+test('family.validate refuses an id that does not match its filename', () => {
+  const root = familyRoot()
+  fs.writeFileSync(path.join(root, 'family', 'members', 'alpha.json'), JSON.stringify({ ...ALPHA, id: 'beta' }, null, 2))
+  const v = familyMod.validate(root)
+  assert.strictEqual(v.ok, false)
+  assert.ok(v.findings.some((f) => f.code === errors.CODES.FAMILY_ID_INVALID))
+})
+
+test('family.sync needs confirm and materializes a frame workspace', () => {
+  const root = familyRoot()
+  const target = fs.mkdtempSync(path.join(os.tmpdir(), 'railyard-sync-'))
+  fs.mkdirSync(path.join(target, 'members'), { recursive: true })
+  fs.writeFileSync(path.join(target, 'members', 'ghost.json'), '{}')
+  const door = doorAt(root)
+  assert.strictEqual(door.execute('family.sync', { dir: target }).error.code, errors.CODES.CONFIRM_REQUIRED)
+  const r = door.execute('family.sync', { dir: target, confirm: true })
+  assert.strictEqual(r.ok, true)
+  assert.ok(fs.existsSync(path.join(target, 'govstruct.config.json')))
+  assert.ok(fs.existsSync(path.join(target, 'members', 'alpha.json')))
+  assert.ok(fs.existsSync(path.join(target, 'compliance', 'alpha.json')))
+  assert.ok(!fs.existsSync(path.join(target, 'members', 'ghost.json')), 'a removed member must not linger')
+  assert.ok(r.removed.includes(path.join('members', 'ghost.json')))
+})
+
+test('family.doctor delegates to the frame and reports its record', () => {
+  withFrame(stubFrame(), () => {
+    const r = doorAt(familyRoot()).execute('family.doctor')
+    assert.strictEqual(r.ok, true)
+    assert.strictEqual(r.doctor.mode, 'doctor')
+    assert.strictEqual(r.family.members, 1)
+  })
+})
+
+test('family.render returns the frame bytes for the surface', () => {
+  withFrame(stubFrame(), () => {
+    const r = doorAt(familyRoot()).execute('family.render', { surface: 'apps' })
+    assert.strictEqual(r.ok, true)
+    assert.match(r.body, /stub surface apps/)
+  })
+})
+
+test('family.doctor refuses typed when the frame is not installed', () => {
+  withFrame('railyard-no-such-bin-xyz', () => {
+    const r = doorAt(familyRoot()).execute('family.doctor')
+    assert.strictEqual(r.ok, false)
+    assert.strictEqual(r.error.code, errors.CODES.CONNECTOR_UNAVAILABLE)
+  })
+})

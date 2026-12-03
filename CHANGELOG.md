@@ -1,3 +1,9 @@
+## [Unreleased]
+
+### Added
+
+- **railyard is the family's canonical source; govstruct is the frame.** The roster (`family/members/*.json`), the rules (`family/compliance/*.json`), and the frame config (`family/family.json`) now live in railyard. Seven verbs ride the one door: `family.list` and `family.status` read the roster, `family.doctor` and `family.render` materialize a workspace and delegate to the installed govstruct binary, and `family.add`, `family.update`, and `family.sync` are confirm-gated writes. The validator gains the family truth check (kebab id, filename match, https url, order, aliases, a compliance block per member), with four new self-test cases proving it bites. govstruct keeps the grammar and the renderer; it ships no family facts.
+
 # Changelog
 
 All notable changes to railyard. Keep a Changelog format; the version lives in `factory.json`.
