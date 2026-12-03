@@ -2307,3 +2307,7 @@ The PRD now records the 20-tree family table + the railyard site (21 surfaces), 
 ### 2026-12-03 - the fleet roaster prep
 
 govstruct admits synmergia (27 members); the railyard family pack moves to 1.0.3 with the same member and compliance block. check:family PASS; govstruct 332 tests; railyard 51 tests; check-railyard PASS.
+
+### 2026-12-03 - the two cuts
+
+coreforge 1.1.0 and govstruct 1.2.0 are cut, tagged, and live on npm. The family ledger moves to coreforge 1.1.0 / govstruct 1.2.0; the pack stays 1.0.3 with 27 members; the release posts are live.

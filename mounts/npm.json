@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-02",
+  "updated": "2026-12-03",
   "registry": "https://registry.npmjs.org",
   "note": "The published-version view of the struct family: one row per package, the tree version beside the registry latest. This is the fleet's publish ledger (PRD section 8.6, G13) - railyard reads it, the forges own their cuts. Refresh with `node scripts/check-npm-tracking.cjs --live`; validate offline in CI.",
   "packages": {
@@ -52,9 +52,9 @@
     "govstruct": {
       "repo": "dhaupin/govstruct",
       "tier": "public",
-      "tree": "1.1.2",
-      "latest": "1.1.2",
-      "versions": 6,
+      "tree": "1.2.0",
+      "latest": "1.2.0",
+      "versions": 7,
       "published": "2026-12-03",
       "status": "published"
     },
@@ -88,9 +88,9 @@
     "coreforge": {
       "repo": "dhaupin/coreforge",
       "tier": "public",
-      "tree": "1.0.2",
-      "latest": "1.0.2",
-      "versions": 5,
+      "tree": "1.1.0",
+      "latest": "1.1.0",
+      "versions": 6,
       "published": "2026-12-03",
       "status": "published"
     },
