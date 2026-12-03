@@ -2233,3 +2233,10 @@ No version bump in any of these trees; the bumps ride their next cuts.
 - Left open with triage: the majors that break - govstruct #67 and coreforge #61 (js-yaml 5 has no default export), memstruct #35 (coreforge 1.0 drifts `sync:check`), gistory #103/#102/#101/#79 (eslint 10, TS 7).
 - packstruct #120 was already fixed on staging (`57d237c`); closed. 1.1.4 is staged and release-ready: 11/11 tests, `check` green, version surfaces at 1.1.4. The tag is the owner gate.
 - Queue: 85 -> 55 open items across the family (the 28 vant items and the coreforge/monoforge backlogs are untouched real work).
+
+### 2026-12-03 - session: packstruct 1.1.4 cut, and the family moves to it
+
+- Cut packstruct 1.1.4 (the owner gate): `[Unreleased]` folded under `## [1.1.4] - 2026-12-02`, the announcement post and its index row landed, and the tag drove publish -> release -> verify. npm serves 1.1.4 (2026-12-03T00:27Z), the GH release carries the served tarball, and `mounts/npm.json` moves to 8 versions.
+- What 1.1.4 is: the deep lint cannot be lied to. An escaping entry is never imported when another violation is present (#125), and the census report rides fd 3, a pipe the pack cannot write (#126). The spec did not move.
+- The family moved to it on staging: crashtest, eyestruct, gamestruct, gistory, govstruct, monoforge, poststruct, prestruct, tresridge (exact devDependency), coreforge (both CI lanes and the adopter template), vant (devDependency, the audit-gate and feed scripts, the compliance pin, and the restamped packstruct feed row). gamestruct auto-promotes, so its main carries the bump.
+- Lock entries were edited in place to the registry integrity, so the diff is the packstruct block and nothing else. Two pre-existing gaps noted, untouched: gamestruct's 1.6.0 is folded and on main but npm still serves 1.5.1 (no tag, no release), and its lock root version still reads 1.5.1.
