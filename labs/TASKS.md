@@ -2299,3 +2299,7 @@ No version bump in any of these trees; the bumps ride their next cuts.
 ### 2026-12-03 - the fleet migration plan is in labs/prd-fleet-coreforge.md
 
 The PRD for putting every family site on the coreforge shell and registering it in railyard: the 16 vs 26 scope, the four exceptions (vant, Creadev, Stegoframe, synmergia), the prep-and-cut gate for coreforge + govstruct, the easiest-first phases, the per-site checklist, and the open decisions.
+
+### 2026-12-03 - the fleet PRD decisions
+
+The PRD now records the 20-tree family table + the railyard site (21 surfaces), the out-of-scope pack members, the coreforge-dogfood-first order, railyard owning the stamp, re-stamping the fleet, the synmergia `/web` rename, the full family apps, the copyright + Creadev.org footer, and one PR per site.
