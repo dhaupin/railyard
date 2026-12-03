@@ -2295,3 +2295,19 @@ No version bump in any of these trees; the bumps ride their next cuts.
 - govstruct 1.1.2: the launcher moves immediately LEFT of the menu trigger on both surfaces; 332 tests pass; npm `govstruct@1.1.2` and GH `v1.1.2` live; the docs post is live.
 - Family: pack 1.0.2; the coreforge member note; the ledger coreforge 1.0.2 / govstruct 1.1.2; the govstruct roster synced (26 members; check:family PASS) and the registry roll-up regenerated.
 - The user's correction landed: the launcher is LEFT of the burger on both surfaces, not right.
+
+### 2026-12-03 - the fleet migration plan is in labs/prd-fleet-coreforge.md
+
+The PRD for putting every family site on the coreforge shell and registering it in railyard: the 16 vs 26 scope, the four exceptions (vant, Creadev, Stegoframe, synmergia), the prep-and-cut gate for coreforge + govstruct, the easiest-first phases, the per-site checklist, and the open decisions.
+
+### 2026-12-03 - the fleet PRD decisions
+
+The PRD now records the 20-tree family table + the railyard site (21 surfaces), the out-of-scope pack members, the coreforge-dogfood-first order, railyard owning the stamp, re-stamping the fleet, the synmergia `/web` rename, the full family apps, the copyright + Creadev.org footer, and one PR per site.
+
+### 2026-12-03 - the fleet roaster prep
+
+govstruct admits synmergia (27 members); the railyard family pack moves to 1.0.3 with the same member and compliance block. check:family PASS; govstruct 332 tests; railyard 51 tests; check-railyard PASS.
+
+### 2026-12-03 - the two cuts
+
+coreforge 1.1.0 and govstruct 1.2.0 are cut, tagged, and live on npm. The family ledger moves to coreforge 1.1.0 / govstruct 1.2.0; the pack stays 1.0.3 with 27 members; the release posts are live.
