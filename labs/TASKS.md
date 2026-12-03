@@ -2295,3 +2295,7 @@ No version bump in any of these trees; the bumps ride their next cuts.
 - govstruct 1.1.2: the launcher moves immediately LEFT of the menu trigger on both surfaces; 332 tests pass; npm `govstruct@1.1.2` and GH `v1.1.2` live; the docs post is live.
 - Family: pack 1.0.2; the coreforge member note; the ledger coreforge 1.0.2 / govstruct 1.1.2; the govstruct roster synced (26 members; check:family PASS) and the registry roll-up regenerated.
 - The user's correction landed: the launcher is LEFT of the burger on both surfaces, not right.
+
+### 2026-12-03 - the fleet migration plan is in labs/prd-fleet-coreforge.md
+
+The PRD for putting every family site on the coreforge shell and registering it in railyard: the 16 vs 26 scope, the four exceptions (vant, Creadev, Stegoframe, synmergia), the prep-and-cut gate for coreforge + govstruct, the easiest-first phases, the per-site checklist, and the open decisions.
