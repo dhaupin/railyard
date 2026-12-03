@@ -2280,3 +2280,11 @@ No version bump in any of these trees; the bumps ride their next cuts.
 - govstruct twins: #105 (wordmark + robots meta), #107 (adopt-icons), #109 (prestruct owns robots). `web/dist/robots.txt` carries 12 User-agent groups; live `/robots.txt` on both sites serves the AEO preset.
 - Closed #36 (rename complete: npm 1.0.0, the yard mount is `coreforge`, govstruct keeps the `flowforge` alias), #61, #75, #77, #78, #79. Remaining coreforge backlog: #35 (the eyestruct snapshot leg) and #32 (the shared schema package). govstruct backlog: 0 open.
 - Receipts: coreforge 143 tests / check / docs; govstruct 332 tests / check / docs / web build (audit 0 failures, 13 warnings). Live: `coreforge.creadev.org` header reads tight, the robots meta carries `max-image-preview:large`, `/robots.txt` is the AEO preset; `govstruct.creadev.org` is the same.
+
+### 2026-12-03 - session: coreforge 1.0.1 (white-label + update cut) and the family ledger
+
+- coreforge 1.0.1 released: npm `coreforge@1.0.1` live, GH release `v1.0.1` with the served asset, provenance verified. The template is neutral and carries the repo scaffolding; a fresh stamp has `.coreforge/stamp.json` and `coreforge update` (shell/site/generated ownership, conflicts in `.coreforge/updates/`, `--check`/`--dry-run`/`--adopt`, managed-key package merge). The 1.0.0 polish batch rides the cut. PRs #100/#102/#104, promotes #101/#103/#105; main == staging `36c083b`.
+- Live proof: `npx coreforge@1.0.1 create` gives a white-label identity (`badge: ''`, `npmUrl = ''`, neutral tagline/title), README/CHANGELOG/DEPLOY/LICENSE/AGENTS/labs, exact `coreforge` 1.0.1, `doctor` PASS, `update --check` up to date, web build PASS with the AEO `dist/robots.txt`.
+- Family ledger: `mounts/npm.json` coreforge 1.0.1 + gamestruct 1.6.0 (the 2026-12-03 gamestruct release was unledgered); family pack `1.0.1`; the govstruct roster synced (26 members; `check:family` PASS). railyard check PASS; npm tracking live PASS (13 published); action pins PASS.
+- Docs: the 1.0.1 post is live (`docs.creadev.org/coreforge/discussions/announcing-v1.0.1/`; the index row moved off "staged pending npm").
+- Open: the optional apps menu (the govstruct suite port) is designed in coreforge `labs/UPDATE-MODEL.md`; it is the next tranche.
