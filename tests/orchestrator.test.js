@@ -460,17 +460,27 @@ const ALPHA = {
 
 function familyRoot() {
   const root = tmpRoot()
-  fs.mkdirSync(path.join(root, 'family', 'members'), { recursive: true })
-  fs.mkdirSync(path.join(root, 'family', 'compliance'), { recursive: true })
-  fs.writeFileSync(path.join(root, 'family', 'family.json'), JSON.stringify({
+  const pack = path.join(root, 'packs', 'public', 'family')
+  fs.mkdirSync(path.join(pack, 'members'), { recursive: true })
+  fs.mkdirSync(path.join(pack, 'compliance'), { recursive: true })
+  fs.writeFileSync(path.join(pack, 'pack.json'), JSON.stringify({
+    schemaVersion: 1,
+    name: 'family',
+    description: 'The acme family.',
+    version: '1.0.0',
+    entry: 'index.js',
+    implements: 'packstruct@1',
+  }, null, 2))
+  fs.writeFileSync(path.join(pack, 'index.js'), "module.exports = { family: { name: 'acme' }, members: [], compliance: [] }\n")
+  fs.writeFileSync(path.join(pack, 'family.json'), JSON.stringify({
     schemaVersion: 1,
     family: { name: 'acme', title: 'The acme family', github: 'acme' },
     members: { dir: 'members' },
     compliance: { dir: 'compliance' },
     surfaces: { apps: 'apps.json', registry: 'registry.json' },
   }, null, 2))
-  fs.writeFileSync(path.join(root, 'family', 'members', 'alpha.json'), JSON.stringify(ALPHA, null, 2))
-  fs.writeFileSync(path.join(root, 'family', 'compliance', 'alpha.json'), JSON.stringify({ id: 'alpha', engines: { node: '>=20' } }, null, 2))
+  fs.writeFileSync(path.join(pack, 'members', 'alpha.json'), JSON.stringify(ALPHA, null, 2))
+  fs.writeFileSync(path.join(pack, 'compliance', 'alpha.json'), JSON.stringify({ id: 'alpha', engines: { node: '>=20' } }, null, 2))
   return root
 }
 
@@ -525,7 +535,7 @@ test('family.add needs confirm, refuses a duplicate, and writes', () => {
   const beta = { ...ALPHA, id: 'beta', name: 'Beta', url: 'https://beta.example', repo: 'acme/beta', order: 2 }
   const r = door.execute('family.add', { member: beta, confirm: true })
   assert.strictEqual(r.ok, true)
-  assert.ok(fs.existsSync(path.join(root, 'family', 'members', 'beta.json')))
+  assert.ok(fs.existsSync(path.join(root, 'packs', 'public', 'family', 'members', 'beta.json')))
 })
 
 test('family.add refuses a member whose url is not https', () => {
@@ -546,7 +556,7 @@ test('family.update needs confirm, refuses an unknown id, and merges fields', ()
 
 test('family.validate refuses an id that does not match its filename', () => {
   const root = familyRoot()
-  fs.writeFileSync(path.join(root, 'family', 'members', 'alpha.json'), JSON.stringify({ ...ALPHA, id: 'beta' }, null, 2))
+  fs.writeFileSync(path.join(root, 'packs', 'public', 'family', 'members', 'alpha.json'), JSON.stringify({ ...ALPHA, id: 'beta' }, null, 2))
   const v = familyMod.validate(root)
   assert.strictEqual(v.ok, false)
   assert.ok(v.findings.some((f) => f.code === errors.CODES.FAMILY_ID_INVALID))

@@ -50,7 +50,7 @@ And there are no breaks in the sense of rest - there is no between-turns state t
 ## Layout
     factory.json        the product identity
     mounts/             the mount registry (public/private/local + state.json)
-    family/             the canonical family truth (family.json + members/ + compliance/)
+    packs/public/family/  the canonical family pack (pack.json + index.js + members/ + compliance/)
     scripts/            the battery (check-railyard.cjs + its self-test) + the family tools
       unwrap-prose.cjs         flows hard-wrapped prose in living surfaces
       check-action-pins.cjs    refuses a floating Action ref (pins, never floats)
@@ -76,7 +76,7 @@ And there are no breaks in the sense of rest - there is no between-turns state t
     .github/workflows/  test.yml (the battery on main + staging)
 
 ## House rules
-1. **The forges stay the source of truth.** railyard drives them; it does not fork their logic. A fix belongs in coreforge or monoforge. The same law holds for the family's frame: railyard owns the roster and rules (`family/`), and govstruct owns the grammar that validates and renders them.
+1. **The forges stay the source of truth.** railyard drives them; it does not fork their logic. A fix belongs in coreforge or monoforge. The same law holds for the family's frame: railyard owns the roster and rules (the `family` pack under `packs/public/`), and govstruct owns the grammar that validates and renders them.
 2. **mounts/ is a proto-spec.** It is being built alongside monoforge and coreforge. dhaupin/gistory (`mounts/`) is testbed one. Change the spec deliberately, and record it in labs/TASKS.md.
 3. **Receipts, not invention.** When railyard takes a shape from a sibling repo, cite the file. Do not invent shapes from memory.
 4. **The log is the memory.** Every session appends to labs/TASKS.md.

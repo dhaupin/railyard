@@ -33,7 +33,7 @@ railyard's `mounts/state.json` and govstruct's `apps.json` are the same roster s
 | railyard | composer | this: the container the forges live in |
 | gistory | factory | holds staging trees, ferries proven blocks (superseded by railyard's mount registry) |
 
-The roster is **data**, not code. railyard owns the governance record and the operational record; govstruct is the whitebox frame that validates and renders the data, and it ships no family facts. The two records meet at `repo` plus `role`/`tier`.
+The roster is **data**, not code. railyard owns the governance record (the `family` pack under `packs/public/`) and the operational record; govstruct is the whitebox frame that validates and renders the data, and it ships no family facts. The two records meet at `repo` plus `role`/`tier`.
 
 ## 3. Scope (draft)
 - mint, cut, create, update, push, track, download
@@ -59,12 +59,12 @@ railyard's `mounts/state.json` and govstruct's `apps.json` are the **same roster
 
 | question | who answers it |
 |---|---|
-| who is a member, what is its role, is it live | railyard (the canonical roster, `family/`) |
-| what rules must a member hold (floors, compliance) | railyard (`family/compliance/`) |
+| who is a member, what is its role, is it live | railyard (the canonical roster, `packs/public/family/`) |
+| what rules must a member hold (floors, compliance) | railyard (`packs/public/family/compliance/`) |
 | where does its staged payload live, which tier, what boot bytes | railyard (the operational record, `mounts/`) |
 | does the data pass the frame's grammar, and what do the surfaces render | govstruct (the whitebox frame, delegated) |
 
-The governance record and the operational record are both railyard's. govstruct is a frame: it takes a workspace (`govstruct.config.json` plus `members/` and `compliance/`) and doctors, checks, and renders it. railyard materializes that workspace from `family/` and delegates, so the frame never learns railyard's internals and railyard never reimplements the grammar. The two records still meet at `repo` + `tier`/`role`, and a **disagreement is drift** the frame's doctor refuses (the home-drift rule, govstruct PRD section 16.6).
+The governance record and the operational record are both railyard's. govstruct is a frame: it takes a workspace (`govstruct.config.json` plus `members/` and `compliance/`) and doctors, checks, and renders it. railyard materializes that workspace from the `family` pack and delegates, so the frame never learns railyard's internals and railyard never reimplements the grammar. The two records still meet at `repo` + `tier`/`role`, and a **disagreement is drift** the frame's doctor refuses (the home-drift rule, govstruct PRD section 16.6).
 
 ### The home field
 
