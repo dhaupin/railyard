@@ -10,6 +10,8 @@ The pack follows the shared `/packs` spec ([packstruct](https://github.com/dhaup
     members/*.json         one block per member, the roster
     compliance/*.json      one block per member, the rules
 
+Each member carries a display `order`. The launcher, the registry, and the README table sort by it, so one sequence drives every surface. The sequence mirrors [creadev.org/projects](https://creadev.org/projects) (Vant, Coreforge, Monoforge, Crashtest, ...), with the roster-only members (creadev, tresridge, railyard) after the page's entries.
+
 ## The door
 
     railyard family                    the roster (family.list)

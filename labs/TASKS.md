@@ -12,6 +12,8 @@
 
 **The pack.** The family data moved from `family/` to `packs/public/family/`: `pack.json` (schemaVersion 1, name family, version 1.0.0, entry index.js, implements packstruct@1), an `index.js` entry that exports `{ family, members, compliance }`, and the JSON data beside it. `packstruct lint packs --deep` passes, the validator checks the manifest and probes the entry's default export, and CI runs the spec linter at an exact version. `family.sync` output is unchanged, so govstruct's receipt still holds.
 
+**The order and the shell.** The 26 member blocks now carry a display `order` mirroring creadev.org/projects, with the roster-only Creadev, Tresridge, and Railyard after the page's entries. govstruct's launcher, registry, and README table all sort by `order`. In the same pass, govstruct and coreforge moved the paint-scheme chooser out of the header into the menu drawer (web) / sidebar (docs) under "Appearance", and the launcher is explicitly ordered to the right of the menu trigger. govstruct added `test/shell-layout.test.mjs`; coreforge added `tests/shell-layout.test.cjs`.
+
 **Cut over.** govstruct #102 merged. `railyard family sync --dir <checkout> --confirm` writes `family.generated.json` (checksum plus counts) into the frame checkout; `scripts/check-family-generated.cjs` recomputes it and `npm run check` runs it. The sync produced no other diff, so the move is a no-op on the frame side. The fence was proven on the real tree: a hand edit to `members/railyard.json` reds `check:family` naming the recorded and on-disk checksums, and restoring the block returns it to PASS. Staging: test, compliance, crashtest, and the docs build all green.
 
 ## 2026-11-29 (cont.) - session: packstruct 1.1.3 cut and published, and the family follows it
