@@ -1,0 +1,26 @@
+{
+  "id": "crashtest",
+  "name": "Crashtest",
+  "role": "arm",
+  "url": "https://crashtest.creadev.org",
+  "repo": "dhaupin/crashtest",
+  "npm": "crashtest",
+  "aliases": [],
+  "home": null,
+  "blurb": "Adversarial in-process QA: seeded campaigns whose verdicts refuse new exploits by name.",
+  "icon": "crashtest",
+  "order": 4,
+  "status": "Live",
+  "section": "open-source",
+  "needs": [
+    {
+      "id": "packstruct",
+      "floor": ">=1"
+    }
+  ],
+  "grants": [],
+  "clause": {
+    "27001-A.8.29": "crashtest: seeded adversarial campaigns refuse new exploits by name",
+    "27001-A.8.26": "crashtest: security requirements exercised as campaigns"
+  }
+}

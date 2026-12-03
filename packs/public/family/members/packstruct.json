@@ -1,0 +1,21 @@
+{
+  "id": "packstruct",
+  "name": "Packstruct",
+  "role": "arm",
+  "url": "https://packstruct.creadev.org",
+  "repo": "dhaupin/packstruct",
+  "npm": "packstruct",
+  "aliases": [],
+  "home": null,
+  "blurb": "The shared /packs spec and its zero-dependency lint CLI; one manifest, entry, and lifecycle contract.",
+  "icon": "packstruct",
+  "order": 19,
+  "status": "Live",
+  "section": "open-source",
+  "needs": [],
+  "grants": [],
+  "clause": {
+    "9001-8.5.1": "packstruct lint: the frozen manifest grammar, enforced",
+    "27001-A.8.28": "packstruct lint: strict checks, refusal by name"
+  }
+}

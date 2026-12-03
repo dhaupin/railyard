@@ -22,13 +22,21 @@
 //   3b. no rename split: the old and new id of a known rename (PRD 8) must
 //      not both be registered - a rename lands as one id, not two.
 //   4. dash law: no em/en dash in any committed prose (house law, none ever).
-//   5. version truth: factory.json version == the newest `## [x.y.z]`
+//   5. family truth: the family pack (packs/public/family/pack.json plus
+//      family.json, members/, and compliance/) validates. The manifest holds
+//      the /packs shape (schemaVersion 1, name == dir, dotted version,
+//      description, an entry inside the pack) and the entry imports with a
+//      default export. The data checks are kebab id, filename match, https
+//      url, order, aliases, and a block per member.
+//   6. version truth: factory.json version == the newest `## [x.y.z]`
 //      heading in CHANGELOG.md.
 //
 // Exit 1 on any violation, evidence inline (file:line where a line exists).
 
 const fs = require('fs')
 const path = require('path')
+const { spawnSync } = require('child_process')
+const { pathToFileURL } = require('url')
 
 // --root <dir> lets the self-test point the same checks at a fixture tree
 // (the family gate convention, coreforge lib/root.*). Default: this repo.
@@ -170,7 +178,34 @@ for (const p of walk(ROOT)) {
   })
 }
 
-// --- 5. version truth -----------------------------------------------------
+// --- 5. family truth (the canonical roster) -------------------------------
+// railyard governs who the family is; govstruct is the frame that doctors the
+// data. The roster is a truth surface, so the battery validates it here
+// rather than trusting a hand-edited block.
+try {
+  const family = require(path.join(__dirname, '..', 'lib', 'family'))
+  const v = family.validate(ROOT)
+  if (!v.ok) {
+    for (const f of v.findings) {
+      const where = f.details && f.details.file ? ` (${rel(f.details.file)})` : ''
+      problems.push(`family: [${f.code}] ${f.message}${where}`)
+    }
+  } else {
+    const manifest = family.readManifest(ROOT)
+    const entry = path.resolve(family.familyDir(ROOT), manifest.entry)
+    const probe = spawnSync(process.execPath, [
+      '-e',
+      'import(process.argv[1]).then((m) => process.exit(m && m.default ? 0 : 1)).catch(() => process.exit(1))',
+      pathToFileURL(entry).href,
+    ], { encoding: 'utf8', timeout: 10000 })
+    if (probe.status !== 0) problems.push(`family: pack entry "${manifest.entry}" does not import with a default export`)
+    else notes.push(`family: pack family@${manifest.version} with ${family.list(ROOT).count} member(s) validated`)
+  }
+} catch (err) {
+  problems.push(`family/: cannot validate (${err.code || err.message})`)
+}
+
+// --- 6. version truth -----------------------------------------------------
 const changelogPath = path.join(ROOT, 'CHANGELOG.md')
 if (!factory || typeof factory.version !== 'string') {
   problems.push('CHANGELOG.md: version truth not checked (factory.json version unreadable)')

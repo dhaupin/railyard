@@ -1,0 +1,26 @@
+{
+  "id": "poststruct",
+  "name": "Poststruct",
+  "role": "arm",
+  "url": "https://poststruct.creadev.org",
+  "repo": "dhaupin/poststruct",
+  "npm": "poststruct",
+  "aliases": [],
+  "home": null,
+  "blurb": "Audit over what actually shipped: baked HTML, links, i18n, and feeds, plus the family voice module.",
+  "icon": "poststruct",
+  "order": 6,
+  "status": "Live",
+  "section": "open-source",
+  "needs": [
+    {
+      "id": "packstruct",
+      "floor": ">=1"
+    }
+  ],
+  "grants": [],
+  "clause": {
+    "9001-7.5.3": "poststruct: the governed voice and docs surfaces",
+    "27001-A.8.25": "poststruct: the prose/voice gates in the build"
+  }
+}

@@ -20,6 +20,7 @@ const COMMANDS = {
   connectors: 'connectors.js',
   ledger: 'ledger.js',
   doctor: 'doctor.js',
+  family: 'family.js',
   verbs: 'verbs.js',
   // write faces
   mount: 'mount.js',
@@ -48,6 +49,10 @@ Read:
   railyard connectors             every connector and its availability
   railyard ledger [verify]        the audit chain (and its verification)
   railyard doctor [--repo <dir>]  the yard page (registry + mounts)
+  railyard family [list]          the canonical family roster (family.list)
+  railyard family status <id>     one member block and its compliance record
+  railyard family doctor          run the govstruct frame over the family
+  railyard family render [surface]  render a frame surface from the family
   railyard verbs                  the verb catalog
 
 Write:
@@ -56,6 +61,9 @@ Write:
   railyard create --dir <dir> (--name <n> --url <u> --repo <r> | --site <site.json> | --answers <file.json>) --grant <id> --confirm
                      (the full identity surface rides coreforge's own site.json answer file)
   railyard ferry --from <dir> --to <mount> --confirm
+  railyard family add <record.json> --confirm
+  railyard family update <id> --file <record.json> --confirm
+  railyard family sync --dir <frame-checkout> --confirm
 
 Serve:
   railyard mcp                    the MCP face over stdio

@@ -46,6 +46,13 @@ jobs:
       - name: Self-test the validator
         run: node scripts/check-railyard.test.cjs
 
+      # The family is a pack under packs/public, so the shared /packs spec's
+      # own linter proves the manifest, the entry, and the entry's default
+      # export. railyard carries no package.json, so the linter runs from the
+      # registry at an exact version (never a floating range).
+      - name: Pack spec (packstruct lint, deep)
+        run: npx --yes packstruct@1.1.4 lint packs --deep
+
       # The family pins-never-float guard (packstruct#69): every workflow
       # `uses:` must name a 40-hex commit SHA, never a floating @vN/branch.
       - name: Action pins (pins, never floats)
