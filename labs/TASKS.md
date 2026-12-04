@@ -2315,3 +2315,10 @@ coreforge 1.1.0 and govstruct 1.2.0 are cut, tagged, and live on npm. The family
 ### 2026-12-03 - the whitebox patch
 
 coreforge 1.1.1 drops the dogfood site from the npm tarball and adds check:pack to the publish gate. npm serves 1.1.1; the 1.1.0 tarball was the only polluted one.
+
+## 2026-12-02 - the docs hub joins the family
+
+- Added the `dhaupin-github-io` member (order 0, role product, section open-source, url https://docs.creadev.org, repo dhaupin/dhaupin.github.io) to the canonical roster at `packs/public/family/members/`, plus its empty compliance block.
+- `railyard family sync --dir ../govstruct` wrote the govstruct workspace (28 members); govstruct `registry --write` now serves 28.
+- Mounted the tree: `railyard mount add dhaupin-github-io --tier public --repo dhaupin/dhaupin.github.io --tree dhaupin.github.io/`.
+- Receipts: `check-railyard` PASS (family 28 members), `node --test tests/*.test.js` 51 pass.
