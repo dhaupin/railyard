@@ -1,5 +1,15 @@
 # TASKS - the rolling work log
 
+## 2026-12-05 - session: coreforge 1.1.6 and the nine adopters
+
+**The cut.** coreforge 1.1.6 is on npm, tagged, and released. The shell honors `theme.defaultMode`/`theme.defaultScheme` on both surfaces (the web pre-paint bootstrap, `theme.js`, `SchemeSwitch`, and the docs `_config.yml`/layout); the docs title falls back to the site title instead of an empty pipe; the "eyestruct" transcription literal is gone from the template; and the web styles comment says LEFT. `coreforge update` fills the web keys/defaults, and `coreforge sync` writes `default_mode`/`default_scheme`. A follow-up fix (coreforge #127) kept the dogfood off the adopter self-dependency, so `npm ci` no longer asks for an unpublished version.
+
+**The adopters.** All nine shell sites moved to 1.1.6 through `coreforge update`: crashtest #159, govstruct #140, memstruct #55, tresridge #61, gamestruct #85, eyestruct #144, monoforge #104, packstruct #133, poststruct #152. Each site keeps its own `site.config.js`; the update filled the web bootstrap and synced the docs config. Monoforge's canary bundle was renamed `_lib/engine.mjs` so the brand census stops flagging its path.
+
+**Verification.** coreforge: 165 tests, `npm run check` and `lint:docs` green, doctor PASS, build clean. Every adopter: its own test battery, `coreforge doctor`, and the web build green. The railyard ledger row is refreshed (`mounts/npm.json` coreforge 1.1.6, 12 versions).
+
+**Next.** The dhaupin/civic-bestiary migration to the coreforge shell is the next major lane.
+
 ## 2026-12-03 - session: railyard becomes the family's canonical source
 
 **The pivot.** The family definition now lives in railyard. `family/family.json` is the frame config govstruct reads, `family/members/*.json` is the 26-entity roster, and `family/compliance/*.json` is the rules block per member. govstruct is the whitebox frame that doctors, checks, and renders that data; it ships no family facts of its own (its npm tarball already carried none).
