@@ -1,5 +1,15 @@
 # TASKS - the rolling work log
 
+## 2026-12-05 - session: coreforge 1.1.6 and the nine adopters
+
+**The cut.** coreforge 1.1.6 is on npm, tagged, and released. The shell honors `theme.defaultMode`/`theme.defaultScheme` on both surfaces (the web pre-paint bootstrap, `theme.js`, `SchemeSwitch`, and the docs `_config.yml`/layout); the docs title falls back to the site title instead of an empty pipe; the "eyestruct" transcription literal is gone from the template; and the web styles comment says LEFT. `coreforge update` fills the web keys/defaults, and `coreforge sync` writes `default_mode`/`default_scheme`. A follow-up fix (coreforge #127) kept the dogfood off the adopter self-dependency, so `npm ci` no longer asks for an unpublished version.
+
+**The adopters.** All nine shell sites moved to 1.1.6 through `coreforge update`: crashtest #159, govstruct #140, memstruct #55, tresridge #61, gamestruct #85, eyestruct #144, monoforge #104, packstruct #133, poststruct #152. Each site keeps its own `site.config.js`; the update filled the web bootstrap and synced the docs config. Monoforge's canary bundle was renamed `_lib/engine.mjs` so the brand census stops flagging its path.
+
+**Verification.** coreforge: 165 tests, `npm run check` and `lint:docs` green, doctor PASS, build clean. Every adopter: its own test battery, `coreforge doctor`, and the web build green. The railyard ledger row is refreshed (`mounts/npm.json` coreforge 1.1.6, 12 versions).
+
+**Next.** The dhaupin/civic-bestiary migration to the coreforge shell is the next major lane.
+
 ## 2026-12-03 - session: railyard becomes the family's canonical source
 
 **The pivot.** The family definition now lives in railyard. `family/family.json` is the frame config govstruct reads, `family/members/*.json` is the 26-entity roster, and `family/compliance/*.json` is the rules block per member. govstruct is the whitebox frame that doctors, checks, and renders that data; it ships no family facts of its own (its npm tarball already carried none).
@@ -2315,3 +2325,32 @@ coreforge 1.1.0 and govstruct 1.2.0 are cut, tagged, and live on npm. The family
 ### 2026-12-03 - the whitebox patch
 
 coreforge 1.1.1 drops the dogfood site from the npm tarball and adds check:pack to the publish gate. npm serves 1.1.1; the 1.1.0 tarball was the only polluted one.
+
+## 2026-12-02 - the docs hub joins the family
+
+- Added the `dhaupin-github-io` member (order 0, role product, section open-source, url https://docs.creadev.org, repo dhaupin/dhaupin.github.io) to the canonical roster at `packs/public/family/members/`, plus its empty compliance block.
+- `railyard family sync --dir ../govstruct` wrote the govstruct workspace (28 members); govstruct `registry --write` now serves 28.
+- Mounted the tree: `railyard mount add dhaupin-github-io --tier public --repo dhaupin/dhaupin.github.io --tree dhaupin.github.io/`.
+- Receipts: `check-railyard` PASS (family 28 members), `node --test tests/*.test.js` 51 pass.
+
+### 2026-12-05 - session: the shell refresh, the manual four, and the bestiary preset
+
+- Six shells moved to coreforge 1.1.4: crashtest, gamestruct, govstruct, memstruct, tresridge, and the coreforge dogfood (stamp 1.0.2 -> 1.1.4). The five adopters landed staging -> main; the dogfood's three proposals were byte-identical and removed; gamestruct merged the new `robots` key. All batteries green.
+- Manual four issues filed: vant #526 (connector boundary), Creadev #61 (bespoke vs shell), Stegoframe #16 (hold until release surface), synmergia #293 (/web rename first).
+- coreforge gains the `bestiary` paint scheme (civic-bestiary's warm parchment + ember palette): 4 schemes, both surfaces, template regenerated, 156 tests, main == staging e09cab05.
+- Remaining: eyestruct, prestruct/gistory/freestruct, railyard's own site, the docs/guides. Phase 6 registration is deferred by the owner.
+
+### 2026-12-05 - session: eyestruct Phase 3, gamestruct consistency, and the update report
+
+- **Eyestruct is on the shell.** The skipped Phase 3 site now carries the coreforge 1.1.4 shell: `site.config.js` is the one identity source, the landing and docs come from the shell rig with the jade preset reproducing the existing palette, and the site-owned pages, baseurl-relative docs nav, family-status islands, and CSP/`status.json` header block are ported. The engine stays CommonJS, so `site.config.mjs` is a `createRequire` bridge for the Vite/prestruct bundle. Battery 256 pass / 19 skip / 0 fail, web build 9/9 pages, `coreforge doctor` PASS, `coreforge update --check` clean. PR #139 (plus the #140 docs-citation fix) merged to staging and main; main test and Deploy Docs green.
+- **Gamestruct is consistent.** The root cause was the update report, not the site: a modified `site.config.js` was reported as a bare conflict, which read like a template wipe. `lib/update.mjs` now computes the site/next key diff and reports `site.config.js (new keys: ...)`, keeping the site file. coreforge #124 landed the fix with a six-test update battery; gamestruct #83 refreshed the shell identity files without touching `site.config.js`. Gamestruct 37-test battery, `npm run check`, and `coreforge doctor` green; main test and Deploy Docs green.
+- **Bestiary is next.** The bestiary paint scheme is in the coreforge shell (petrol/golden/jade/bestiary, both halves, the accent trio), so any shell site can select it. There is no bestiary tree under `/workspace/family`; the railyard site itself is still Phase 5. The next session should name the target repo (or build the railyard site) before applying the preset.
+- **The cut.** coreforge's `[Unreleased]` carries the bestiary and the update-report fix; the next cut is 1.1.5. The owner gate cuts the tag; the family sites stay on the published 1.1.4 until then, so `coreforge update --check` with the installed package still reports the bestiary shell files as `updated` - a version lag, not a drift.
+
+### 2026-12-05 - session: coreforge 1.1.5 cut and the nine-adopter refresh
+
+- coreforge v1.1.5 is on npm and tagged (PR #125 -> staging -> main; publish/release/verify green): the bestiary paint scheme plus the update-report fix; 157 tests, check, lint:docs, theme parity. npm serves 1.1.5.
+- Nine shell adopters updated to 1.1.5: crashtest #157, govstruct #139, memstruct #54, tresridge #60, gamestruct #84, eyestruct #141, monoforge #103, packstruct #132, poststruct #151. Each kept its site.config.js; theme parity (4 schemes) and doctor pass; staging -> main; main test/battery green.
+- The dhaupin.github.io docs hub is the bespoke exception: no .coreforge/stamp.json, no test script, docs.baseurl ""; it needs the bespoke-vs-shell decision (Creadev #61), not a 1.1.5 update.
+- The ledger refreshes six stale rows (packstruct, eyestruct, monoforge, poststruct, coreforge, gamestruct) from the live registry.
+- The coreforge template's docs layout carries an "eyestruct" comment literal; eyestruct's copy is fixed locally, and the next coreforge patch should drop the literal from the template.
