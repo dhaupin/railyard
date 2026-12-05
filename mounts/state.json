@@ -30,6 +30,12 @@
       "tree": "civic-bestiary/",
       "repo": "dhaupin/civic-bestiary",
       "boot": {}
+    },
+    "dhaupin-github-io": {
+      "tier": "public",
+      "tree": "dhaupin.github.io/",
+      "repo": "dhaupin/dhaupin.github.io",
+      "boot": {}
     }
   }
 }
