@@ -2322,3 +2322,10 @@ coreforge 1.1.1 drops the dogfood site from the npm tarball and adds check:pack 
 - `railyard family sync --dir ../govstruct` wrote the govstruct workspace (28 members); govstruct `registry --write` now serves 28.
 - Mounted the tree: `railyard mount add dhaupin-github-io --tier public --repo dhaupin/dhaupin.github.io --tree dhaupin.github.io/`.
 - Receipts: `check-railyard` PASS (family 28 members), `node --test tests/*.test.js` 51 pass.
+
+### 2026-12-05 - session: the shell refresh, the manual four, and the bestiary preset
+
+- Six shells moved to coreforge 1.1.4: crashtest, gamestruct, govstruct, memstruct, tresridge, and the coreforge dogfood (stamp 1.0.2 -> 1.1.4). The five adopters landed staging -> main; the dogfood's three proposals were byte-identical and removed; gamestruct merged the new `robots` key. All batteries green.
+- Manual four issues filed: vant #526 (connector boundary), Creadev #61 (bespoke vs shell), Stegoframe #16 (hold until release surface), synmergia #293 (/web rename first).
+- coreforge gains the `bestiary` paint scheme (civic-bestiary's warm parchment + ember palette): 4 schemes, both surfaces, template regenerated, 156 tests, main == staging e09cab05.
+- Remaining: eyestruct, prestruct/gistory/freestruct, railyard's own site, the docs/guides. Phase 6 registration is deferred by the owner.
