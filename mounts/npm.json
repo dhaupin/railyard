@@ -88,9 +88,9 @@
     "coreforge": {
       "repo": "dhaupin/coreforge",
       "tier": "public",
-      "tree": "1.1.6",
-      "latest": "1.1.6",
-      "versions": 12,
+      "tree": "1.2.0",
+      "latest": "1.2.0",
+      "versions": 15,
       "published": "2026-12-05",
       "status": "published"
     },

@@ -1,3 +1,25 @@
+## 2026-12-05 - session: coreforge 1.2.0 verified, and the gates that would have caught the leak
+
+**The cut, verified from the remote.** `v1.2.0` sits on `0916e82` ("release: coreforge v1.2.0") in main's history; npm serves `coreforge@1.2.0`; the GH release object exists with `coreforge-1.2.0.tgz`. The two tarballs are byte-identical, which is the receipt the cut is supposed to produce:
+
+    registry  7cda5dd48e80ab6e...   sha512-fNpd1I6Aq25gE9MGfN4s/bM7xmLgm95Mr+FCkq5ZE+r4Dg4Pi5uNOsQMnVB0BsyXl5BNseBn7fKGJHZ2NkF8Vw==  (dist.integrity)
+    release   7cda5dd48e80ab6e...   (same sha512, 203959 bytes)
+
+The extracted package answers `coreforge --version` -> 1.2.0.
+
+**The poll is gone, and the numbers say so.** The v1.2.0 cut's jobs: publish 27s, release 8s, verify 9s - 44s of runner time. The old release job spent five minutes polling the registry for a tarball it had itself just packed; the release job now attaches the artifact the publish job minted, and verify judges both ladders against what is served. No `sleep` loop survives in `publish.yml`; the only bounded wait left is inside `verify-release.cjs` (packument 60x6s, tarball 20x6s) and it was not reached. Nothing further to cut - the mitigation landed with the cut it was written for.
+
+**What shipped after the cut (unreleased, the 1.3.0 arc).** The head-comment leak was the session's real bug: `web/head.html` spelled `</head>` in a comment, `vite.config.js` injected before the first literal `</head>`, and the injected block's own comment closed the original early. prestruct now has a comment-aware anchor (`engine/scripts/head-anchor.js`, PR #161, open); coreforge has `check-head.cjs` over the baked tree. On top of that:
+
+- `/kit` renders every primitive the shell ships (scales, type, fields, feedback, overlays, media, tooltips, icons) and `docs/theme.md` is its prose half; the template inherited both, brand-neutral.
+- `check-shipped.cjs` runs poststruct over `web/dist` after the build. It found two real defects on `/kit` in its first minute (a second `<h1>`, an anchor with no target). It does NOT catch the leak - re-injecting the exact leaked text into a copy of dist still passed the audit, which is worth knowing before anyone counts on it for that.
+- `labs/.eyes/` holds the eyestruct canon: five routes at desktop-1280, adopted as one wave and re-captured byte-identical by `ratify`. The gate is browserless and now runs unconditionally in CI (pin 1.4.0 -> 1.5.0). Light and dark captures came back byte-identical: the shell's schemes are class-driven and nothing reads `prefers-color-scheme`, so the theme dimension is parked with a receipt.
+- The adopter battery carries both legs: poststruct 1.3.2 after its web build, eyestruct 1.5.0 still arm-gated on `labs/.eyes/manifest.yml`.
+
+**Ledger.** `mounts/npm.json` coreforge row refreshed to tree/latest 1.2.0, 15 versions, status published; `--live` now agrees on all 13 packages.
+
+**Next, in order.** (1) The nine adopters have not moved off 1.1.6 - `coreforge update` across crashtest, govstruct, memstruct, tresridge, gamestruct, eyestruct, monoforge, packstruct, poststruct. (2) coreforge 1.3.0 is the theme minor and its last three rounds are coupled: R8 docs-lane parity, R9 the pack/kit registry, R10 docs generation plus the paper/theme-color single source. Settle the generated `docs-theme.css` decision first (the PRD recommends it) or all three get redone.
+
 # TASKS - the rolling work log
 
 ## 2026-12-05 - session: coreforge 1.1.6 and the nine adopters
