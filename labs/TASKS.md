@@ -1,3 +1,15 @@
+## 2026-12-05 (later) - the leak gets a rule, and R8 lands
+
+**poststruct reads the body now (PR #153).** The language module already graded baked prose, but it had no rule for the shape that shipped: `language/markup-leak` (FAIL) refuses `-->`, `<!--`, `${`, `{{`, `<%`, `]]>` in rendered text. Re-injecting the exact leaked line into a copy of coreforge's `web/dist` now yields `FAIL index.html: 1 leaked a comment terminator in rendered text`, and the clean tree stays at zero fails. Five more rules ride along: code residue, repeated word, space before punctuation, script mismatch (a Latin `lang` page carrying Cyrillic or CJK), and straight quotes behind `language.curlyQuotes`. Each has a fixture; the battery is green; the PR is open and mergeable.
+
+Two findings from that work, both now written into the PR: ERB tags can never reach the rule in HTML or markdown because `proseOf` strips `<[^>]+>` as a tag, and the resolved config whitelists language keys, so a knob missing from that whitelist is silently dead (which is how `curlyQuotes` first failed its own test).
+
+**prestruct #161 merged.** The comment-aware head anchor is on main: `engine/scripts/head-anchor.js` finds the real closing tag, and the engine, init, and example trees carry it through the sync lane. The tag that publishes it is still the owner's.
+
+**coreforge R8 landed.** The docs lane stopped hand-copying the palette: `lib/docs-theme.mjs` projects the pack into `docs/assets/docs-theme.css` (token rules verbatim, component rules dropped), `coreforge sync` writes it, and `sync --check` is the drift gate. The layout keeps only layout values and one alias. The round's three findings are in `labs/prd-theme-layer.md` Round 7, including the parity gate having read the wrong surface and the brand census refusing an identity literal in a comment. coreforge main and staging are green (243 tests, every gate, docs build in CI).
+
+**Next:** poststruct #153 merge and cut, then coreforge's pin bump; R9 and R10; the nine adopters still on 1.1.6.
+
 ## 2026-12-05 - session: coreforge 1.2.0 verified, and the gates that would have caught the leak
 
 **The cut, verified from the remote.** `v1.2.0` sits on `0916e82` ("release: coreforge v1.2.0") in main's history; npm serves `coreforge@1.2.0`; the GH release object exists with `coreforge-1.2.0.tgz`. The two tarballs are byte-identical, which is the receipt the cut is supposed to produce:
