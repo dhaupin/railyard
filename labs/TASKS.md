@@ -1,3 +1,13 @@
+## 2026-12-06 - coreforge v1.3.0 is cut, and the two tarballs agree
+
+**The tag is cut and the ladder is green.** `v1.3.0` (the theme layer) published through the OIDC lane: `publish -> release -> verify` all succeeded on run 47604778159.
+
+**The receipt.** The npm tarball and the GitHub release asset are the same bytes: `sha256 0ab79aa5...`, `sha512 CDdvmqvq...` equal to the registry's own `dist.integrity`, `sha1 d2117275...` equal to `dist.shasum`, and `cmp` reports no difference. The asset is the artifact the publish job packed, not a second pack, so the identity is structural rather than lucky. The tarball carries 143 entries, `package.json` reads 1.3.0, and the release's own files ship (`lib/gates/check-tooltip.mjs`, `lib/theme-paper.mjs`, `packs/public/ledger/pack.json`).
+
+**The ledger moved to the served truth.** `mounts/npm.json` now records coreforge `1.3.0`, 16 versions, published 2026-12-06, and `check-npm-tracking --live` confirms it against the registry alongside the other twelve packages.
+
+One thing to carry: the theme lane's gates are what made this cut boring. CI caught two defects the local battery could not (`lint:packs` reading the pack root, `template:check` after a docs edit), and coreforge now has `npm run verify` so the CI list is one command. The same gap probably exists in the sibling trees - none of them document a local command equal to their CI gate list.
+
 ## 2026-12-05 (later) - the leak gets a rule, and R8 lands
 
 **poststruct reads the body now (PR #153).** The language module already graded baked prose, but it had no rule for the shape that shipped: `language/markup-leak` (FAIL) refuses `-->`, `<!--`, `${`, `{{`, `<%`, `]]>` in rendered text. Re-injecting the exact leaked line into a copy of coreforge's `web/dist` now yields `FAIL index.html: 1 leaked a comment terminator in rendered text`, and the clean tree stays at zero fails. Five more rules ride along: code residue, repeated word, space before punctuation, script mismatch (a Latin `lang` page carrying Cyrillic or CJK), and straight quotes behind `language.curlyQuotes`. Each has a fixture; the battery is green; the PR is open and mergeable.
