@@ -1,3 +1,17 @@
+## 2026-12-06 (later) - poststruct 1.4.1 and coreforge 1.3.1, cut in one pass
+
+**The body-text lane is live on npm.** poststruct 1.4.1 carries the prose pack and the six rules that grade rendered text, and coreforge 1.3.1 pins it. Both ladders ran `publish -> release -> verify` green, and both tarball pairs are byte-identical with the registry's `dist.integrity` matching the release asset. poststruct 1.4.1 is 89,158 bytes, `sha256 ac49ba40...`, `sha512 3stp7eAD...`, `sha1 46cf08a6...`. coreforge 1.3.1 is 252,438 bytes, 143 entries, `sha256 890e3a70...`, `sha512 LzraPd5l...`, `sha1 0acfafce...`, and its shipped `package.json` reads `poststruct: 1.4.1`.
+
+**The dogfood found three defects, and two were the tool's.** The first run of the new rules over coreforge's baked tree reported nine warnings. Four classes: spaces before punctuation (six of them, all markup), a repeated word across chrome, a filename in prose, and an npm command in prose. The first two were the extractor's: every tag became a space, so `</span>,` read as a gap before a comma, and React's `<!-- -->` text separator read as one in `file<!-- -->.`. A nav link and the `h1` naming the same page read as a stutter, and `ink ink-soft` read as a repeated word. poststruct 1.4.1 fixes all three classes (block boundaries are breaks, inline tags and comments render as nothing, a `code` element keeps its place, repeated-word compares within a line and refuses a hyphenated compound) and pins each quiet case with a fixture beside a fixture that proves the real defect still fires. That is why the pin is 1.4.1 and not 1.4.0, and why the cut waited for it instead of shipping a patch twenty minutes later.
+
+**The gate had a defect of its own.** `lib/gates/check-shipped.cjs` resolved `node_modules/.bin/poststruct` as a directory and walked up to `node_modules`, so the prose-pack lookup always missed: the gate printed "pack not in the installed poststruct" while the pack was installed and armed by the tool's own default. It resolves the bin symlink now and names the pack it armed. No fixture caught this; the gate's own printed note did, which is the argument for reading your own output.
+
+**The rest were ours.** The home page named `site.config.js`, `site.json`, `MANIFEST.md`, `web/`, `docs/`, and `npm run check` as plain text, the apps menu named `index.html` in a blurb, and two blurbs said `actually`, which the filler ledger counts. All of it is `code` now, or a phrase that does not need one. The audit is at zero fails and zero warns.
+
+**Pins moved together.** coreforge's `package.json`, its dogfood CI install, and the adopter battery template all read `poststruct@1.4.1`, and the template test asserts it. `mounts/npm.json` records coreforge 1.3.1 (17 versions) and poststruct 1.4.1 (9 versions); `check-npm-tracking --live` agrees with the registry on all thirteen packages.
+
+**Next:** the nine adopters still on 1.1.6, and the remaining backlog (gistory 5 PRs and 1 issue, tresridge #53, gamestruct #80, monoforge 4 issues).
+
 ## 2026-12-06 - coreforge v1.3.0 is cut, and the two tarballs agree
 
 **The tag is cut and the ladder is green.** `v1.3.0` (the theme layer) published through the OIDC lane: `publish -> release -> verify` all succeeded on run 47604778159.
