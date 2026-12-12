@@ -60,6 +60,7 @@ And there are no breaks in the sense of rest - there is no between-turns state t
       check-action-pins.cjs    refuses a floating Action ref (pins, never floats)
       check-npm-tracking.cjs   validates mounts/npm.json (the published-version ledger)
     labs/               the rolling work log + the PRD
+    docs/               the operational guides (ci-runners.md: private-repo minutes)
     horcrux/            the shared engineering brain folder (continuance stones)
       README.md                the convention + how to adopt a brain
       <agent>-p_<password>.svg a whole vant brain, encrypted in an SVG
