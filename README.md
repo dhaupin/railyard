@@ -23,7 +23,7 @@ Built and maintained by [Creadev.org](https://creadev.org), the shop and the ref
 
 ## The battery
 
-railyard is a service, not an npm package, so the battery is zero-dependency and needs no install step:
+The package is `railyard-core`, but the tree has no runtime dependencies, so the battery is still zero-dependency and needs no install step:
 
     node scripts/check-railyard.cjs          # validate identity + registry + prose
     node scripts/check-railyard.test.cjs     # prove the validator bites

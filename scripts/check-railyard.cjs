@@ -3,11 +3,12 @@
 
 // scripts/check-railyard.cjs - railyard's own battery, zero dependencies.
 //
-// railyard is a service, not an npm package (AGENTS.md, "Release"), so it
-// carries no package.json and no npm toolchain. What it DOES carry is two
-// machine-readable truth surfaces (factory.json, mounts/state.json) and a
-// prose tree, so the battery validates exactly those and refuses to pretend
-// about the rest. Shape receipts: the mounts proto-spec
+// railyard ships one package (railyard-core, AGENTS.md "Release"), and the
+// battery still needs no install step: the tree has no runtime dependencies
+// and every check is node's own. What it carries is three machine-readable
+// truth surfaces (factory.json, mounts/state.json, package.json) and a prose
+// tree, so the battery validates exactly those and refuses to pretend about
+// the rest. Shape receipts: the mounts proto-spec
 // (mounts/README.md + mounts/state.json, dhaupin/gistory@main) and the
 // family's version-truth rule (flowforge#28, eyestruct@3d8a822).
 //
@@ -30,6 +31,11 @@
 //      url, order, aliases, and a block per member.
 //   6. version truth: factory.json version == the newest `## [x.y.z]`
 //      heading in CHANGELOG.md.
+//   7. package surface (when package.json exists): its version agrees with
+//      factory.json, it declares the `railyard` bin, and its `files`
+//      allowlist is explicit and never carries what the tree keeps out of the
+//      public repo (the stone, the log, the live brain, the per-install mount
+//      tiers, the runtime ledger).
 //
 // Exit 1 on any violation, evidence inline (file:line where a line exists).
 
@@ -217,6 +223,26 @@ if (!factory || typeof factory.version !== 'string') {
   if (!newest) problems.push('CHANGELOG.md: no `## [x.y.z]` release heading found')
   else if (newest !== factory.version) problems.push(`CHANGELOG.md: newest release ${newest} disagrees with factory.json ${factory.version}`)
   else notes.push(`version truth: factory.json ${factory.version} == CHANGELOG newest heading`)
+}
+
+// --- 7. package surface ---------------------------------------------------
+const pkgPath = path.join(ROOT, 'package.json')
+if (!fs.existsSync(pkgPath)) {
+  notes.push('package: no package.json (a tree that does not publish)')
+} else {
+  const pkg = readJson(pkgPath)
+  if (pkg) {
+    if (pkg.version !== factory.version) problems.push(`package.json: version ${pkg.version} disagrees with factory.json ${factory.version}`)
+    if (!pkg.bin || typeof pkg.bin.railyard !== 'string') problems.push('package.json: bin.railyard is missing (the door needs its CLI face)')
+    const files = Array.isArray(pkg.files) ? pkg.files : []
+    if (!files.length) problems.push('package.json: `files` must be an explicit allowlist (an absent list ships the whole tree)')
+    const BANNED = ['horcrux', 'labs', 'models', 'web', 'docs', 'tests', 'mounts/private', 'mounts/local', 'mounts/ledger.json']
+    for (const entry of files) {
+      const hit = BANNED.find((b) => entry === b || entry === `${b}/` || entry.startsWith(`${b}/`))
+      if (hit) problems.push(`package.json: files entry "${entry}" ships ${hit} (kept out of the tarball)`)
+    }
+    if (!problems.some((p) => p.startsWith('package.json'))) notes.push(`package: ${pkg.name}@${pkg.version}, ${files.length} files entr${files.length === 1 ? 'y' : 'ies'}`)
+  }
 }
 
 notes.unshift(`prose: ${proseFiles} markdown file(s) scanned`)

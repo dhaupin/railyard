@@ -1,6 +1,8 @@
-# Publishing: the npm lane, when railyard becomes a package
+# Publishing: the railyard-core lane
 
-railyard ships no npm package today. That is a design decision, not an oversight: the product is a service, the components (coreforge, monoforge, the engines) are the packages, and the yard drives them. This page is the plan of record for the day that changes, so the decision is a checklist rather than an afternoon of discovery.
+railyard ships one npm package, **`railyard-core`**. The product is a service and the components it drives (coreforge, monoforge, the engines) are the forges' packages; `railyard-core` is the door that dispatches them, and it is the only thing this repo publishes. This page is the lane: what the tarball carries, what it must never carry, and how a cut moves.
+
+The state of it (2026-12-13): the package surface exists (`package.json`, 110 files, 63 kB packed), the gate enforces the version and the allowlist, and `.github/workflows/publish.yml` is the tag-driven ladder. Nothing has been published to the registry yet, and nothing will be until the owner cuts a tag.
 
 ## The name
 
@@ -10,9 +12,11 @@ An unscoped `railyard-*` name is the better home than a scope, and most are free
 
 ## What a solid release needs
 
-**A `package.json` that agrees with the repo.** `version` mirrors `factory.json` exactly, because `scripts/check-railyard.cjs` already refuses when `factory.json` and the newest `CHANGELOG.md` heading disagree, and a third surface that drifts silently would undo that. Add the same assertion to the gate on the day the file lands.
+**A `package.json` that agrees with the repo.** Done: `version` mirrors `factory.json` exactly, and `scripts/check-railyard.cjs` refuses when any of the three surfaces (`package.json`, `factory.json`, the newest `CHANGELOG.md` heading) disagrees. The self-test proves the refusal bites.
 
-**An allowlist, not a denylist.** `files` names what ships: `bin/`, `lib/`, `scripts/`, `packs/`, `factory.json`, `README.md`, `LICENSE`, `CHANGELOG.md`. That keeps `labs/`, `horcrux/`, `models/`, `mounts/private/`, and `mounts/local/` out of the tarball by construction rather than by remembering. A tarball that carries the work log and an encrypted brain is not a bug you find in review; it is a bug you find after publishing.
+**An allowlist, not a denylist.** `files` names what ships: `bin/`, `lib/`, `scripts/`, `packs/`, `mounts/state.json`, `mounts/npm.json`, `factory.json`, `README.md`, `DEPLOY.md`, `LICENSE`, `CHANGELOG.md`. That keeps `labs/`, `horcrux/`, `models/`, `web/`, `docs/`, `tests/`, `mounts/private/`, `mounts/local/`, and the runtime ledger out of the tarball by construction rather than by remembering. The gate refuses a `files` entry that names one of those, and refuses an absent list entirely, because an absent list ships the whole tree. A tarball that carries the work log and an encrypted brain is not a bug you find in review; it is a bug you find after publishing.
+
+The registry files that DO ship are the truth surfaces the verbs answer from (`mounts/state.json`, `mounts/npm.json`), which is why a fresh install can run `railyard doctor` and `railyard family` with no checkout. Verified on 2026-12-13 by installing the packed tarball into an empty directory: `doctor` answers with `problems: []`, `mounts` and `family` answer from the registry inside the package.
 
 **A bin that is the door.** `bin` maps the CLI face, and the MCP and HTTP faces stay reachable from the same install. A published CLI makes `bin/railyard.js` a compatibility contract, so the verb names and the `railyard_*` refusal codes become semver surface: adding a verb is a minor, changing one is a major.
 
@@ -22,7 +26,9 @@ An unscoped `railyard-*` name is the better home than a scope, and most are free
 
 **The changelog fold.** `[Unreleased]` folds under a dated `## [x.y.z] - date` heading with a fresh empty `[Unreleased]` on top. A fix that changes what a consumer's build does is not a silent patch: it is the version's reason to exist and it belongs in the body as an action item.
 
-**The verify step.** Install the served tarball into a scratch directory and run `npx @creadev.org/railyard doctor`. A publish that nobody installed is a publish that nobody knows is broken.
+**The verify step.** Install the served tarball into a scratch directory and run `npx railyard-core doctor`. A publish that nobody installed is a publish that nobody knows is broken. The workflow's `verify` job runs the registry half of this (version served, integrity served, provenance attested, release asset attached); the install half is the one to do by hand before the first cut, and it was done in scratch on 2026-12-13.
+
+**The 0.x law.** The family's OIDC lane refuses a 0.x: a 0.x is the manual ship lane. railyard is 0.13.0, so the first tag-driven cut is **v1.0.0** - the OSS flip is the natural moment for it. A maintainer who wants a 0.x on the registry before then publishes by hand (`npm publish --access public`, no provenance); the tag lane stays shut until 1.0.0.
 
 ## What stays out
 
