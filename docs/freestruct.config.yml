@@ -1,7 +1,7 @@
 site:
   name: railyard
   url: https://docs.creadev.org
-  description: The composer over the struct family: mounts, gates, one door, three faces.
+  description: "The composer over the struct family: mounts, gates, one door, three faces."
 
 # The deploy path the output tree is served under (Jekyll's baseurl).
 basePath: /railyard
