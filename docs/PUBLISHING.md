@@ -1,7 +1,8 @@
 ---
 title: Publishing the package
+description: "How railyard-core reaches npm: the trusted-publish lane, the tag, and the verification that follows."
 layout: default
-permalink: /publishing/
+permalink: publishing/
 ---
 
 # Publishing: the railyard-core lane
