@@ -9,11 +9,11 @@
  * railyard is docsOnly: it has no landing rig, so the web/* targets are
  * skipped and the docs are the whole surface.
  *
- * CommonJS on purpose: this tree's package.json carries no "type": "module"
- * (bin/ and lib/ are CJS), and coreforge's loader takes either shape -
- * `import()` hands back module.exports as the default.
+ * ESM on purpose: the web lane (vite + prestruct SSR) evaluates this file, and
+ * a CommonJS module cannot be inlined there. The service stays CJS through the
+ * per-directory `{"type":"commonjs"}` markers in bin/, lib/, tests/, and packs/.
  */
-module.exports = {
+export default {
   // --- identity -----------------------------------------------------------
   name: 'railyard',
   wordmark: { accent: 'rail', rest: 'yard' },
@@ -22,7 +22,7 @@ module.exports = {
   description:
     'The composer over the struct family: mounts, gates, one door, three faces.',
   url: 'https://railyard.creadev.org',
-  docsOnly: true,
+  docsOnly: false,
   repo: 'https://github.com/dhaupin/railyard',
   npm: 'https://www.npmjs.com/package/railyard-core',
   author: 'dhaupin',
@@ -76,4 +76,85 @@ module.exports = {
     { order: 190, id: "tresridge", name: "Tresridge", url: "https://tresridge.creadev.org", blurb: "The .tres relation standard: one edge grammar, one resolution contract, many hosts. Speaks packstruct v1 as both host and producer." },
     { order: 200, id: "railyard", name: "Railyard", url: "https://railyard.creadev.org", blurb: "The composer and the real factory: declares the suite, holds the mount registry, dispatches work across it." },
   ],
+
+  // --- mount -------------------------------------------------------------
+  // Where the landing is served. Root: Cloudflare Pages owns the domain, so
+  // every root-absolute asset reference is correct. The docs carry their own
+  // baseurl (/railyard) on their own host.
+  mount: {
+    path: '/',
+    mode: 'root',
+  },
+
+  // --- nav ---------------------------------------------------------------
+  // The header's link list. `to` is a client route, `href` leaves the site;
+  // `group: 'out'` renders in the outward cluster. The docs live on their own
+  // host, so the header links out to them rather than pretending they are here.
+  nav: [
+    { label: 'Home', to: '/', end: true, group: 'site' },
+    { label: 'Kit', to: '/kit', group: 'site' },
+    { label: 'Docs', href: 'https://docs.creadev.org/railyard/', group: 'out' },
+    { label: 'npm', href: 'https://www.npmjs.com/package/railyard-core', group: 'out' },
+    { label: 'GitHub', href: 'https://github.com/dhaupin/railyard', group: 'out' },
+  ],
+  // Footer-only extras (legal + provenance). Keep legal labels smaller than
+  // the nav; provenance links belong in the footer, not the header.
+  footerExtras: [
+    { label: 'Terms', href: '/terms' },
+    { label: 'Privacy', href: '/privacy' },
+  ],
+
+  // --- routes -------------------------------------------------------------
+  // One entry per Route in web/src/AppLayout.jsx; drives the sitemap, the
+  // prerender list, and the per-page meta. `title`/`description` are the
+  // canonical per-route meta; the page component may override via usePageMeta.
+  routes: [
+    {
+      path: '/',
+      priority: '1.0',
+      changefreq: 'monthly',
+      meta: {
+        title: 'railyard - the forge yard',
+        description:
+          'railyard composes coreforge (the site shell) and monoforge (the fleet factory) into one service: mint, cut, create, update, push, track, download.',
+      },
+    },
+    {
+      path: '/kit',
+      priority: '0.6',
+      changefreq: 'monthly',
+      meta: {
+        title: 'Style guide - every primitive the shell ships',
+        description:
+          'Color, type, forms, feedback, overlays, media, tooltips, and icons on one page: the theme as a contract you can look at.',
+      },
+    },
+    {
+      path: '/terms',
+      priority: '0.3',
+      changefreq: 'yearly',
+      meta: {
+        title: 'Terms | railyard',
+        description: 'Terms of use for the railyard shell and this site: what you may build with it, and the warranty it does not carry.',
+      },
+    },
+    {
+      path: '/privacy',
+      priority: '0.3',
+      changefreq: 'yearly',
+      meta: {
+        title: 'Privacy | railyard',
+        description: 'What this site collects: nothing hidden, no tracking states to find, and no third-party script reading your page.',
+      },
+    },
+  ],
+
+  // The static 404 the host serves every miss; the shape + copy match
+  // pages/NotFound.jsx so the host-not-found and the hydrate-not-found read
+  // as one page, not two.
+  notFound: {
+    heading: '404',
+    body: 'That page does not exist here.',
+    primaryCta: { label: 'Back home', href: '/' },
+  },
 }
