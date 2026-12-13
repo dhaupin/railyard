@@ -1,3 +1,9 @@
+---
+title: The landing copy
+layout: page
+permalink: /landing-copy/
+---
+
 # The landing copy, and the family census behind it
 
 The shell stamps a placeholder into `web/src/pages/Home.jsx`. This page is the copy that replaces it, plus the census that says which sections the family sites already agree on, so railyard reads as one of them rather than as a new shape.

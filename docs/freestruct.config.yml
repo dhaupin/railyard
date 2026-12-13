@@ -1,0 +1,25 @@
+site:
+  name: railyard
+  url: https://docs.creadev.org
+  description: "The composer over the struct family: mounts, gates, one door, three faces."
+
+# The deploy path the output tree is served under (Jekyll's baseurl).
+basePath: /railyard
+
+outputDir: _site
+
+# Fail the build on a broken internal link, so a docs page that points at a
+# page this repo does not have refuses at build time.
+linkCheck: true
+
+breadcrumb: true
+
+author:
+  name: Creadev.org
+  url: https://creadev.org
+
+jsonLd:
+  - "@type": Person
+    name: dhaupin
+    url: https://github.com/dhaupin/railyard
+    jobTitle: railyard maintainer
