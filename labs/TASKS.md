@@ -1,3 +1,15 @@
+## 2026-12-13 - the shell pass: a warning that could not arrive, and a PR with no run
+
+**The hook that could never reach us.** #183 fixed the `useLocation` import in the shell's `usePageMeta.js`, and railyard kept printing `[IMPORT_IS_UNDEFINED]` on every build. The reason was the ownership classifier: `web/src/hooks/` is site-owned (a site may add hooks), and it matched the prefix and stopped, so `update` filed the shell's own file as `siteChanged` and would never deliver the fix. coreforge #188 puts the hook in `SHELL_EXACT`, the set that exists for a shell file inside a site-owned prefix; a site's own hook stays site-owned, and an edited shell hook still conflicts.
+
+**And the update that could not converge.** Taking #183 by hand (which is what a site does when the shell's lane is broken) made the next `update` report a conflict, because the branch compared against the baseline before comparing against the target. coreforge #191 adds the three lines that record identical content as current; the new test fails without them.
+
+**The pass, with receipts.** Installed a tarball of coreforge `staging` (not the published 1.4.1 - a same-version tarball is not reinstalled by `npm install --no-save`, so the tree has to lose `node_modules/coreforge` first; the first attempt measured the published package and proved nothing). Against it: `update --check` reports no conflict and no `siteChanged` for the hook (it converged), `sync` and `sync:check` PASS, the build bakes 5 pages with `HEAD: PASS` and `SHIPPED: PASS` and no router warning, 51 tests pass, `check` PASS, `doctor` 0 fails. The remaining drift is for the next re-stamp: `docs/cli.md`, `docs/theme.md`, `packs/README.md`, `packs/public/.gitkeep`, and the four canonical `package.json` scripts.
+
+**The trap worth keeping: a conflicted PR gets no workflow run.** `#190` never started a `pull_request` run - not a red, not a queued job, nothing to notice - because its merge commit could not be built against a staging that had moved. The merge then refused with "requirements not met", which reads like a required check and is really the conflict. Rebase first, then read the checks.
+
+**Merged this pass:** #183, #184, #186, #187 (staging -> main), #188, #191. Open: #189, the ESM view of `site.config.js` (draft; closes #185, battery and docs build green). No tag.
+
 ## 2026-12-06 (later) - poststruct 1.4.1 and coreforge 1.3.1, cut in one pass
 
 **The body-text lane is live on npm.** poststruct 1.4.1 carries the prose pack and the six rules that grade rendered text, and coreforge 1.3.1 pins it. Both ladders ran `publish -> release -> verify` green, and both tarball pairs are byte-identical with the registry's `dist.integrity` matching the release asset. poststruct 1.4.1 is 89,158 bytes, `sha256 ac49ba40...`, `sha512 3stp7eAD...`, `sha1 46cf08a6...`. coreforge 1.3.1 is 252,438 bytes, 143 entries, `sha256 890e3a70...`, `sha512 LzraPd5l...`, `sha1 0acfafce...`, and its shipped `package.json` reads `poststruct: 1.4.1`.
