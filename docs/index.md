@@ -1,6 +1,7 @@
 ---
-title: railyard
-layout: page
+title: Overview
+description: "The composer over the struct family: mounts, gates, one door, three faces."
+layout: default
 permalink: /
 ---
 

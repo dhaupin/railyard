@@ -1,0 +1,24 @@
+# railyard's docs nav (freestruct menu layer format). URLs are
+# BASEURL-RELATIVE: the layout prefixes site.baseurl, so the same nav.yml
+# works on any deploy path without editing.
+
+- title: The yard
+  items:
+  - title: Overview
+    url: /
+
+- title: Operating it
+  items:
+  - title: Publishing the package
+    url: /publishing/
+  - title: CI runners
+    url: /ci-runners/
+
+- title: Going public
+  items:
+  - title: The OSS file set
+    url: /oss-files/
+  - title: The fresh-history flip
+    url: /oss-publish/
+  - title: The landing copy
+    url: /landing-copy/

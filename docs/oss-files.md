@@ -1,6 +1,6 @@
 ---
 title: The OSS file set
-layout: page
+layout: default
 permalink: /oss-files/
 ---
 
