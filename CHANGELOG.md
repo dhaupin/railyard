@@ -17,6 +17,7 @@ All notable changes to railyard. [Keep a Changelog](https://keepachangelog.com/e
 ### Changed
 
 - **prestruct 1.7.0 and coreforge 1.4.0 cut** (2026-12-12). prestruct's static build mode shipped as a real version; coreforge's pin moved 1.6.0 -> 1.7.0 in `web` and `templates/site/web` so the static profile builds what it claims. The ledger records both. The consumer issue closed with a build against the published tarball rather than a local pack.
+- **Actions moved to checkout 7.0.1 and setup-node 7.2.0** (2026-12-13, dependabot #143 and #170). Both pins are SHAs verified against the tag refs, and neither v7 breaking change reaches this tree: no workflow uses `pull_request_target` or `workflow_run`, and the publish lane authenticates by OIDC rather than a token.
 - **CI: one battery per ref** (2026-12-12). `test.yml` fired four runs per change (push `main`, push `staging`, PR to each) with no concurrency block; push now triggers on `main` only, PRs on both branches, `workflow_dispatch` on demand, and a newer run cancels the one it superseded.
 - **The packstruct walk** (2026-11-29). The ledger drift is fixed; two dependabot PRs are vetted and left open; three defects are recorded for a decision (the family-wide dependabot group bug, `lint --deep`'s cwd dependence, and drifting showcase counts).
 - **The stranded work lands on staging across the family** (2026-11-27). All fifteen repos moved their stranded work into `staging` through a green PR.

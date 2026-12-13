@@ -4,7 +4,9 @@ railyard ships no npm package today. That is a design decision, not an oversight
 
 ## The name
 
-The bare name is gone. `railyard` on npm is an unrelated package (2.5.4 at the time of writing), so the published name is **`@creadev.org/railyard`**, in the scope the family already publishes from (`@creadev.org/qos`, `@creadev.org/security`). `railyard-os` is also free, and is the fallback if the scope ever has to stay private-only.
+The bare name is gone. `railyard` on npm is an unrelated package - "A generic railyard parser", last published 2022-05-14, 8 versions - so it cannot be claimed and a dispute would fail on their prior use.
+
+An unscoped `railyard-*` name is the better home than a scope, and most are free (checked 2026-12-13): `railyard-core`, `railyard-cli`, `railyard-service`, `railyard-driver`, `railyard-yard`, `railyard-forge`, `railyard-factory`, `railyard-oss`. `railyard-mcp` is taken (0.2.1), so do not plan satellites around it. The recommendation is **`railyard-core`**: it is the orchestrator core, it leaves the plain `-cli` and `-service` suffixes free for faces, and it does not claim to be an OS (that is vant) or a forge (that is coreforge and monoforge). `@creadev.org/railyard` stays the fallback, and is the right answer if the scope is the only place the family wants its names.
 
 ## What a solid release needs
 
