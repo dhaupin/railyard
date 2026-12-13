@@ -1,6 +1,6 @@
 {
   "name": "railyard-core",
-  "version": "0.13.0",
+  "version": "0.9.0",
   "description": "The forge yard: one door (CLI, MCP, headless) that drives coreforge and monoforge.",
   "license": "MIT",
   "type": "commonjs",
@@ -51,7 +51,6 @@
     "prepublishOnly": "npm run check && npm test"
   },
   "publishConfig": {
-    "access": "public",
-    "provenance": true
+    "access": "public"
   }
 }
