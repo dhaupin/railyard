@@ -1,7 +1,8 @@
 ---
 title: The OSS file set
+description: The OSS file set railyard ships, and how to carry it to the other trees.
 layout: default
-permalink: /oss-files/
+permalink: oss-files/
 ---
 
 # The OSS file set, and how to put it on the other trees

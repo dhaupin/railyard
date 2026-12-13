@@ -1,7 +1,8 @@
 ---
 title: CI runners
+description: Why the family CI runs on real runners, and how to keep private repos off the paid meter.
 layout: default
-permalink: /ci-runners/
+permalink: ci-runners/
 ---
 
 # CI runners: keeping private repos off the paid meter

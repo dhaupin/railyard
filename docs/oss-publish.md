@@ -1,7 +1,8 @@
 ---
 title: The fresh-history flip
+description: "The fresh-history flip: how railyard went public without carrying private history."
 layout: default
-permalink: /oss-publish/
+permalink: oss-publish/
 ---
 
 # Publishing railyard: the fresh-history flip

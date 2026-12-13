@@ -1,7 +1,8 @@
 ---
 title: The landing copy
+description: The landing page copy, and the family census its claims are derived from.
 layout: default
-permalink: /landing-copy/
+permalink: landing-copy/
 ---
 
 # The landing copy, and the family census behind it
