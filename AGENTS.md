@@ -6,7 +6,7 @@
 - **Core law:** the forges do the work; railyard routes it. railyard holds mounts and dispatches work. It does not reimplement coreforge or monoforge.
 
 ## What this is
-railyard is the parent product over the struct-family forges. It composes coreforge (the site shell) and monoforge (the fleet factory) into one service: mint, cut, create, update, push, track, download. A web interface comes later.
+railyard is the parent product over the struct-family forges. It composes coreforge (the site shell) and monoforge (the fleet factory) into one service: mint, cut, create, update, push, track, download. The landing is live at `railyard.creadev.org` (the shell's web half); the web interface for the yard itself comes later.
 
 ## The family it drives
 Twenty trees, one per directory under `/workspace/family` unless noted. Read this before assuming what a name means - `flowforge` was renamed `coreforge`, so an old log entry naming flowforge means coreforge today. railyard's own site (`railyard.creadev.org`) is the 21st surface.
@@ -57,8 +57,12 @@ And there are no breaks in the sense of rest - there is no between-turns state t
     DEPLOY.md           the operator runbook (surfaces, state, release, rollback)
     factory.json        the product identity
     package.json        the release surface (railyard-core): version, bin, files allowlist
-    site.config.js      THE docs identity (name, wordmark, urls, apps); `npm run sync`
-                        generates docs/_config.yml + docs/freestruct.config.yml from it
+    site.config.js      THE site identity (name, wordmark, urls, apps, routes, nav);
+                        ESM because the web lane inlines it; `npm run sync` generates
+                        docs/_config.yml, docs/freestruct.config.yml, and the theme files
+    web/                the landing rig from the shell (vite + prestruct): `npm run build`
+                        bakes web/dist, which Cloudflare Pages serves
+    .coreforge/         the stamp baseline (coreforge version + file hashes)
     mounts/             the mount registry (public/private/local + state.json)
     packs/public/family/  the canonical family pack (pack.json + index.js + members/ + compliance/)
     scripts/            the battery (check-railyard.cjs + its self-test) + the family tools
@@ -136,6 +140,8 @@ Two laws for this work. A fix that changes what a consumer's build DOES - a new 
     node scripts/check-npm-tracking.cjs     # the published-version ledger (offline)
     node scripts/check-npm-tracking.cjs --live  # ...and check it against the registry
     node scripts/check-npm-tracking.test.cjs    # prove the ledger guard bites
+    npm run build                           # bake the landing (web/dist) + audit it
+    npm run doctor                          # run the shell's gates over the site
     node scripts/check-dependabot.cjs           # the dependabot config shape
     node scripts/check-dependabot.test.cjs      # prove the dependabot guard bites
     node scripts/unwrap-prose.cjs <file.md> # flow living prose
