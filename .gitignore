@@ -19,11 +19,13 @@ docs/pagefind*
 docs/Gemfile.lock
 
 # --- the mounts tiers -----------------------------------------------------
-# public/ ships upstream. private/ and local/ flip private LATER.
-# Visible on purpose right now so dev happens in-repo (owner call 2026-10-29):
-# uncomment these two lines on the day those tiers must stop pushing anywhere.
-# mounts/private/
-# mounts/local/
+# public/ ships upstream. private/ and local/ are per-install state: the day
+# railyard went public (docs/oss-publish.md) was the day they stopped pushing
+# anywhere. The .gitkeep stays so the shape is visible in a fresh clone.
+mounts/private/*
+mounts/local/*
+!mounts/private/.gitkeep
+!mounts/local/.gitkeep
 
 # The audit chain: the yard's own action history (grant spends, stamps,
 # mounts). Runtime state per install, not a spec - the registry (state.json)

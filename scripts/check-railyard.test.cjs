@@ -34,6 +34,7 @@ function writeTree(root, overrides = {}) {
   fs.writeFileSync(path.join(root, 'mounts', 'public', 'coreforge', 'boot', 'README.md'), '# coreforge boot\n')
   fs.writeFileSync(path.join(root, 'mounts', 'public', 'monoforge', 'boot', 'README.md'), '# monoforge boot\n')
   fs.writeFileSync(path.join(root, 'README.md'), overrides.readme ?? '# railyard\n')
+  if (overrides.pkg !== null) fs.writeFileSync(path.join(root, 'package.json'), overrides.pkg ?? JSON.stringify({ name: 'railyard-core', version: '0.9.0', bin: { railyard: 'bin/railyard.js' }, files: ['bin/', 'lib/', 'factory.json', 'mounts/state.json'] }, null, 2))
   if (!overrides.noFamily) {
     const pack = path.join(root, 'packs', 'public', 'family')
     fs.mkdirSync(path.join(pack, 'members'), { recursive: true })
@@ -170,7 +171,7 @@ if (fails.length) {
   console.error('RAILYARD SELF-TEST FAIL:\n  ' + fails.join('\n  '))
   process.exit(1)
 }
-console.log('railyard self-test: whole tree PASS, missing key / non-kebab / bad tier / missing boot README / rename split / em dash / version drift / non-kebab mount name / family id-filename mismatch / missing compliance block / non-https url / missing family pack / missing pack entry / pack name-dir mismatch / entry with no default export all refused, horcrux + models out-of-scope honored (own prose still bites) - PASS')
+console.log('railyard self-test: whole tree PASS, missing key / non-kebab / bad tier / missing boot README / rename split / em dash / version drift / non-kebab mount name / family id-filename mismatch / missing compliance block / non-https url / missing family pack / missing pack entry / pack name-dir mismatch / entry with no default export / package version drift / a tarball shipping horcrux / an absent files allowlist / a package with no CLI face all refused, horcrux + models out-of-scope honored (own prose still bites) - PASS')
 
 // 12. a member id that does not match its filename refused
 {
@@ -214,4 +215,34 @@ console.log('railyard self-test: whole tree PASS, missing key / non-kebab / bad 
 {
   const r = run(fixture({ entryBody: 'module.exports = null\n' }))
   assert(r.code === 1 && /default export/.test(r.out), `an entry with no default export should FAIL:\n${r.out}`)
+}
+
+// 19. a package version that disagrees with factory.json refused
+{
+  const r = run(fixture({ pkg: JSON.stringify({ name: 'railyard-core', version: '0.8.0', bin: { railyard: 'bin/railyard.js' }, files: ['bin/'] }) }))
+  assert(r.code === 1 && /package\.json: version 0\.8\.0 disagrees/.test(r.out), `a package version that disagrees with factory.json should FAIL naming both:\n${r.out}`)
+}
+
+// 20. a tarball allowlist that ships a private surface refused
+{
+  const r = run(fixture({ pkg: JSON.stringify({ name: 'railyard-core', version: '0.9.0', bin: { railyard: 'bin/railyard.js' }, files: ['bin/', 'horcrux/'] }) }))
+  assert(r.code === 1 && /ships horcrux/.test(r.out), `a files entry that ships horcrux/ should FAIL naming it:\n${r.out}`)
+}
+
+// 20b. an absent allowlist refused (it would ship the whole tree)
+{
+  const r = run(fixture({ pkg: JSON.stringify({ name: 'railyard-core', version: '0.9.0', bin: { railyard: 'bin/railyard.js' } }) }))
+  assert(r.code === 1 && /explicit allowlist/.test(r.out), `a package with no files list should FAIL naming the law:\n${r.out}`)
+}
+
+// 20c. a package with no CLI face refused
+{
+  const r = run(fixture({ pkg: JSON.stringify({ name: 'railyard-core', version: '0.9.0', files: ['bin/'] }) }))
+  assert(r.code === 1 && /bin\.railyard/.test(r.out), `a package with no railyard bin should FAIL naming it:\n${r.out}`)
+}
+
+// 21. a whole tree with a correct package.json passes
+{
+  const r = run(fixture({}))
+  assert(r.code === 0 && /package: railyard-core@0\.9\.0/.test(r.out), `a correct package.json should PASS and be reported:\n${r.out}`)
 }

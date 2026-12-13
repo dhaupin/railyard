@@ -1,0 +1,57 @@
+{
+  "name": "railyard-core",
+  "version": "0.13.0",
+  "description": "The forge yard: one door (CLI, MCP, headless) that drives coreforge and monoforge.",
+  "license": "MIT",
+  "type": "commonjs",
+  "main": "lib/api.js",
+  "bin": {
+    "railyard": "bin/railyard.js"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "scripts/",
+    "packs/",
+    "mounts/state.json",
+    "mounts/npm.json",
+    "factory.json",
+    "README.md",
+    "DEPLOY.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dhaupin/railyard.git"
+  },
+  "homepage": "https://railyard.creadev.org",
+  "bugs": {
+    "url": "https://github.com/dhaupin/railyard/issues"
+  },
+  "keywords": [
+    "railyard",
+    "coreforge",
+    "monoforge",
+    "struct-family",
+    "static-site",
+    "agents",
+    "mcp",
+    "orchestrator"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "check": "node scripts/check-railyard.cjs",
+    "check:pins": "node scripts/check-action-pins.cjs",
+    "check:ledger": "node scripts/check-npm-tracking.cjs",
+    "check:dependabot": "node scripts/check-dependabot.cjs",
+    "prepublishOnly": "npm run check && npm test"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

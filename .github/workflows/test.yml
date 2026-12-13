@@ -7,8 +7,13 @@ name: test
 # self-test (the negative test is the product: a validator that never bites
 # proves nothing). Shape receipts: the family test lane
 # (dhaupin/eyestruct@4e2b552 .github/workflows/test.yml) and the staging
-# rule (dhaupin/poststruct#32): staging is the permanent integration branch,
-# CI covers BOTH branches.
+# rule (dhaupin/poststruct#32): staging is the permanent integration branch.
+# It is also a fast-forward mirror of main (`staging-ff-sync.yml`), so a push
+# to staging is a second copy of a tree main already ran - the sync push used
+# to fire a full battery for identical content. Coverage moved, not vanished:
+# main runs on every merge, a PR to either branch runs, and a direct staging
+# commit is covered by its PR to main (or `workflow_dispatch`). Private-repo
+# minutes are the reason (docs/ci-runners.md).
 #
 # The family canon railyard adopts (it carries no npm toolchain, so the OIDC
 # publish / release / phone-ship lane - which mints an npm tarball - does not
@@ -17,9 +22,15 @@ name: test
 # + the AGENTS.md prose-flow law).
 on:
   push:
-    branches: [main, staging]
+    branches: [main]
   pull_request:
     branches: [main, staging]
+  workflow_dispatch:
+
+# One battery per ref, and a newer push cancels the run it superseded.
+concurrency:
+  group: battery-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -29,10 +40,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Node
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '20'
 

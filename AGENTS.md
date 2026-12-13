@@ -52,7 +52,11 @@ What it does not buy: unbounded self-directed work. Research nobody asked for, r
 And there are no breaks in the sense of rest - there is no between-turns state to rest. If you notice the pull to narrate one, that is the moment to stop cleanly instead: commit, write the handoff, end the session.
 
 ## Layout
+    README.md           the lander
+    AGENTS.md           this file (the agent contract)
+    DEPLOY.md           the operator runbook (surfaces, state, release, rollback)
     factory.json        the product identity
+    package.json        the release surface (railyard-core): version, bin, files allowlist
     mounts/             the mount registry (public/private/local + state.json)
     packs/public/family/  the canonical family pack (pack.json + index.js + members/ + compliance/)
     scripts/            the battery (check-railyard.cjs + its self-test) + the family tools
@@ -60,6 +64,12 @@ And there are no breaks in the sense of rest - there is no between-turns state t
       check-action-pins.cjs    refuses a floating Action ref (pins, never floats)
       check-npm-tracking.cjs   validates mounts/npm.json (the published-version ledger)
     labs/               the rolling work log + the PRD
+    docs/               the operational guides (ci-runners, oss-publish, PUBLISHING)
+    SECURITY.md         what is in scope, and what is not a vulnerability
+    CONTRIBUTING.md     the battery, the verb contract, where a fix belongs
+    GOVERNANCE.md       maintainers, decisions, releases
+    LEGAL.md            license, naming, disclosures
+    CODE_OF_CONDUCT.md  Contributor Covenant 2.1
     horcrux/            the shared engineering brain folder (continuance stones)
       README.md                the convention + how to adopt a brain
       <agent>-p_<password>.svg a whole vant brain, encrypted in an SVG
@@ -93,10 +103,14 @@ And there are no breaks in the sense of rest - there is no between-turns state t
 11. **Read remote truth from the remote.** A cached remote-tracking ref is not evidence. The family clones carry narrowed fetch refspecs (`+refs/heads/main:...` only), so `origin/staging` and every other branch read stale until an explicit `+refs/heads/*` fetch, and a stale ref makes merged work look unmerged, absent, or force-pushed away. Confirm with `git ls-remote` or a full-refspec fetch before asserting that a branch is behind, that a commit is missing, or that work was lost. The same rule applies to a version: `npm view <pkg> version` and its `time` map are the receipt, not the ledger row and not memory.
 
 ## Release
-0.13.0, the family manual lane. railyard is a service, not an npm package: the components (coreforge, monoforge, the engines) are the packages. It carries no `package.json` and no npm toolchain, so the family OIDC publish / release / phone-ship lane (which mints an npm tarball) does not apply here - railyard's release surface is `factory.json` + `CHANGELOG.md`, and what it DOES adopt from the family canon is the prose convention, the pins-never-float guard, and the vant door model (the orchestrator in `lib/`).
+0.13.0. railyard ships exactly one package, **`railyard-core`**: the door (the orchestrator in `lib/`, the CLI/MCP/headless faces in `bin/`, the batteries in `scripts/`, and the registry the verbs read). The components it drives (coreforge, monoforge, the engines) stay the forges' packages; railyard-core is the thing that dispatches them. The bare npm name is taken by an unrelated dormant package, so the unscoped `railyard-core` is the home and `@creadev.org/railyard` is the fallback (`docs/PUBLISHING.md` records the survey and the reasoning).
+
+Three version surfaces must agree, and the battery enforces it: `package.json`, `factory.json`, and the newest `## [x.y.z]` heading in `CHANGELOG.md`. The tarball's `files` allowlist is a law too, not a preference: it may never carry `horcrux/`, `labs/`, `models/`, `web/`, `docs/`, `tests/`, `mounts/private`, `mounts/local`, or the runtime ledger. That list is what keeps the stone, the log, and the live brain out of a public tarball, and the gate refuses an absent allowlist (an absent list ships the whole tree).
+
+The release ladder is `.github/workflows/publish.yml`, the family shape: a `v*` tag drives OIDC publish with provenance, the GH release object, and a verify leg that judges the served tarball. The 0.x refusal is the family law, so the first tag-driven cut is v1.0.0; a 0.x is the manual ship lane. The operator side lives in `DEPLOY.md` (surfaces, state, rollback).
 
 ### How a family cut moves
-A published tree (prestruct, freestruct, poststruct, crashtest, eyestruct, packstruct, govstruct, memstruct, tresridge, gamestruct, gistory, coreforge) releases on a `v*` tag, and the tag drives the whole ladder: npm trusted publish, the GH release object, then verify against the served tarball. So the order is **staging -> PR -> main -> tag**, never a tag on a branch. `staging` is a fast-forward mirror of `main` (`staging-ff-sync.yml`), so it is a routing branch, not a second line of history.
+A published tree (prestruct, freestruct, poststruct, crashtest, eyestruct, packstruct, govstruct, memstruct, tresridge, gamestruct, gistory, coreforge) releases on a `v*` tag, and the tag drives the whole ladder: npm trusted publish, the GH release object, then verify against the served tarball. So the order is **branch -> PR -> main -> tag**, never a tag on a branch. `staging` is a fast-forward mirror of `main` (`staging-ff-sync.yml`), so it is a routing branch, not a second line of history - a PR merged *into* `staging` puts staging ahead of main and the mirror job fails with a non-fast-forward rejection. That is not a rare alarm: five dependabot PRs stranded on `staging` that way on 2026-12-12, and four more opened there the same day. So dependabot targets the default branch everywhere, and each tree's docs caller runs on `pull_request` as well as `push` (the lane's deploy job is main-gated), which is the validation `staging` was being used to buy. The mirror's health is one command: `git rev-list --count origin/main..origin/staging` must be 0. Two trees were found divergent on 2026-12-12 (freestruct carried two docs commits only on staging, gistory a packstruct bump merged there), each of which had been failing the mirror silently since; the repair is a promotion PR from `staging` to `main` (never `--delete-branch` - the PR head is the permanent branch), after which the mirror fast-forwards on its own.
 
 The tag is the owner gate. railyard does not cut one; it records which trees are cut and which are ahead of the registry.
 
@@ -116,6 +130,8 @@ Two laws for this work. A fix that changes what a consumer's build DOES - a new 
     node scripts/check-npm-tracking.cjs     # the published-version ledger (offline)
     node scripts/check-npm-tracking.cjs --live  # ...and check it against the registry
     node scripts/check-npm-tracking.test.cjs    # prove the ledger guard bites
+    node scripts/check-dependabot.cjs           # the dependabot config shape
+    node scripts/check-dependabot.test.cjs      # prove the dependabot guard bites
     node scripts/unwrap-prose.cjs <file.md> # flow living prose
     node bin/railyard.js mounts             # the roster (the orchestrator's CLI face)
     node bin/railyard.js doctor             # the yard page
