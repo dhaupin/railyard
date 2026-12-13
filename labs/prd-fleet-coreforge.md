@@ -146,6 +146,8 @@ The rest of the fleet migrates without them.
 7. **Apps list:** the full family suite on every site.
 8. **Footer:** copyright + Creadev.org only; no shell/site talk; no agent names.
 9. **Release cadence:** one PR per site.
+10. **One docs shell, and it is coreforge's.** A site customizes a layer, never forks the shell: shell (`templates/site/**`, replaced by a re-stamp) -> pack (shared tokens) -> `theme.overrides` (the site's token delta, kept across a re-stamp) -> site-owned files (`docs/assets/site.css`, nav, pages). The nine-tree inline layout is a fork of the shell and retires; a different skeleton is a `layout.kit` pack, not a fork. Tracked in coreforge #182, with the docs-only 404 that blocks it in coreforge #181.
+11. **Railyard's site is the docs-only pilot.** Railyard re-stamps onto the canonical shell before the nine-tree sweep, because it is the newest tree, it has no `web/` rig (so it exercises the path `freestruct`, `gistory`, `prestruct`, and `vant` need), its palette is the family default (so the move should be visually neutral), and its own law says railyard routes the forges' work rather than keeping a private copy of it. `update --adopt` is not the path: decision 4 stands, so railyard re-stamps and the stamp is the receipt.
 
 ## 10. Risks
 
