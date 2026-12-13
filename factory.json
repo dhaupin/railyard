@@ -4,5 +4,5 @@
   "pitch": "The factory that drives the struct-family forges: it composes coreforge and monoforge into one service (mint, cut, create, update, push, track, download), with a vant-model orchestrator door (CLI, MCP, headless).",
   "description": "The parent product over the struct-family forges. It composes coreforge (the site shell) and monoforge (the fleet factory) into one service, and is the first real home of the mounts/{public,private,local} registry.",
   "siteDomain": "https://railyard.creadev.org",
-  "version": "0.9.0"
+  "version": "0.13.0"
 }

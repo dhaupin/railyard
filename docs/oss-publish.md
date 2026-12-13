@@ -35,7 +35,7 @@ git push archive 'refs/remotes/origin/*:refs/heads/*'
 # 3. one commit, no parents
 git checkout --orphan oss-release
 git add -A
-git commit -m "railyard 0.9.0: initial public release"
+git commit -m "railyard 0.13.0: initial public release"
 
 # 4. check what is actually in it before it is visible
 git ls-tree -r --name-only HEAD | wc -l
