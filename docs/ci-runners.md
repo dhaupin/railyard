@@ -6,6 +6,8 @@ permalink: /ci-runners/
 
 # CI runners: keeping private repos off the paid meter
 
+> Status, 2026-12-13: railyard is public now, so its own runners are free and this note no longer describes this repo. It stays as the case for the trees that are still private - the same minutes, the same math.
+
 GitHub Actions is free on public repos and metered on private ones: standard GitHub-hosted runners draw from a monthly minute allotment (2,000 on Free, 3,000 on Pro/Team) once the repo is private, and a private repo's bill is what a fleet of small projects quietly spends. The struct family is mostly public, so its batteries have never cost anything; the private work (weisync, khf, the cs-cart addons, the creadev projects) is where the minutes went. This page is the fix, in the order that saves the most for the least work.
 
 ## First: stop paying for duplicate work

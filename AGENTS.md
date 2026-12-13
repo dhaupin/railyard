@@ -87,6 +87,8 @@ And there are no breaks in the sense of rest - there is no between-turns state t
     bin/                the faces: railyard.js (dispatcher), mounts, connectors,
                         ledger, doctor, verbs, mount, stamp, create, ferry, mcp, server
     tests/              the orchestrator battery (node:test, zero deps)
+    docs/               the docs site: Jekyll + the freestruct config, deployed by
+                        .github/workflows/docs-deploy.yml (a caller of the family's one lane)
     .github/workflows/  test.yml (the battery on main + staging)
 
 ## House rules
