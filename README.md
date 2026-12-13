@@ -10,20 +10,11 @@ Built and maintained by [Creadev.org](https://creadev.org), the shop and the ref
 
     factory.json        the product identity (name, species, pitch, version)
     mounts/             the mount registry: public/private/local tiers + state.json
-                        + npm.json (the fleet publish ledger)
-    lib/                the orchestrator: the one door (lib/verbs.js -> lib/api.js)
-    bin/                the faces: railyard.js (dispatcher) + one script per verb
-    packs/public/       the canonical family pack (roster + rules + compliance)
-    scripts/            the battery (check-railyard.cjs + its self-test) + family tools
-    tests/              the orchestrator battery (node:test, zero deps)
-    web/                the site shell (coreforge), served at railyard.creadev.org
-    docs/               operational guides (ci-runners, oss-publish, publishing)
-    labs/               the rolling work log + the PRD
-    horcrux/            the engineering brain, encrypted in an SVG
+                        + npm.json (the fleet publish ledger) lib/                the orchestrator: the one door (lib/verbs.js -> lib/api.js) bin/                the faces: railyard.js (dispatcher) + one script per verb packs/public/       the canonical family pack (roster + rules + compliance) scripts/            the battery (check-railyard.cjs + its self-test) + family tools tests/              the orchestrator battery (node:test, zero deps) web/                the site shell (coreforge), served at railyard.creadev.org docs/               operational guides (ci-runners, oss-publish, publishing) labs/               the rolling work log + the PRD horcrux/            the engineering brain, encrypted in an SVG
 
 ## The battery
 
-The package is `railyard-core`, but the tree has no runtime dependencies, so the battery is still zero-dependency and needs no install step:
+The package is `railyard-core`. It has no runtime dependencies; the one dev dependency is `coreforge`, pinned exactly, whose `sync` generates the docs identity from `site.config.js`. So the battery starts with `npm ci` and then runs the checks, which are themselves dependency-free:
 
     node scripts/check-railyard.cjs          # validate identity + registry + prose
     node scripts/check-railyard.test.cjs     # prove the validator bites

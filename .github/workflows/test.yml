@@ -47,8 +47,20 @@ jobs:
         with:
           node-version: '20'
 
+      # The one install this repo has: coreforge is a dev dependency, and its
+      # `sync` generates the docs identity (docs/_config.yml and
+      # docs/freestruct.config.yml) from site.config.js. Everything after this
+      # is dependency-free.
+      - name: Install (the one dev dependency)
+        run: npm ci --no-audit --no-fund
+
+      # Hand edits to the generated docs identity are drift: refuse them here
+      # rather than publishing a page whose identity disagrees with the config.
+      - name: Docs identity is generated, not hand-edited
+        run: npm run sync:check
+
       # The registry + identity + prose validator (zero deps, no install
-      # step: the whole point of a service-shaped repo).
+      # step of its own).
       - name: Validate the registry and identity
         run: node scripts/check-railyard.cjs
 
