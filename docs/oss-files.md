@@ -1,3 +1,9 @@
+---
+title: The OSS file set
+layout: page
+permalink: /oss-files/
+---
+
 # The OSS file set, and how to put it on the other trees
 
 railyard now carries the full set, modeled on mycelium's. The family does not: vant has `LEGAL.md`, `HUMANS.md`, `ROADMAP.md` and `NOTICE.md`; mycelium has `HUMANS.md`, `LEGAL.md` and `GOVERNANCE.md`; coreforge has `AGENTS.md`, `DEPLOY.md` and `MANIFEST.md`; several trees have none of it. This page is the census and the checklist for closing that.

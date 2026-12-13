@@ -1,3 +1,9 @@
+---
+title: CI runners
+layout: page
+permalink: /ci-runners/
+---
+
 # CI runners: keeping private repos off the paid meter
 
 GitHub Actions is free on public repos and metered on private ones: standard GitHub-hosted runners draw from a monthly minute allotment (2,000 on Free, 3,000 on Pro/Team) once the repo is private, and a private repo's bill is what a fleet of small projects quietly spends. The struct family is mostly public, so its batteries have never cost anything; the private work (weisync, khf, the cs-cart addons, the creadev projects) is where the minutes went. This page is the fix, in the order that saves the most for the least work.

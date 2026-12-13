@@ -1,3 +1,9 @@
+---
+title: Publishing the package
+layout: page
+permalink: /publishing/
+---
+
 # Publishing: the railyard-core lane
 
 railyard ships one npm package, **`railyard-core`**. The product is a service and the components it drives (coreforge, monoforge, the engines) are the forges' packages; `railyard-core` is the door that dispatches them, and it is the only thing this repo publishes. This page is the lane: what the tarball carries, what it must never carry, and how a cut moves.

@@ -1,0 +1,15 @@
+title: railyard
+description: The composer over the struct family: mounts, gates, one door, three faces.
+baseurl: /railyard
+url: https://docs.creadev.org
+
+# minima is the theme railyard's docs borrow: these pages are engineering
+# notes, and a hand-built layout would be a second brand surface to maintain
+# before the first one has a reader.
+theme: minima
+
+markdown: kramdown
+highlighter: rouge
+permalink: /:title/
+
+exclude: ['Gemfile', 'Gemfile.lock', 'README.md', '_site']

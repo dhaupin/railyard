@@ -1,0 +1,42 @@
+# Deploy Docs - a THIN caller of THE one docs lane (dhaupin/freestruct).
+#
+# railyard carries no docs lane of its own: the family builds docs from one
+# reusable workflow, and this repo is a caller like every sibling. What the
+# caller owns is the trigger, the permissions (the pages: write + id-token:
+# write ceiling the deploy half needs), the concurrency group, and the input
+# pins that are this repo's. The lane owns the runbook, the pinned tool
+# installs, and the main-gated deploy job, so a run on staging builds and
+# never publishes.
+#
+# Pages is configured with `build_type: workflow` for this repo, so this file
+# is the only thing that can ever publish docs.creadev.org/railyard - there is
+# no branch-based fallback to hide behind.
+
+name: Deploy Docs
+
+on:
+  push:
+    branches: [main, staging]
+    paths: ['docs/**', '.github/workflows/docs-deploy.yml']
+  pull_request:
+    branches: [main, staging]
+    paths: ['docs/**', '.github/workflows/docs-deploy.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  docs:
+    # Pinned to the lane's SHA (pins, never floats): a moving @main would let
+    # the runbook change under us between runs. 733c0fe is freestruct v1.5.0.
+    uses: dhaupin/freestruct/.github/workflows/docs-lane.yml@733c0fede5cf4aaf3ba7d75629ff3b1ee6ab82a9 # freestruct v1.5.0
+    with:
+      ruby-version: '3.4'
+      freestruct-version: '1.5.0'

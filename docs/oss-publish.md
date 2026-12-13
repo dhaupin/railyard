@@ -1,3 +1,9 @@
+---
+title: The fresh-history flip
+layout: page
+permalink: /oss-publish/
+---
+
 # Publishing railyard: the fresh-history flip
 
 The owner's decision: railyard goes public, with a **fresh history** and the same repo name. The log and the stone stay as they are - the brain is a billboard and the log is the growth story - so the only thing being dropped is the commit trail behind the first public commit.
