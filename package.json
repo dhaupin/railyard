@@ -48,10 +48,15 @@
     "check:pins": "node scripts/check-action-pins.cjs",
     "check:ledger": "node scripts/check-npm-tracking.cjs",
     "check:dependabot": "node scripts/check-dependabot.cjs",
-    "prepublishOnly": "npm run check && npm test"
+    "prepublishOnly": "npm run check && npm test",
+    "sync": "coreforge sync",
+    "sync:check": "coreforge sync --check"
   },
   "publishConfig": {
     "access": "public",
     "provenance": true
+  },
+  "devDependencies": {
+    "coreforge": "1.4.1"
   }
 }

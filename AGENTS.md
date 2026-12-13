@@ -57,6 +57,8 @@ And there are no breaks in the sense of rest - there is no between-turns state t
     DEPLOY.md           the operator runbook (surfaces, state, release, rollback)
     factory.json        the product identity
     package.json        the release surface (railyard-core): version, bin, files allowlist
+    site.config.js      THE docs identity (name, wordmark, urls, apps); `npm run sync`
+                        generates docs/_config.yml + docs/freestruct.config.yml from it
     mounts/             the mount registry (public/private/local + state.json)
     packs/public/family/  the canonical family pack (pack.json + index.js + members/ + compliance/)
     scripts/            the battery (check-railyard.cjs + its self-test) + the family tools
@@ -88,8 +90,9 @@ And there are no breaks in the sense of rest - there is no between-turns state t
                         ledger, doctor, verbs, mount, stamp, create, ferry, mcp, server
     tests/              the orchestrator battery (node:test, zero deps)
     docs/               the docs site: Jekyll + the family's own layout (the nine-tree
-                        copy, no theme gem) + the freestruct config, deployed by
-                        .github/workflows/docs-deploy.yml (a caller of the family's one lane)
+                        copy, no theme gem); its identity is GENERATED from site.config.js
+                        by `coreforge sync`, and .github/workflows/docs-deploy.yml (a caller
+                        of the family's one lane) builds and deploys it
     .github/workflows/  test.yml (the battery on main + staging)
 
 ## House rules
