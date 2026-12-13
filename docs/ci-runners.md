@@ -1,6 +1,6 @@
 ---
 title: CI runners
-layout: page
+layout: default
 permalink: /ci-runners/
 ---
 

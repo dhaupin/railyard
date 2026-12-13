@@ -1,6 +1,6 @@
 ---
 title: Publishing the package
-layout: page
+layout: default
 permalink: /publishing/
 ---
 

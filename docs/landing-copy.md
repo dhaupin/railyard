@@ -1,6 +1,6 @@
 ---
 title: The landing copy
-layout: page
+layout: default
 permalink: /landing-copy/
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: The fresh-history flip
-layout: page
+layout: default
 permalink: /oss-publish/
 ---
 

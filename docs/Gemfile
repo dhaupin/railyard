@@ -1,6 +1,9 @@
 source 'https://rubygems.org'
-gem 'jekyll', '~> 4.3'
-gem 'minima', '~> 2.5'
+# No theme gem: the docs use the family's own layout (_layouts/default.html),
+# the same one nine sibling trees carry. freestruct owns the sitemap and all
+# meta injection post-build, so no jekyll-sitemap/jekyll-seo-tag either.
+gem 'jekyll', '~> 4.4'
+gem 'jekyll-redirect-from'
 # bigdecimal is a BUNDLED gem on Ruby 3.4 (liquid 4.0.4 needs it); declaring it
 # here keeps the day a Gemfile.lock lands from turning CI dark.
 gem 'bigdecimal', '~> 3.1'
