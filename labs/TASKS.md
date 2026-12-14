@@ -2089,3 +2089,17 @@ Filed on vant (#716): `horcrux create` in a brain-less tree mints an empty brain
 - **Filed, not fixed: a CJS-rooted tree cannot load the shell's ESM `site.config.js` (coreforge#218).** eyestruct is that shape - `"type": "commonjs"` at the root because its own tool half is CJS, `web/` module - and it works only because someone hand-converted the file to `module.exports`. A fresh `create` on a CJS tree dies on `SyntaxError: Unexpected token 'export'`, and `check` reports it as `MOUNT: FAIL (Unexpected token 'export')`, which names neither the cause nor the fix. The reproduction is in the issue.
 - **Receipts:** eyestruct `npm test` 256, `check` 0 fails, `build` -> HEAD PASS + `SHIPPED: PASS` at budget 0; coreforge `npm test` 386 (5 new), `check` 0 fails, `template:check` 61 files current; railyard `check-railyard` PASS (pack family@1.0.5), 57 tests.
 - **Next:** the 1.7.0 cut carries the shell-cli move to the nine trees, which is also the update that drops the ignore marker into each one. Until then the trees' `cli/` pages are unchanged and nothing is broken - the collision is latent, not live.
+
+### 2026-12-14 - coreforge 1.7.0 shipped, and the sweep that follows it
+
+coreforge 1.7.0 is on npm (tag `v1.7.0`, 2026-12-14T11:41Z, 24 versions, provenance; the GH release carries `coreforge-1.7.0.tgz`). The ledger row in `mounts/npm.json` moved with the registry, and `node scripts/check-npm-tracking.cjs --live` reads PASS across all 13 packages.
+
+The sweep to 1.7.0 runs one tree per PR, on the family lane (branch -> staging -> promote -> main):
+
+- **done: memstruct** (#66, promoted in #67). `coreforge update` took 1.6.0 -> 1.7.0. `docs/cli.md` stayed memstruct's own page at `cli/` and now links to the shell's `shell-cli/`; `docs/theme.md` took the shell's wording (the site-side difference was a stale `version:` line). 51/51, `npm run check` green.
+- **left: crashtest, eyestruct, gamestruct, govstruct, monoforge, packstruct, poststruct.** All seven pin coreforge 1.6.0 with a matching receipt, so the recipe is the same per tree: `git checkout -b deps/coreforge-1.7.0 origin/main`, `npm i -D coreforge@1.7.0`, `npx coreforge update`, take the `docs/theme.md` conflict, keep the tree's own `docs/cli.md` and add the pointer to `shell-cli/`, `npm run check`, then PR -> staging -> promote -> main. `docs/_data/nav.yml` and `docs/index.md` are site-owned: a nav row for `shell-cli/` is the tree's call, not the shell's.
+
+Two findings the cut left for 1.7.1, recorded in coreforge's `labs/TASKS.md`:
+
+- `verify-release --npm --gh --tag v1.7.0` FAILS on `packs/` riding the runtime tarball: `package.json` lists `packs` in `files` while the family forbidden list excludes it. Pre-existing - `coreforge@1.6.0`'s tarball carries the same four files. The fix is to drop `packs` from `files`; the packs slot `create` stamps comes from `templates/`, which ships.
+- `update`'s report prints `removed: docs/cli.md` and `siteChanged: docs/cli.md (kept: ...)` for the same path on an adopter that wrote its own page. Nothing is unlinked (`removed` is report-only), so the word is wrong: it should say the shell no longer ships the path and the site's file stays.
