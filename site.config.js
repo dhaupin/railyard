@@ -75,6 +75,7 @@ export default {
     { order: 180, id: "synmergia", name: "Synmergia", url: "https://synmergia.com", blurb: "The reference deployment: 55 families, 344 edges; the runtime loader, the authoring baseline and the public Codex all read the declaration." },
     { order: 190, id: "tresridge", name: "Tresridge", url: "https://tresridge.creadev.org", blurb: "The .tres relation standard: one edge grammar, one resolution contract, many hosts. Speaks packstruct v1 as both host and producer." },
     { order: 200, id: "railyard", name: "Railyard", url: "https://railyard.creadev.org", blurb: "The composer and the real factory: declares the suite, holds the mount registry, dispatches work across it." },
+    { order: 210, id: "mycelium", name: "Mycelium", url: "https://mycelium.creadev.org", blurb: "Compact, portable vector storage on D4/E8 lattices: fixed-width codes, local-first KV, portable snapshots, Python/Node/browser parity." },
   ],
 
   // --- mount -------------------------------------------------------------
