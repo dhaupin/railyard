@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "family",
   "description": "The dhaupin struct family: the canonical roster, the rules, and the frame config.",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "entry": "index.js",
   "implements": "packstruct@1"
 }
