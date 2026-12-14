@@ -2094,12 +2094,26 @@ Filed on vant (#716): `horcrux create` in a brain-less tree mints an empty brain
 
 coreforge 1.7.0 is on npm (tag `v1.7.0`, 2026-12-14T11:41Z, 24 versions, provenance; the GH release carries `coreforge-1.7.0.tgz`). The ledger row in `mounts/npm.json` moved with the registry, and `node scripts/check-npm-tracking.cjs --live` reads PASS across all 13 packages.
 
-The sweep to 1.7.0 runs one tree per PR, on the family lane (branch -> staging -> promote -> main):
+The sweep to 1.7.0 is complete: eight trees, one PR each, on the family lane (branch -> staging -> promote -> main). Every tree now pins `coreforge` 1.7.0 on `main`, `main` and `staging` carry the same tree, and `coreforge update --check` reads `1.7.0 -> 1.7.0 up to date` in all eight.
 
-- **done: memstruct** (#66, promoted in #67). `coreforge update` took 1.6.0 -> 1.7.0. `docs/cli.md` stayed memstruct's own page at `cli/` and now links to the shell's `shell-cli/`; `docs/theme.md` took the shell's wording (the site-side difference was a stale `version:` line). 51/51, `npm run check` green.
-- **left: crashtest, eyestruct, gamestruct, govstruct, monoforge, packstruct, poststruct.** All seven pin coreforge 1.6.0 with a matching receipt, so the recipe is the same per tree: `git checkout -b deps/coreforge-1.7.0 origin/main`, `npm i -D coreforge@1.7.0`, `npx coreforge update`, take the `docs/theme.md` conflict, keep the tree's own `docs/cli.md` and add the pointer to `shell-cli/`, `npm run check`, then PR -> staging -> promote -> main. `docs/_data/nav.yml` and `docs/index.md` are site-owned: a nav row for `shell-cli/` is the tree's call, not the shell's.
+| tree | PR | promote | what the update did |
+| --- | --- | --- | --- |
+| memstruct | #66 | #67 | site's own `cli/` page kept, `shell-cli/` added beside it, `theme.md` took the shell's wording |
+| crashtest | #172 | #173 | the shell's copy was untouched, so it moved: `docs/cli.md` -> `docs/shell-cli.md` |
+| eyestruct | #159 | #160 | site's own page kept + pointer; `theme.md` was already current |
+| gamestruct | #96 | #97 | site's own page kept + pointer, `theme.md` conflict taken |
+| govstruct | #152 | #153 | moved (the shell's copy was untouched) |
+| monoforge | #116 | #117 | moved (the shell's copy was untouched) |
+| packstruct | #143 | #144 | site's own page kept + pointer; new page needs `version: 1.1.5` for its frontmatter gate |
+| poststruct | #166 | #167 | site's own page kept + pointer; new page needs `version: 1.6.0` for its frontmatter gate |
 
-Two findings the cut left for 1.7.1, recorded in coreforge's `labs/TASKS.md`:
+Three things the sweep taught, all 1.7.1 material:
+
+- **A promoted tree's `staging` and `main` can disagree on history while agreeing on content.** `eyestruct` promotes by squash (#158), so `staging` and `main` hold the same tree but different commits: a plain `staging -> main` promote then conflicts on the pin lines both sides changed. The fix is to merge `main` back into `staging` keeping staging's content (`git merge origin/main -X ours`), which makes the promote a fast-forward. The same trap sits in any tree whose promote PR squashes.
+- **The shell's `docs/shell-cli.md` ships no `version:` frontmatter.** `packstruct` and `poststruct` run a gate that requires it on every docs page, so both trees hand-added the field - which means the file reads as site-changed on every future `update` until the template carries `version: __SITE_VERSION__`.
+- **A cached `origin/staging` lies.** The `eyestruct` reconcile was first attempted against a ref fetched before the merge landed, and produced a no-op merge that would have reverted staging. House rule 11 held: re-fetch the full refspec before reconciling a branch.
+
+Three findings the cut left for 1.7.1, recorded in coreforge's `labs/TASKS.md`:
 
 - `verify-release --npm --gh --tag v1.7.0` FAILS on `packs/` riding the runtime tarball: `package.json` lists `packs` in `files` while the family forbidden list excludes it. Pre-existing - `coreforge@1.6.0`'s tarball carries the same four files. The fix is to drop `packs` from `files`; the packs slot `create` stamps comes from `templates/`, which ships.
 - `update`'s report prints `removed: docs/cli.md` and `siteChanged: docs/cli.md (kept: ...)` for the same path on an adopter that wrote its own page. Nothing is unlinked (`removed` is report-only), so the word is wrong: it should say the shell no longer ships the path and the site's file stays.
