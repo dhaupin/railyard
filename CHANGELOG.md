@@ -4,6 +4,10 @@ All notable changes to railyard. [Keep a Changelog](https://keepachangelog.com/e
 
 ## [Unreleased]
 
+### Changed
+
+- **railyard runs on the shell it ships** (2026-12-14, railyard#181). The pin moved 1.4.1 -> 1.5.0 and `coreforge update` took the shell's half: the docs layout is the template's now, so the shell-fork census reports `template` instead of a 384-line fork, and `web/src/site.js`, `web/src/theme.js`, `web/ssr.config.js`, and `web/vite.config.js` are current. The update also delivered the shell's `cli` and `theme` docs pages, listed under "The shell" in the nav. What changed is not that the site gained a rig - `docsOnly` was already false and `npm run build` already produced `web/dist` - but that the site is no longer a fork of the shell's layout, so the next shell fix reaches it through the pin instead of a hand merge. Receipts: `coreforge doctor` 0 fails over 26 gates, `sync:check` PASS, `npm run build` renders 4/4 with the SEO audit clean, `npm test` 51/51.
+
 ### Added
 
 - **The package surface: `railyard-core`** (2026-12-13). The repo now ships one npm package - the door (bin, lib, the batteries, the registry) under a name that is free on the public registry, since the bare `railyard` belongs to a dormant unrelated package. `package.json` pins `bin.railyard`, an explicit `files` allowlist (110 files, 63 kB packed), and `publishConfig.provenance`. Three version surfaces must agree (`package.json`, `factory.json`, the newest changelog heading) and the battery refuses a `files` entry that would ship the stone, the log, the live brain, the web/docs halves, or the runtime ledger. Installed from the packed tarball into an empty directory, `railyard doctor` answers with no problems and `mounts`/`family` read the registry inside the package.

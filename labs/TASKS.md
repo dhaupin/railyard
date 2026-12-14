@@ -1,3 +1,13 @@
+## 2026-12-14 - the re-stamp: the yard takes the shell it ships
+
+**The pin moved and the fork closed.** coreforge 1.5.0 landed (the customization contract), so railyard#181's blocked-on list cleared and the pin went 1.4.1 -> 1.5.0. `coreforge update --check` named the whole delta in five lines - the docs layout, `web/src/site.js`, `web/src/theme.js`, `web/ssr.config.js`, `web/vite.config.js`, the shell's `cli` and `theme` docs pages, `packs/README.md`, `packs/public/.gitkeep`, and four canonical scripts - and the real run applied all of it with nothing landing in `.coreforge/updates/`, which is the receipt that no shell file had been hand-edited. The census proves the point: `SHELL FORK: forked (384 line(s))` before, `SHELL FORK: template` after.
+
+**What the re-stamp did not have to do.** #181 assumed the rig was missing - `docsOnly: true`, a `web/` holding one JPEG, no `build` script. All three were already false when this pass started, so the honest record is that the earlier work shipped the rig and this pass shipped the *convergence*: the layout is the template's, the generated surfaces follow the pack, and the next shell fix arrives by pin rather than by hand merge. `docsOnly` stays false, the landing copy in `web/src/pages/Home.jsx` is untouched, and the docs nav grew one section, "The shell", for the two pages the update delivered.
+
+**Receipts.** `coreforge doctor` 0 fails over 26 gates, `sync:check` PASS, `npm run build` prerenders 4/4 with the SEO audit clean and `HEAD`/`SHIPPED` PASS, `npm test` 51/51, `check` PASS (30 prose files), and the census reports `template`. The npm ledger row for coreforge was refreshed in the same pass (tree 1.4.1 -> 1.5.0, 21 versions, no longer pending).
+
+**Next:** the docs deploy for the two new pages (CI is the receipt), then coreforge #153's family-wide CSS sweep, which the base layer now unblocks, and railyard#188 (the doctor renders the census).
+
 ## 2026-12-13 - the shell pass: a warning that could not arrive, and a PR with no run
 
 **The hook that could never reach us.** #183 fixed the `useLocation` import in the shell's `usePageMeta.js`, and railyard kept printing `[IMPORT_IS_UNDEFINED]` on every build. The reason was the ownership classifier: `web/src/hooks/` is site-owned (a site may add hooks), and it matched the prefix and stopped, so `update` filed the shell's own file as `siteChanged` and would never deliver the fix. coreforge #188 puts the hook in `SHELL_EXACT`, the set that exists for a shell file inside a site-owned prefix; a site's own hook stays site-owned, and an edited shell hook still conflicts.

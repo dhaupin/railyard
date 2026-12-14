@@ -1,5 +1,5 @@
 {
-  "coreforge": "1.4.1",
+  "coreforge": "1.5.0",
   "files": {
     ".github/dependabot.yml": "423af5848825db834fdcf314feec50dbcec8354213a5bf085cb503ad18a25bb1",
     ".github/workflows/docs-deploy.yml": "a6aea351f9c54b64ff6ecfda800bbf5fe925b2b11ee5713b890e24e487144f24",
@@ -15,17 +15,18 @@
     "docs/_data/nav.yml": "36ffe60730a13e7096de5a13b238b93a35ccf8ea6946e3176745a2629164cb4d",
     "docs/_freestruct/inject-brand.html": "4ae65d4b9739449a0190ef3dfa6b168df53fea6a4717c2fccfec0cd10f16cdd5",
     "docs/_includes/apps-menu.html": "f5e834f41410bffc65c643ce9bb73c5a6680492b501a5fb5076445c59cc07ddc",
-    "docs/_layouts/default.html": "743b70f86eb58045eb382cea16a4d517965caf53fdc7cdf77bb1a9977372426d",
+    "docs/_layouts/default.html": "a8edf07c80f864ec4250b6ed8974feff41bcd1b614bd7f9b496df770923e6239",
     "docs/assets/apps-menu.css": "14baa8a240390a384793c8e2527c568fd003a6d54370e4039a3fb6cb31cb2dbb",
     "docs/assets/content.css": "086df1ad23c701e52c1ca00ccd58ed78f228eee44b309884f8e6e110a4d4df67",
     "docs/assets/docs-theme.css": "b9007d00917da30255e307254fb22fe49da459791c05d4a0bc7dba408f396624",
+    "docs/assets/site.css": "d3e5d428a3a1b57aafe8cee2a4bc5141cd10f08525d46b1367bd98af4b6b3697",
     "docs/cli.md": "1c137f006f7bd7c376d3cb0724e9c4d066248747e6fa772e0579c69d5f8e3374",
     "docs/discussions/index.md": "23a2aff7e477e9cbed1a816149cb37d7309bd367d91c58df2376859274f9cecf",
     "docs/icon.svg": "9826d31535b91cff2f825263e5136b748a63960dc65d7138ced5329aba0a1e3a",
     "docs/index.md": "655f9ac6533eb35c54c24fbf5c89480f7aed48ca6fe9968796e9f92e1bb8f208",
-    "docs/theme.md": "78411a0f63a8267413934a494da698e205d5e6d4bfe158f66845ae014e7a13bf",
+    "docs/theme.md": "cb6f6042696cf236b592a5a0ba95e0a199f7ff894fc8bcb690baea78d6a46a50",
     "labs/TASKS.md": "c5c6649482c63b55f5674eb1edadefd508ce23d8bbaccffb7910c530b0720392",
-    "package.json": "2093fb233d548bdbdfd5fd30d19dc786e9a723983c69e533c20e3ab18b749b5e",
+    "package.json": "352ffbf00cc2aa6fbce5c8a93e875f63cde150826649440cd0b7de1f3b76c805",
     "packs/README.md": "abf8199410a94bf67057889c1e02143d2a5c8b7a0a84f34a9d4553129e616358",
     "packs/public/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "site.config.js": "b5d817d98d0bad564a97646c06293d2398fadb746116a668f3f61fda56274eea",
@@ -60,7 +61,7 @@
     "web/src/components/Tooltip.jsx": "1f0e97936af1d1228464079c1e56f28e3a422b93f42e48f4f617619b29e8c415",
     "web/src/components/navItems.js": "1edde4fef06317147994f93fca5104b4747b27165f46e4001da1fc26196f0d7b",
     "web/src/content.css": "5f8d4c39c466b3fdd6466023c0dca567ab31dbb506e296c13e5d2265a3ccd5b6",
-    "web/src/hooks/usePageMeta.js": "0ad1decf6a279bd479d336f9504ad8dabd09e86ea0fa3a840e53f7e4c5201f9d",
+    "web/src/hooks/usePageMeta.js": "4fe5aea09bc82d27c8946d5858da701f2ea0cb0e514cf4aa21b75101ccdc473d",
     "web/src/islands.js": "ae1d4ee102233fddeafbefdf9758eee15cc4f7add9ac5e81c9499b9663822e2b",
     "web/src/main.jsx": "fccfa40f52934eab56e55c27b98d8c37fc3483a44dd889c3c6990bd556de79c5",
     "web/src/pages.css": "6dd8e8f929a667f00de573365fd77532dd89cb92e5e8a1373cde74b7116d8608",
@@ -74,11 +75,11 @@
     "web/src/pages/routes.jsx": "7652e82a4f5db69100873a60f79283ced643bb8b4b61c6014eb888521e25fc3a",
     "web/src/pages/seo.js": "34e6cbf7f2993f2edf11e211514296a1c875edd0197352660a4f729ca129310c",
     "web/src/pages/shell.jsx": "a1e078c0b72e60addd9884a88808b88dc46742a25c993fbdd5d5d7c2bd427e65",
-    "web/src/site.js": "3cf59d7b06a9cda8d2a774f398050754c4e57662e4cb9c6df46644dc52246583",
+    "web/src/site.js": "76bbb707a5a023b7d9567e0f5ff5dc0bf8b302b3cba75c0a5de6b3115fd1a147",
     "web/src/styles.css": "f64c17a37de14f0106e9d369be645a710b26b15410000fdc277a7f7e0f9d272d",
-    "web/src/theme.js": "ab815844d6ff462db4a68f04e15b6a9179cd94acf1331a4b35abed811987909d",
+    "web/src/theme.js": "99cfaf840b982a616f48fdeaff846b0007a20f27145e6f02797b0d24735bf48d",
     "web/src/themes/default.css": "20ae316d88c9679868c0e5c5a54d0ce6f498728f2689d21ba9315ce9c6b08a84",
-    "web/ssr.config.js": "dd4700b977bdd3197d8d8a8c1014debaa31b6db9c33f37fcf10106c50bdaf8c2",
-    "web/vite.config.js": "0056ead3b9cf189666b80070668c0c9b6019a27111a6eba914cce6f86cc417df"
+    "web/ssr.config.js": "9058f65735234d25aa068cc3b3be1baf507b8b84dd49d7b2cb794af692c79f2a",
+    "web/vite.config.js": "41dd237c9986e8f35dfead6aad0b6a4c6300794122cab1437204dfed1d3de288"
   }
 }
