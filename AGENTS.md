@@ -9,7 +9,7 @@
 railyard is the parent product over the struct-family forges. It composes coreforge (the site shell) and monoforge (the fleet factory) into one service: mint, cut, create, update, push, track, download. The landing is live at `railyard.creadev.org` (the shell's web half); the web interface for the yard itself comes later.
 
 ## The family it drives
-Twenty trees, one per directory under `/workspace/family` unless noted. Read this before assuming what a name means - `flowforge` was renamed `coreforge`, so an old log entry naming flowforge means coreforge today. railyard's own site (`railyard.creadev.org`) is the 21st surface.
+Twenty-one trees, one per directory under `/workspace/family` unless noted. Read this before assuming what a name means - `flowforge` was renamed `coreforge`, so an old log entry naming flowforge means coreforge today. railyard's own site (`railyard.creadev.org`) is the 22nd surface.
 
 | tree | package | what it is |
 | --- | --- | --- |
@@ -33,6 +33,7 @@ Twenty trees, one per directory under `/workspace/family` unless noted. Read thi
 | audithole | `audithole` | a hole to drop an audit through: inspect what a build actually shipped |
 | Creadev | `creadev` | the shop and the home site; the reference deployment |
 | synmergia | (no package) | a real family site; it renames its existing `/web` before joining the shell |
+| mycelium | `mycelium-db` | a 4D-geometry vector store with portable snapshots; stamped from the shell, published to npm, PyPI, and crates.io |
 
 Two family laws that bite in practice: every tree publishes its own battery (`npm test` is the entry point, and each one's gate adds docs/pins/claims on top), and every tree carries a version census that derives the truth from source rather than trusting a hand-copied number. When a count or a version in a doc disagrees with the tree, the tree wins and the doc moves.
 

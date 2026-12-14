@@ -1,3 +1,15 @@
+## 2026-12-14 (tresridge) - the docs site it promised, and a roster that had stopped telling the truth
+
+**tresridge shipped four docs pages and promised six.** Its own `docs/_data/nav.yml` carried a commented block naming `/spec/` and `/spec/refusals/` as "ported as they land", and the page set was otherwise the shell's: overview, CLI, shell CLI, theme. A peer comparison made the gap plain - poststruct ships 20 pages, packstruct 19, eyestruct 16 - so the tree was not barren in prose (its README and AGENTS are the longest in the family) but in the surface a reader lands on.
+
+Eight pages landed, all written from `spec/SPEC.md` and `spec/refusals.json` rather than from memory: `what/`, `why/`, `start/`, `spec/`, `refusals/`, `packs/`, `status/`, `about/`. The nav groups them Getting Started / Reference / Project, and `docs/index.md` closes with a page map instead of the starter's "how to edit nav.yml" stub, which was template residue on the front page of a published site.
+
+**The refusal table is generated, not transcribed.** `spec/refusals.json` already drives the spec's section 7 table; a hand-kept second copy on the docs page would be the same drift the repo paid for when the README advertised 61/344/405/367. `scripts/check-docs.mjs` grew a second generated block (the marker swapper went generic), so `docs:write` rewrites the table and `docs:check` refuses a stale one. This is the shape to reach for whenever a page publishes data that already lives in the tree.
+
+**The hero was uncapped because the rule did not exist.** `.hero-lockup` had no CSS at all: the 1540x866 brand art rendered at its intrinsic width, which on a phone is the whole first screen and the h1 below it. No peer has a hero image, so no peer had the rule to copy. Capped at 26rem with the aspect kept.
+
+**The roster had stopped telling the truth about tresridge, twice.** `members/tresridge.json` carried `pending: { resources: ["npm"] }` - "the npm name is declared but not yet published" - while `mounts/npm.json` records tresridge 1.2.0 published 2026-11-29 with five versions, and `compliance/tresridge.json` pinned `version.repo: 0.9.0` against a tree at 1.2.0. Both are hand-copied numbers on a truth surface with no gate behind them, which is the exact class the family law refuses. Fixed for tresridge; the census says the rest are stale too - memstruct 0.9.0 against 1.0.0, poststruct 1.0.0 against 1.6.0, eyestruct 1.1.0 against 1.5.0, gamestruct 1.2.1 against 1.7.1, freestruct 1.2.0 against 1.6.0, crashtest 1.3.0 against 1.4.0, govstruct 1.1.0 against 1.2.0, packstruct 1.1.0 against 1.1.5. Only mycelium matches, because it was written today. That is a batch refresh plus a `--live` leg on the compliance check, and it is filed here rather than done in passing.
+
 ## 2026-12-14 (the sweep) - 27 dependabot PRs, and one wait loop that could not end
 
 **The queue was 28 PRs and 27 of them were the same shape.** Every ecosystem targets `main`, and the reason is written in each tree's `dependabot.yml`: staging is a fast-forward mirror, so a PR merged into staging puts it ahead of main and the mirror job fails with a non-fast-forward rejection - the 2026-12-12 incident where five updates landed on staging and the mirror stayed red. Merging to main is the normal state. All 27 were green on their own CI, so they went in as they stood: freestruct (#97, #94), eyestruct (#150, #148, #145), prestruct (#175, #174, #173), memstruct (#61, #56), packstruct (#138, #134), govstruct (#149, #146, #141), crashtest (#168, #165, #160), monoforge (#113, #110, #105), tresridge (#69, #63, #62), gamestruct (#92, #91, #86). Two of them move a sibling engine (packstruct 1.1.4 -> 1.1.5 in crashtest, tresridge, gamestruct) and one moves eyestruct's browser automation a major (puppeteer-core 25 -> 26, which rolls to Chrome 159) - that one is safe only because eyestruct resolves its own browser from the manifest pin (`local-chrome@154.0.8037.57`) *before* the puppeteer cache, so the look canon is governed by the pin and not by the package.
@@ -2089,3 +2101,46 @@ Filed on vant (#716): `horcrux create` in a brain-less tree mints an empty brain
 - **Filed, not fixed: a CJS-rooted tree cannot load the shell's ESM `site.config.js` (coreforge#218).** eyestruct is that shape - `"type": "commonjs"` at the root because its own tool half is CJS, `web/` module - and it works only because someone hand-converted the file to `module.exports`. A fresh `create` on a CJS tree dies on `SyntaxError: Unexpected token 'export'`, and `check` reports it as `MOUNT: FAIL (Unexpected token 'export')`, which names neither the cause nor the fix. The reproduction is in the issue.
 - **Receipts:** eyestruct `npm test` 256, `check` 0 fails, `build` -> HEAD PASS + `SHIPPED: PASS` at budget 0; coreforge `npm test` 386 (5 new), `check` 0 fails, `template:check` 61 files current; railyard `check-railyard` PASS (pack family@1.0.5), 57 tests.
 - **Next:** the 1.7.0 cut carries the shell-cli move to the nine trees, which is also the update that drops the ignore marker into each one. Until then the trees' `cli/` pages are unchanged and nothing is broken - the collision is latent, not live.
+
+### 2026-12-14 - coreforge 1.7.0 shipped, and the sweep that follows it
+
+coreforge 1.7.0 is on npm (tag `v1.7.0`, 2026-12-14T11:41Z, 24 versions, provenance; the GH release carries `coreforge-1.7.0.tgz`). The ledger row in `mounts/npm.json` moved with the registry, and `node scripts/check-npm-tracking.cjs --live` reads PASS across all 13 packages.
+
+The sweep to 1.7.0 is complete: eight trees, one PR each, on the family lane (branch -> staging -> promote -> main). Every tree now pins `coreforge` 1.7.0 on `main`, `main` and `staging` carry the same tree, and `coreforge update --check` reads `1.7.0 -> 1.7.0 up to date` in all eight.
+
+| tree | PR | promote | what the update did |
+| --- | --- | --- | --- |
+| memstruct | #66 | #67 | site's own `cli/` page kept, `shell-cli/` added beside it, `theme.md` took the shell's wording |
+| crashtest | #172 | #173 | the shell's copy was untouched, so it moved: `docs/cli.md` -> `docs/shell-cli.md` |
+| eyestruct | #159 | #160 | site's own page kept + pointer; `theme.md` was already current |
+| gamestruct | #96 | #97 | site's own page kept + pointer, `theme.md` conflict taken |
+| govstruct | #152 | #153 | moved (the shell's copy was untouched) |
+| monoforge | #116 | #117 | moved (the shell's copy was untouched) |
+| packstruct | #143 | #144 | site's own page kept + pointer; new page needs `version: 1.1.5` for its frontmatter gate |
+| poststruct | #166 | #167 | site's own page kept + pointer; new page needs `version: 1.6.0` for its frontmatter gate |
+
+Three things the sweep taught, all 1.7.1 material:
+
+- **A promoted tree's `staging` and `main` can disagree on history while agreeing on content.** `eyestruct` promotes by squash (#158), so `staging` and `main` hold the same tree but different commits: a plain `staging -> main` promote then conflicts on the pin lines both sides changed. The fix is to merge `main` back into `staging` keeping staging's content (`git merge origin/main -X ours`), which makes the promote a fast-forward. The same trap sits in any tree whose promote PR squashes.
+- **The shell's `docs/shell-cli.md` ships no `version:` frontmatter.** `packstruct` and `poststruct` run a gate that requires it on every docs page, so both trees hand-added the field - which means the file reads as site-changed on every future `update` until the template carries `version: __SITE_VERSION__`.
+- **A cached `origin/staging` lies.** The `eyestruct` reconcile was first attempted against a ref fetched before the merge landed, and produced a no-op merge that would have reverted staging. House rule 11 held: re-fetch the full refspec before reconciling a branch.
+
+Three findings the cut left for 1.7.1, recorded in coreforge's `labs/TASKS.md`:
+
+- `verify-release --npm --gh --tag v1.7.0` FAILS on `packs/` riding the runtime tarball: `package.json` lists `packs` in `files` while the family forbidden list excludes it. Pre-existing - `coreforge@1.6.0`'s tarball carries the same four files. The fix is to drop `packs` from `files`; the packs slot `create` stamps comes from `templates/`, which ships.
+- `update`'s report prints `removed: docs/cli.md` and `siteChanged: docs/cli.md (kept: ...)` for the same path on an adopter that wrote its own page. Nothing is unlinked (`removed` is report-only), so the word is wrong: it should say the shell no longer ships the path and the site's file stays.
+
+### 2026-12-14 - the roster grows by two: tresridge was already a member, mycelium joins
+
+tresridge was never missing from the roster - it is a pack member at order 25 - but it was missing from the sweep list, and that is the thing that bites: a hand-copied list in a session summary said "the adopters" and left out a tree that has carried `.coreforge/` since 1.6.0. It is swept now (#72, promote #73) on the same recipe: the shell's `docs/cli.md` moved to `shell-cli/`, tresridge kept its own page (lint, graph, doctor, rules) and gained the pointer, `docs/theme.md` took the shell's wording with no conflict, `npm run check` green.
+
+The lesson is the law it always was: **the adopter set is derived from the tree, not from a list**. Every directory under `/workspace/family` that carries `.coreforge/` is an adopter; one `for` loop answers it and a summary never does. Eleven trees carry the shell today: coreforge itself, plus crashtest, eyestruct, gamestruct, govstruct, memstruct, monoforge, mycelium, packstruct, poststruct, and tresridge.
+
+mycelium joins the roster as a member, not only as an adopter:
+
+- `packs/public/family/members/mycelium.json` (order 28, role product, status Beta, section open-source, `mycelium-db` on npm) and its compliance block (`>=20` floors, repo version 0.3.0). The blurb and the identity come from the tree's own `site.config.js` and its repo description, not from memory.
+- `family.json` reserves the name; `pack.json` moves to 1.0.6 because a member was added.
+- `mounts/npm.json` gains the `mycelium-db` row (0.3.0, four versions, published 2026-12-14) - it was live on the registry and absent from the ledger, which is the drift `--live` exists to catch.
+- The suite launcher gains the row on all three surfaces: `site.config.js` is the authored one, and `npm run sync` fans it into `docs/_config.yml` and `web/src/site.config.js`. Hand-editing the derived pair is what the battery's `sync:check` refused on the first push, which is the gate doing its job. `AGENTS.md` counts the trees again: twenty-one, with railyard's site the twenty-second surface.
+
+Its sweep is **not** done, and it should not be raced: the tree is being updated by another agent right now, and it still pins coreforge 1.5.0 with packstruct 1.1.5 and poststruct 1.5.0 beside it. When that lands the 1.7.0 recipe applies unchanged, and the two-minor gap (1.5 to 1.7) is the first real test of `coreforge update` across a skipped release.

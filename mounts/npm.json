@@ -88,9 +88,9 @@
     "coreforge": {
       "repo": "dhaupin/coreforge",
       "tier": "public",
-      "tree": "1.6.0",
-      "latest": "1.6.0",
-      "versions": 23,
+      "tree": "1.7.0",
+      "latest": "1.7.0",
+      "versions": 24,
       "published": "2026-12-14",
       "status": "published"
     },
@@ -119,6 +119,15 @@
       "latest": "1.2.0",
       "versions": 5,
       "published": "2026-11-29",
+      "status": "published"
+    },
+    "mycelium-db": {
+      "repo": "dhaupin/mycelium",
+      "tier": "public",
+      "tree": "0.3.0",
+      "latest": "0.3.0",
+      "versions": 4,
+      "published": "2026-12-14",
       "status": "published"
     }
   }
