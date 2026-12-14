@@ -16,10 +16,10 @@
     "freestruct": {
       "repo": "dhaupin/freestruct",
       "tier": "public",
-      "tree": "1.5.0",
-      "latest": "1.5.0",
-      "versions": 9,
-      "published": "2026-12-02",
+      "tree": "1.6.0",
+      "latest": "1.6.0",
+      "versions": 10,
+      "published": "2026-12-14",
       "status": "published"
     },
     "crashtest": {
@@ -70,10 +70,10 @@
     "poststruct": {
       "repo": "dhaupin/poststruct",
       "tier": "public",
-      "tree": "1.5.0",
-      "latest": "1.5.0",
-      "versions": 10,
-      "published": "2026-12-08",
+      "tree": "1.6.0",
+      "latest": "1.6.0",
+      "versions": 11,
+      "published": "2026-12-14",
       "status": "published"
     },
     "gistory-sync": {
@@ -88,10 +88,10 @@
     "coreforge": {
       "repo": "dhaupin/coreforge",
       "tier": "public",
-      "tree": "1.5.0",
-      "latest": "1.5.0",
-      "versions": 21,
-      "published": "2026-12-13",
+      "tree": "1.5.1",
+      "latest": "1.5.1",
+      "versions": 22,
+      "published": "2026-12-14",
       "status": "published"
     },
     "memstruct": {
