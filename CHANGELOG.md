@@ -12,6 +12,8 @@ All notable changes to railyard. [Keep a Changelog](https://keepachangelog.com/e
 
 ### Fixed
 
+- **The roster's tresridge rows told two falsehoods** (2026-12-14). `members/tresridge.json` annotated npm as a pending resource - "declared but not yet published" - while the publish ledger records tresridge 1.2.0 live since 2026-11-29, and `compliance/tresridge.json` pinned `version.repo` at 0.9.0 against a tree at 1.2.0. Both are hand-copied numbers with no gate behind them. The same census found the other eight compliance blocks stale by one to six minors; that batch refresh and a `--live` leg are recorded in `labs/TASKS.md` rather than done in passing.
+
 - **The prestruct blurb named a file in shipped prose** (2026-12-14, eyestruct#156, pack 1.0.5). `one index.html per route` is a filename in a sentence, and poststruct's voice pack refuses that on every surface the apps menu renders - which is all nineteen. A blurb is a plain string, so it cannot be wrapped in `<code>`; it now reads `one baked page per route`. The finding came from eyestruct, whose shipped leg finally had a workflow pointed at it, and the pack version moves because a member's content changed.
 
 ### Changed
