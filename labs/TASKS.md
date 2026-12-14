@@ -1,5 +1,8 @@
 ## 2026-12-14 (tresridge) - the docs site it promised, and a roster that had stopped telling the truth
 
+**The mirror was red before any of this, and the cause was a promote nobody ran.** `staging-ff-sync` fast-forwards staging to main, so it refuses the moment staging carries a commit main does not have. Staging had two - #200 and #202 - while main had moved past them through #206. The promote (#208) then needed a real merge, and every conflict resolved to main: the prestruct blurb text and the #202 log entry had already reached main by another route, and `pack.json` had moved to 1.0.6 for mycelium while staging still said 1.0.5. Nothing was lost, but the lesson is the mirror's: a PR merged to staging that is never promoted does not sit quietly, it turns the next main push red. The mirror is green at f2369d1.
+
+
 **tresridge shipped four docs pages and promised six.** Its own `docs/_data/nav.yml` carried a commented block naming `/spec/` and `/spec/refusals/` as "ported as they land", and the page set was otherwise the shell's: overview, CLI, shell CLI, theme. A peer comparison made the gap plain - poststruct ships 20 pages, packstruct 19, eyestruct 16 - so the tree was not barren in prose (its README and AGENTS are the longest in the family) but in the surface a reader lands on.
 
 Eight pages landed, all written from `spec/SPEC.md` and `spec/refusals.json` rather than from memory: `what/`, `why/`, `start/`, `spec/`, `refusals/`, `packs/`, `status/`, `about/`. The nav groups them Getting Started / Reference / Project, and `docs/index.md` closes with a page map instead of the starter's "how to edit nav.yml" stub, which was template residue on the front page of a published site.
