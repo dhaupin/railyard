@@ -54,14 +54,18 @@
     "build": "coreforge build",
     "build:web": "npm run build --prefix web",
     "build:verify": "coreforge build --verify",
-    "doctor": "coreforge doctor"
+    "doctor": "coreforge doctor",
+    "docs": "cd docs && bundle exec jekyll build",
+    "lint:packs": "coreforge lint-packs",
+    "update": "coreforge update",
+    "update:check": "coreforge update --check"
   },
   "publishConfig": {
     "access": "public",
     "provenance": true
   },
   "devDependencies": {
-    "coreforge": "1.4.1",
+    "coreforge": "1.5.0",
     "poststruct": "^1.5.0"
   }
 }

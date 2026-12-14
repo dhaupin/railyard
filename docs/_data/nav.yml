@@ -22,3 +22,10 @@
     url: /oss-publish/
   - title: The landing copy
     url: /landing-copy/
+
+- title: The shell
+  items:
+  - title: The coreforge CLI
+    url: /cli/
+  - title: The theme and its primitives
+    url: /theme/
