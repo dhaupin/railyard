@@ -1,3 +1,22 @@
+## 2026-12-14 (the census) - which engine reads the identity, and which must not
+
+**The question after freestruct 1.6.0 was "do the other four get it too".** The answer is no, and the reason is not taste - it is that the fallback only makes sense where two things are true at once: the engine's config is a *projection* of the identity (so the file adds nothing the identity lacks), and the engine *refuses* when the file is missing (so the fallback has a refusal to soften). freestruct was the only engine on both counts. The other four, read one at a time:
+
+| engine | its config surface | identity-shaped keys | no-config behavior |
+| --- | --- | --- | --- |
+| freestruct | `docs/freestruct.config.yml` (`site.name/url/description`, `basePath`, `outputDir`, `linkCheck`, `breadcrumb`, `author`, `jsonLd`, `twitter`) | yes, `site.*` | refused until 1.6.0 |
+| prestruct | `web/ssr.config.js` - generated *code* that imports the identity and carries the site's `pages/seo.js` overrides | n/a - it is the adapter | n/a |
+| eyestruct | `labs/.eyes/manifest.yml` (`pin`, `routes[].path/view/theme/viewport`) | none | refuses, correctly - a look canon with no routes proves nothing |
+| memstruct | no config file; records (`local.json`/`remote.json`) checked against `schema/store-1.json` | none | n/a |
+| packstruct | `pack.json` per pack (`schemaVersion`, `name`, `description`, `version`, `entry`) | none - and `name` is the *pack's* name | a pack with no manifest is not a pack |
+| poststruct | `poststruct.config.{js,mjs,json}`: `dir`, `checks`, `maxWarnings`, `language{textDirs,dashClasses,bannedTerms,curlyQuotes}`, frontmatter rules, `packs`, `scope{is404,skip}` | none | already valid: `normalize({}, null)` |
+
+**packstruct is the one where a fallback would be actively wrong.** Its `name` is the pack's, so reading `site.config.js` would make every pack in a tree claim the site's name - a bug that would look like a feature. **poststruct is the one where there is nothing to soften**: it already treats an absent config as a valid audit with defaults, which is the opposite of freestruct's old refusal. **eyestruct and memstruct have no identity in them at all**: a look canon is a list of routes and pins, and a memory record is a payload checked against a schema.
+
+**What the shell still generates, and why.** `docs/freestruct.config.yml` stays: `basePath`, `linkCheck`, `breadcrumb`, `twitter`, `jsonLd` and `author` are the shell's decisions for that engine, and since 1.6.0 the engine reads them as the site's own settings rather than as identity. `docs/_config.yml` and `web/public/site.webmanifest` stay for the same reason - Jekyll and the manifest spec each have their own vocabulary. The rule is now stated once: *an engine reads the identity only when its config is a projection of the identity and the engine refuses without it.*
+
+**Next if the question returns.** The check is one read per engine, and the receipt is in this table. Nothing here is a gate: a gate over four sibling repos' config shapes would be a second copy of their schemas in railyard, which is the drift the house rule against forking the forges forbids.
+
 ## 2026-12-14 (later still) - the engine reads the identity, and the one that should not
 
 **freestruct 1.6.0: the identity is the source, the YAML is a projection.** Every engine was handed a derived config by the shell - `docs/freestruct.config.yml`, `web/ssr.config.js` - so the engine could only ever see what the shell chose to copy. freestruct's config is data, so it cannot import: 1.6.0 reads `site.config.js` itself (`name`, `url`, `description`, `author`) when no `docs/freestruct.config.yml` (or the legacy `docs/ssr-config.yml`) exists. A malformed or nameless identity refuses by name, not with a TypeError. The load is async because the identity is ESM; `runInject` and `cmdValidate` followed, and the `bin` shim awaits them rather than leaving a floating promise.
