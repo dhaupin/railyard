@@ -88,12 +88,11 @@
     "coreforge": {
       "repo": "dhaupin/coreforge",
       "tier": "public",
-      "tree": "1.4.1",
+      "tree": "1.5.0",
       "latest": "1.5.0",
       "versions": 21,
       "published": "2026-12-13",
-      "status": "pending",
-      "note": "1.5.0 is on npm; this tree still pins 1.4.1 until its own site is re-stamped against the new shell."
+      "status": "published"
     },
     "memstruct": {
       "repo": "dhaupin/memstruct",

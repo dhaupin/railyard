@@ -1,3 +1,13 @@
+## 2026-12-14 (later) - the census reaches the yard page
+
+**The yard answers the fork question itself.** railyard#188 was the last box on coreforge #182: the census exists in coreforge 1.5.0, and the yard had no way to read it. `lib/shells.js` finds each mount's checkout - the family root you name, or a payload that carries a `site.config.js` - runs coreforge's own `shell-fork` gate with `--json`, and records `template`, `forked` (with the line delta), or `absent`. `doctor.fleet` carries it as a `shells` section, so all three faces get it through the one door without a new verb.
+
+**The honest default is `unknown`.** Two of the yard's mount rows have no checkout here and two more are not shell trees at all, so the report says which it could not see and why ("not landed", "no coreforge install"), and names the gate paths it tried. A census that guessed would be worse than none: the whole point is that a fork is a fact.
+
+**What it already says.** Run against `/workspace/family`: coreforge `template` (the re-stamp above), monoforge and tresridge `forked` at 399 lines each, civic-bestiary and dhaupin-github-io `unknown`. That is coreforge #153's worklist, derived rather than hand-written, which is what #182 asked for.
+
+**Tests.** Six cases in `tests/shells.test.js`, each stamping a real site with the installed coreforge and reading the real gate: template, forked with its line numbers, absent, unknown-not-landed, unknown-no-coreforge with the tried paths, and a payload that carries a tree without a family root. 57 tests pass; `check` PASS.
+
 ## 2026-12-14 - the re-stamp: the yard takes the shell it ships
 
 **The pin moved and the fork closed.** coreforge 1.5.0 landed (the customization contract), so railyard#181's blocked-on list cleared and the pin went 1.4.1 -> 1.5.0. `coreforge update --check` named the whole delta in five lines - the docs layout, `web/src/site.js`, `web/src/theme.js`, `web/ssr.config.js`, `web/vite.config.js`, the shell's `cli` and `theme` docs pages, `packs/README.md`, `packs/public/.gitkeep`, and four canonical scripts - and the real run applied all of it with nothing landing in `.coreforge/updates/`, which is the receipt that no shell file had been hand-edited. The census proves the point: `SHELL FORK: forked (384 line(s))` before, `SHELL FORK: template` after.

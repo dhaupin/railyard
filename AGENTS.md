@@ -88,6 +88,7 @@ And there are no breaks in the sense of rest - there is no between-turns state t
       gates.js                 the gate flow (ordered, first-refusal-wins)
       registry.js mounts.js    the truth surfaces (mounts/state.json + boot)
       ledger.js error.js       the audit chain + the railyard_* refusals
+      shells.js                the docs-shell census (coreforge's gate, read per mount)
       connectors/ adapters/    transports + shape converters (vant model)
       CONTRACT.md (in connectors/) the wire the faces speak
     bin/                the faces: railyard.js (dispatcher), mounts, connectors,
@@ -146,7 +147,7 @@ Two laws for this work. A fix that changes what a consumer's build DOES - a new 
     node scripts/check-dependabot.test.cjs      # prove the dependabot guard bites
     node scripts/unwrap-prose.cjs <file.md> # flow living prose
     node bin/railyard.js mounts             # the roster (the orchestrator's CLI face)
-    node bin/railyard.js doctor             # the yard page
+    node bin/railyard.js doctor             # the yard page (add --family <dir> for the shell census)
     node bin/railyard.js family             # the canonical family roster
     node bin/railyard.js family doctor      # run the govstruct frame over the family
     node bin/railyard.js family render apps # render a frame surface from the family
