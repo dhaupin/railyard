@@ -2,7 +2,6 @@
 
 **The mirror was red before any of this, and the cause was a promote nobody ran.** `staging-ff-sync` fast-forwards staging to main, so it refuses the moment staging carries a commit main does not have. Staging had two - #200 and #202 - while main had moved past them through #206. The promote (#208) then needed a real merge, and every conflict resolved to main: the prestruct blurb text and the #202 log entry had already reached main by another route, and `pack.json` had moved to 1.0.6 for mycelium while staging still said 1.0.5. Nothing was lost, but the lesson is the mirror's: a PR merged to staging that is never promoted does not sit quietly, it turns the next main push red. The mirror is green at f2369d1.
 
-
 **tresridge shipped four docs pages and promised six.** Its own `docs/_data/nav.yml` carried a commented block naming `/spec/` and `/spec/refusals/` as "ported as they land", and the page set was otherwise the shell's: overview, CLI, shell CLI, theme. A peer comparison made the gap plain - poststruct ships 20 pages, packstruct 19, eyestruct 16 - so the tree was not barren in prose (its README and AGENTS are the longest in the family) but in the surface a reader lands on.
 
 Eight pages landed, all written from `spec/SPEC.md` and `spec/refusals.json` rather than from memory: `what/`, `why/`, `start/`, `spec/`, `refusals/`, `packs/`, `status/`, `about/`. The nav groups them Getting Started / Reference / Project, and `docs/index.md` closes with a page map instead of the starter's "how to edit nav.yml" stub, which was template residue on the front page of a published site.
@@ -2147,3 +2146,21 @@ mycelium joins the roster as a member, not only as an adopter:
 - The suite launcher gains the row on all three surfaces: `site.config.js` is the authored one, and `npm run sync` fans it into `docs/_config.yml` and `web/src/site.config.js`. Hand-editing the derived pair is what the battery's `sync:check` refused on the first push, which is the gate doing its job. `AGENTS.md` counts the trees again: twenty-one, with railyard's site the twenty-second surface.
 
 Its sweep is **not** done, and it should not be raced: the tree is being updated by another agent right now, and it still pins coreforge 1.5.0 with packstruct 1.1.5 and poststruct 1.5.0 beside it. When that lands the 1.7.0 recipe applies unchanged, and the two-minor gap (1.5 to 1.7) is the first real test of `coreforge update` across a skipped release.
+
+### 2026-12-05 - the registry was fifteen versions behind the trees, and nothing said so
+
+`mounts/npm.json` was not the drift: `check-npm-tracking.cjs --live` passes all fourteen packages, every one live at the version it records. The drift was one surface over, in the records the family pack declares about its members, and govstruct's fleet meter is what found it:
+
+    govstruct doctor --fleet --fleet-root /workspace/family
+      DRIFT coreforge version "1.7.0" disagrees with its declared repo version "0.9.0" (S4)
+      ... fifteen of them, plus two floor drifts (prestruct >=20 vs >=20.19, vant >=18 vs >=20.19.0 <25.0.0)
+
+The records under `packs/public/family/compliance/` are hand-kept, so every cut since the last touch left them naming a version the tree had left behind. The law was never in doubt - the tree wins and the doc moves - but nothing ran to move it.
+
+`scripts/refresh-compliance.cjs` is that runner. It reads each member's checkout (`--dir <family root>`, matched case-insensitively because the ids are kebab and the checkouts are named for the repo: `creadev` finds `Creadev`), takes `version` from `package.json` and the node floor from `engines.node`, and writes only those three fields - a record's prose, grants, and CI shape are not its business. Dry run by default, `--write` lands it, `--check` is the gate form (exit 1 while anything is stale). A member with no checkout is skipped and named, never guessed: eleven of them here, which is the honest count of what this workspace can see.
+
+The refresh moved sixteen records (`coreforge` 0.9.0 to 1.7.0, `monoforge` 1.0.0 to 1.2.1, `railyard` 0.9.0 to 0.13.0, `vant` 0.9.0 down to 0.8.6 because the tree is the tree, `stegoframe` gaining its first declared version), and `scripts/refresh-compliance.test.cjs` pins the three states with a fixture: stale refuses, `--write` lands the tree's numbers, then `--check` passes - plus the unreadable member stays untouched and the missing `--dir` is a usage refusal.
+
+The frame had its own copy. `railyard family sync --dir /workspace/family/govstruct --confirm` materializes the pack into govstruct's workspace, and the fleet meter went from sixteen refusals to `ok no drift` across sixteen readable members. That sync also grew the roster govstruct reads from 28 to 29, which reddened three hand-copied counts in its battery; they are derived from `members/*.json` now, because a remembered count is the thing the family's census law exists to remove.
+
+Two receipts worth keeping: the meter needs `--fleet-root` or it reports "0 read, no drift", which looks identical to a green fleet and is not one; and `--network` is its own mode, so it cannot be combined with `--fleet` in one invocation.
