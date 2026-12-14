@@ -2117,3 +2117,18 @@ Three findings the cut left for 1.7.1, recorded in coreforge's `labs/TASKS.md`:
 
 - `verify-release --npm --gh --tag v1.7.0` FAILS on `packs/` riding the runtime tarball: `package.json` lists `packs` in `files` while the family forbidden list excludes it. Pre-existing - `coreforge@1.6.0`'s tarball carries the same four files. The fix is to drop `packs` from `files`; the packs slot `create` stamps comes from `templates/`, which ships.
 - `update`'s report prints `removed: docs/cli.md` and `siteChanged: docs/cli.md (kept: ...)` for the same path on an adopter that wrote its own page. Nothing is unlinked (`removed` is report-only), so the word is wrong: it should say the shell no longer ships the path and the site's file stays.
+
+### 2026-12-14 - the roster grows by two: tresridge was already a member, mycelium joins
+
+tresridge was never missing from the roster - it is a pack member at order 25 - but it was missing from the sweep list, and that is the thing that bites: a hand-copied list in a session summary said "the adopters" and left out a tree that has carried `.coreforge/` since 1.6.0. It is swept now (#72, promote #73) on the same recipe: the shell's `docs/cli.md` moved to `shell-cli/`, tresridge kept its own page (lint, graph, doctor, rules) and gained the pointer, `docs/theme.md` took the shell's wording with no conflict, `npm run check` green.
+
+The lesson is the law it always was: **the adopter set is derived from the tree, not from a list**. Every directory under `/workspace/family` that carries `.coreforge/` is an adopter; one `for` loop answers it and a summary never does. Eleven trees carry the shell today: coreforge itself, plus crashtest, eyestruct, gamestruct, govstruct, memstruct, monoforge, mycelium, packstruct, poststruct, and tresridge.
+
+mycelium joins the roster as a member, not only as an adopter:
+
+- `packs/public/family/members/mycelium.json` (order 28, role product, status Beta, section open-source, `mycelium-db` on npm) and its compliance block (`>=20` floors, repo version 0.3.0). The blurb and the identity come from the tree's own `site.config.js` and its repo description, not from memory.
+- `family.json` reserves the name; `pack.json` moves to 1.0.6 because a member was added.
+- `mounts/npm.json` gains the `mycelium-db` row (0.3.0, four versions, published 2026-12-14) - it was live on the registry and absent from the ledger, which is the drift `--live` exists to catch.
+- The suite launcher gains the row on both surfaces (`site.config.js` and `docs/_config.yml`), and `AGENTS.md` counts the trees again: twenty-one, with railyard's site the twenty-second surface.
+
+Its sweep is **not** done, and it should not be raced: the tree is being updated by another agent right now, and it still pins coreforge 1.5.0 with packstruct 1.1.5 and poststruct 1.5.0 beside it. When that lands the 1.7.0 recipe applies unchanged, and the two-minor gap (1.5 to 1.7) is the first real test of `coreforge update` across a skipped release.

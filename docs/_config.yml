@@ -81,6 +81,9 @@ apps:
   - name: Railyard
     url: https://railyard.creadev.org
     blurb: "The composer and the real factory: declares the suite, holds the mount registry, dispatches work across it."
+  - name: Mycelium
+    url: https://mycelium.creadev.org
+    blurb: "Compact, portable vector storage on D4/E8 lattices: fixed-width codes, local-first KV, portable snapshots, Python/Node/browser parity."
 docs_url: https://docs.creadev.org/railyard
 theme_key: site-theme
 scheme_key: site-paint-scheme
