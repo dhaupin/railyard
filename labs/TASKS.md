@@ -1,3 +1,17 @@
+## 2026-12-14 (the sweep) - 27 dependabot PRs, and one wait loop that could not end
+
+**The queue was 28 PRs and 27 of them were the same shape.** Every ecosystem targets `main`, and the reason is written in each tree's `dependabot.yml`: staging is a fast-forward mirror, so a PR merged into staging puts it ahead of main and the mirror job fails with a non-fast-forward rejection - the 2026-12-12 incident where five updates landed on staging and the mirror stayed red. Merging to main is the normal state. All 27 were green on their own CI, so they went in as they stood: freestruct (#97, #94), eyestruct (#150, #148, #145), prestruct (#175, #174, #173), memstruct (#61, #56), packstruct (#138, #134), govstruct (#149, #146, #141), crashtest (#168, #165, #160), monoforge (#113, #110, #105), tresridge (#69, #63, #62), gamestruct (#92, #91, #86). Two of them move a sibling engine (packstruct 1.1.4 -> 1.1.5 in crashtest, tresridge, gamestruct) and one moves eyestruct's browser automation a major (puppeteer-core 25 -> 26, which rolls to Chrome 159) - that one is safe only because eyestruct resolves its own browser from the manifest pin (`local-chrome@154.0.8037.57`) *before* the puppeteer cache, so the look canon is governed by the pin and not by the package.
+
+**The one that was not a dependabot.** gamestruct #80 is the N40 boundary wait: `wait_for` polls the host's cheap change mark instead of re-serializing the whole surface (75 KB, 46 us a call, 40 times a second), with a 250 ms heartbeat so a mutation that emits nothing still lands. Reviewing `lib/wait.mjs` found three ways the loop could misbehave, all of them invisible to the tests because every test handed `observe()` a **fresh object**:
+
+- The deadline was checked only after a test, and a test ran only when the snapshot's *identity* changed. A host that answers the same object while the surface is quiet - the cheapest implementation, and the exact case the heartbeat exists for - never re-tested, so a wait with no verdict never timed out.
+- The same identity guard missed an in-place mutation: one object with new contents is "mutated without emitting", which is what the heartbeat is for, and it never re-tested.
+- `tested = null` marked the first snapshot as already tested, so an `observe()` that answers `null` never ran the predicate at all.
+
+The loop now re-tests after every re-observe and checks the deadline every tick; three tests cover the cached snapshot, the in-place mutation, and the null snapshot. 282 + 37 pass, `sync-check` and `docs / build` green, merged as #80 and promoted in #93.
+
+**The trap worth keeping: a local `node_modules` ahead of the lock reads as drift.** gamestruct pins `coreforge 1.1.3` and had `1.5.1` installed locally, so `npm run check` reported five generated surfaces "drifted" and the tempting fix - `npm run sync` - would have rewritten them against a shell the tree does not pin. CI, which installs from the lock, was green throughout. Before regenerating a surface, read the pin.
+
 ## 2026-12-14 (the census) - which engine reads the identity, and which must not
 
 **The question after freestruct 1.6.0 was "do the other four get it too".** The answer is no, and the reason is not taste - it is that the fallback only makes sense where two things are true at once: the engine's config is a *projection* of the identity (so the file adds nothing the identity lacks), and the engine *refuses* when the file is missing (so the fallback has a refusal to soften). freestruct was the only engine on both counts. The other four, read one at a time:
