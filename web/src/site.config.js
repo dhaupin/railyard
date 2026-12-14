@@ -176,6 +176,13 @@ const site = {
       "name": "Railyard",
       "url": "https://railyard.creadev.org",
       "blurb": "The composer and the real factory: declares the suite, holds the mount registry, dispatches work across it."
+    },
+    {
+      "order": 210,
+      "id": "mycelium",
+      "name": "Mycelium",
+      "url": "https://mycelium.creadev.org",
+      "blurb": "Compact, portable vector storage on D4/E8 lattices: fixed-width codes, local-first KV, portable snapshots, Python/Node/browser parity."
     }
   ],
   "mount": {
