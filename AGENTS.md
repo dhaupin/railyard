@@ -70,6 +70,7 @@ And there are no breaks in the sense of rest - there is no between-turns state t
       unwrap-prose.cjs         flows hard-wrapped prose in living surfaces
       check-action-pins.cjs    refuses a floating Action ref (pins, never floats)
       check-npm-tracking.cjs   validates mounts/npm.json (the published-version ledger)
+      refresh-compliance.cjs   reads each member's version + node floor from its tree into the family pack
     labs/               the rolling work log + the PRD
     docs/               the operational guides (ci-runners, oss-publish, PUBLISHING)
     SECURITY.md         what is in scope, and what is not a vulnerability
@@ -142,6 +143,10 @@ Two laws for this work. A fix that changes what a consumer's build DOES - a new 
     node scripts/check-npm-tracking.cjs     # the published-version ledger (offline)
     node scripts/check-npm-tracking.cjs --live  # ...and check it against the registry
     node scripts/check-npm-tracking.test.cjs    # prove the ledger guard bites
+    node scripts/refresh-compliance.cjs --dir /workspace/family          # the declared versions, read from the trees (dry run)
+    node scripts/refresh-compliance.cjs --dir /workspace/family --write  # ...and land them in the pack's compliance records
+    node scripts/refresh-compliance.cjs --dir /workspace/family --check  # refuse while any record is stale (the gate form)
+    node scripts/refresh-compliance.test.cjs    # prove the refresh bites
     npm run build                           # bake the landing (web/dist) + audit it
     npm run doctor                          # run the shell's gates over the site
     node scripts/check-dependabot.cjs           # the dependabot config shape
