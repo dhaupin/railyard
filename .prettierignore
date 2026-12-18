@@ -1,0 +1,6 @@
+# The staging mounts are separate projects hosted in this tree, never this
+# repo's code to format: each tier ships its own repo (see mounts/README.md).
+# Declared at birth so the first formatter/linter run does not walk them.
+mounts/public/
+mounts/private/
+mounts/local/
