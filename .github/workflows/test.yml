@@ -105,6 +105,17 @@ jobs:
       - name: Self-test the Dependabot guard
         run: node scripts/check-dependabot.test.cjs
 
+      # Every family tree's README reaches its three faces (site, docs, shop).
+      # A railyard checkout has no family trees, so the guard says so and
+      # passes; the run that has them is the one that enforces it.
+      - name: Family README links
+        run: node scripts/check-family-links.cjs
+
+      # Its own battery: a missing face fails naming the tree, a declared skip
+      # is honored, and a broken --dir is not a pass.
+      - name: Self-test the family links guard
+        run: node scripts/check-family-links.test.cjs
+
       # The orchestrator layer (lib/, bin/): the one door every face calls.
       # The same law as the validator: a door that never refuses proves
       # nothing, so this suite drives every refusal path and holds the CLI,
