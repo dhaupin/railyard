@@ -65,7 +65,7 @@
     "provenance": true
   },
   "devDependencies": {
-    "coreforge": "1.5.0",
+    "coreforge": "1.9.0",
     "poststruct": "^1.5.0"
   }
 }
