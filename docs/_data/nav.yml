@@ -6,6 +6,12 @@
   items:
   - title: Overview
     url: /
+  - title: Why a yard
+    url: /why/
+  - title: What the yard is
+    url: /what/
+  - title: How the yard is driven
+    url: /how/
 
 - title: Operating it
   items:

@@ -11,7 +11,7 @@ The composer over the struct family. One roster, one door: the forges do the wor
 
 ## The notes
 
-- [Publishing the package]({{ '/publishing/' | relative_url }}) - the railyard-core lane: the manual 0.x publish, the trusted publisher, and the 1.0.0 flip.
+- [Publishing the package]({{ '/publishing/' | relative_url }}) - the railyard-core lane: OIDC publishing on a tag, 0.x included, and the verify leg that judges what the registry serves.
 - [CI runners]({{ '/ci-runners/' | relative_url }}) - why private-repo minutes are the constraint, and what to do about them.
 - [The landing copy]({{ '/landing-copy/' | relative_url }}) - the copy and the family census behind it.
 - [The OSS file set]({{ '/oss-files/' | relative_url }}) - the files every tree needs, and how to put them there.
