@@ -34,9 +34,9 @@
     "packstruct": {
       "repo": "dhaupin/packstruct",
       "tier": "public",
-      "tree": "1.3.0",
-      "latest": "1.3.0",
-      "versions": 11,
+      "tree": "1.4.0",
+      "latest": "1.4.0",
+      "versions": 12,
       "published": "2026-12-27",
       "status": "published"
     },
