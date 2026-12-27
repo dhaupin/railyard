@@ -32,7 +32,7 @@ Commit the refreshed `horcrux/flint-p_sparkstone-2026.svg`, update the `Stones` 
 ```bash
 # 1. the tree that will be published, with a green battery
 git checkout staging && git pull --ff-only
-node scripts/check-railyard.cjs && node --test tests/*.test.js
+node scripts/check-railyard.cjs && npm test
 
 # 2. keep the old history somewhere private (cheap insurance)
 gh repo create dhaupin/railyard-archive --private

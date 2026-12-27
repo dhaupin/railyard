@@ -48,7 +48,7 @@ A write verb is a pipeline of gates (`lib/gates.js`). Each gate passes or throws
     node bin/railyard.js ferry --from <dir> --to <mount> --confirm
     node bin/railyard.js mcp               the MCP face
     node bin/railyard.js server            the headless face
-    node --test tests/*.test.js                     the orchestrator battery
+    npm test                                       the battery (orchestrator + guard self-tests)
 
 ## Two tiers of brain (where this meets the mounts)
 

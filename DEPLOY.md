@@ -48,7 +48,7 @@ node scripts/check-railyard.test.cjs
 node scripts/check-action-pins.cjs
 node scripts/check-npm-tracking.cjs --live
 node scripts/check-dependabot.cjs
-node --test tests/*.test.js
+npm test
 ```
 
 The `--live` pass is the one that reads the registry instead of the ledger, and it is the only one that can catch a row that is confidently wrong.

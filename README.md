@@ -23,11 +23,11 @@ The package is `railyard-core`. It has no runtime dependencies; the one dev depe
     node scripts/check-npm-tracking.cjs      # the published-version ledger (offline)
     node scripts/check-npm-tracking.test.cjs # prove the ledger guard bites
     node scripts/check-dependabot.cjs        # the dependabot config shape
-    node --test tests/*.test.js              # the orchestrator battery
+    npm test                                 # the battery (orchestrator + guard self-tests)
 
 `.github/workflows/test.yml` runs them on every push to `main`, on pull requests to `main` or `staging`, and on demand.
 
-The family canon railyard adopts: the pins-never-float guard (the `packstruct#69` rule) and the flowing-prose convention (`scripts/unwrap-prose.cjs`, house rule 6 in [AGENTS.md](./AGENTS.md)). The OIDC publish / release / phone-ship lane does not apply here - railyard mints no npm tarball; its release surface is `factory.json` + `CHANGELOG.md`, and [docs/PUBLISHING.md](./docs/PUBLISHING.md) is the plan for the day that changes.
+The family canon railyard adopts: the pins-never-float guard (the `packstruct#69` rule) and the flowing-prose convention (`scripts/unwrap-prose.cjs`, house rule 6 in [AGENTS.md](./AGENTS.md)). railyard ships one package, `railyard-core`, so the OIDC publish / release lane is the family shape too: a `v*` tag drives `.github/workflows/publish.yml`, which is rendered from the `release` declaration in `site.config.js`. [docs/PUBLISHING.md](./docs/PUBLISHING.md) is the operator side.
 
 ## The mounts registry
 

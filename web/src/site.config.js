@@ -10,6 +10,18 @@ const site = {
   "description": "The composer over the struct family: mounts, gates, one door, three faces.",
   "url": "https://railyard.creadev.org",
   "docsOnly": false,
+  "release": {
+    "publishers": [
+      "npm"
+    ],
+    "refuseZero": true,
+    "tagTrigger": true
+  },
+  "robots": {
+    "aeo": {
+      "aiBots": "allow"
+    }
+  },
   "repo": "https://github.com/dhaupin/railyard",
   "npm": "https://www.npmjs.com/package/railyard-core",
   "author": "dhaupin",
@@ -23,6 +35,7 @@ const site = {
     "name": "Creadev.org",
     "url": "https://creadev.org"
   },
+  "profile": "landing",
   "docs": {
     "enabled": true,
     "title": "railyard docs",
@@ -30,11 +43,28 @@ const site = {
     "host": "https://docs.creadev.org",
     "baseurl": "/railyard"
   },
+  "layout": {
+    "kit": "default"
+  },
   "theme": {
+    "pack": "default",
     "themeKey": "site-theme",
     "schemeKey": "site-paint-scheme",
     "defaultMode": "light",
     "defaultScheme": "petrol"
+  },
+  "web": {
+    "mode": "shell"
+  },
+  "build": {
+    "prebuild": [],
+    "postbuild": [],
+    "check": [],
+    "verify": []
+  },
+  "performance": {
+    "jsKb": 200,
+    "cssKb": 30
   },
   "apps": [
     {

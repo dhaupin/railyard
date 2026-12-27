@@ -165,4 +165,4 @@ Two laws for this work. A fix that changes what a consumer's build DOES - a new 
     node bin/railyard.js create --dir <dir> --name <n> --url <u> --repo <r> --grant <id> --confirm  # drive coreforge
     node bin/railyard.js mcp                # the MCP face (stdio)
     node bin/railyard.js server             # the headless face (HTTP, loopback)
-    node --test tests/*.test.js             # the orchestrator battery
+    npm test                                # the battery (orchestrator + guard self-tests)

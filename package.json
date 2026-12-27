@@ -43,7 +43,7 @@
     "orchestrator"
   ],
   "scripts": {
-    "test": "node --test tests/*.test.js",
+    "test": "node --test tests/*.test.js scripts/*.test.cjs",
     "check": "node scripts/check-railyard.cjs",
     "check:pins": "node scripts/check-action-pins.cjs",
     "check:ledger": "node scripts/check-npm-tracking.cjs",
@@ -65,7 +65,8 @@
     "provenance": true
   },
   "devDependencies": {
-    "coreforge": "1.9.0",
-    "poststruct": "^1.5.0"
+    "coreforge": "1.11.0",
+    "poststruct": "^1.5.0",
+    "packstruct": "1.2.0"
   }
 }
