@@ -2,5 +2,9 @@
   "id": "creadev-security",
   "env": [],
   "pins": [],
-  "clause": {}
+  "clause": {},
+  "version": {
+    "repo": "0.5.1"
+  },
+  "floors": {}
 }

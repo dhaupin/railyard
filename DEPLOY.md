@@ -12,7 +12,7 @@ Three surfaces, one door. The door is `lib/api.js`: the CLI, the MCP face, and t
 
 ## Requirements
 
-Node 20 or newer. That is the whole list: railyard carries no runtime dependencies and no install step, which is deliberate and is the reason its battery runs on a fresh clone. Ruby and the Jekyll toolchain are needed only to preview the docs lane locally, and that is the family's convention rather than railyard's requirement.
+Node 20 or newer, and `npm ci` for the pinned dev dependencies: the shell (`coreforge`), the pack linter (`packstruct`), and the relation linter (`tresridge`). The package ships no runtime dependencies, and every guard in `scripts/` runs on a fresh clone with no install - the dev dependencies are what the build and the CI legs use. Ruby and the Jekyll toolchain are needed only to preview the docs lane locally, and that is the family's convention rather than railyard's requirement.
 
 ## Run the door
 
@@ -34,7 +34,7 @@ A write gates before it writes: `confirm: true` on every write verb, plus a scop
 
 Both are coreforge's, not railyard's. The shell is stamped, not hand-built: `node bin/railyard.js create --dir <dir> --name <n> --url <u> --repo <r> --grant <id> --confirm` drives coreforge, and a defect in the shell is fixed in coreforge and then re-stamped here. The same rule covers the docs lane: a docs defect is fixed in the engine, not patched in `web/docs`.
 
-Current state, stated plainly: `web/` carries only the logo, so the shell is not stamped yet. When it is, the build is the shell's own (`web/package.json`), the Pages project root is `web`, and the domain is `railyard.creadev.org` with docs at `docs.creadev.org/railyard`. Read the stamped `package.json` for the build command rather than trusting this page, because the template owns it and this page would go stale.
+The shell is stamped: the version is the one in `.coreforge/stamp.json`, the build is the shell's own (`web/package.json`), the Pages project root is `web`, and the domain is `railyard.creadev.org` with docs at `docs.creadev.org/railyard`. Read the stamp and the stamped `package.json` rather than trusting this page, because the template owns both and this page ages.
 
 ## Release
 

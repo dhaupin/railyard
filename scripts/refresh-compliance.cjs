@@ -15,6 +15,17 @@
 // the gate form (exit 1 when anything is stale, so a CI leg can refuse without
 // mutating). A member with no checkout is skipped and named - never guessed.
 //
+// The members are the list, not the records: a tree added to the roster with no
+// compliance block yet is stale by definition, and the sweep creates it rather
+// than leaving the member invisible. A member that keeps its package in a
+// subdirectory names the directory in "path" (appstruct's components live under
+// lib/), and the sweep reads <path>/package.json instead of the root. A record
+// with no member behind it is refused: a block nobody reads is drift too.
+//
+// Every skip names its reason - "no checkout" and "a checkout with no
+// package.json at the declared path" are different states, and one message for
+// both hides a spec repo behind a missing clone.
+//
 // Zero dependencies, matching the battery.
 
 const fs = require('node:fs')
@@ -54,24 +65,31 @@ const main = () => {
   if (!fs.existsSync(complianceDir)) { console.error(`refresh-compliance: no compliance dir at ${path.relative(ROOT, complianceDir)}`); process.exit(2) }
 
   const names = dirsIn(DIR)
-  for (const file of fs.readdirSync(complianceDir).filter((f) => f.endsWith('.json')).sort()) {
+  const memberFiles = fs.readdirSync(membersDir).filter((f) => f.endsWith('.json')).sort()
+  const recordFiles = new Set(fs.readdirSync(complianceDir).filter((f) => f.endsWith('.json')))
+
+  for (const file of memberFiles) {
     const id = path.basename(file, '.json')
     const recPath = path.join(complianceDir, file)
-    const rec = readJson(recPath)
-    if (!rec) continue
+    const member = readJson(path.join(membersDir, file))
+    if (!member) continue
+    recordFiles.delete(file)
+    const rec = fs.existsSync(recPath) ? readJson(recPath) : null
+    if (rec === null && fs.existsSync(recPath)) continue
 
     // The checkout: the yard's own record resolves to this repo; everyone else
     // to <dir>/<repo basename>, matched case-insensitively.
     let tree = null
     if (id === 'railyard') tree = ROOT
     else {
-      const member = readJson(path.join(membersDir, `${id}.json`)) || {}
       const base = typeof member.repo === 'string' ? member.repo.split('/').pop() : id
       const hit = names.find((n) => n.toLowerCase() === String(base).toLowerCase())
       if (hit) tree = path.join(DIR, hit)
     }
-    const pkgPath = tree ? path.join(tree, 'package.json') : null
-    if (!pkgPath || !fs.existsSync(pkgPath)) { skipped.push(id); continue }
+    if (!tree) { skipped.push({ id, why: 'no checkout' }); continue }
+    const sub = typeof member.path === 'string' && member.path.trim() ? member.path.trim() : ''
+    const pkgPath = path.join(tree, sub, 'package.json')
+    if (!fs.existsSync(pkgPath)) { skipped.push({ id, why: sub ? `no package.json at ${sub}` : 'no package.json' }); continue }
     const pkg = readJson(pkgPath)
     if (!pkg) continue
 
@@ -79,10 +97,11 @@ const main = () => {
       version: typeof pkg.version === 'string' ? pkg.version : null,
       floor: typeof pkg.engines?.node === 'string' ? pkg.engines.node : null,
     }
-    const next = JSON.parse(JSON.stringify(rec))
+    const next = rec ? JSON.parse(JSON.stringify(rec)) : { id, env: [], pins: [], clause: {}, version: {}, floors: {} }
     next.version = { ...(next.version || {}) }
     next.floors = { ...(next.floors || {}) }
     const diffs = []
+    if (!rec) diffs.push('record is missing (the member was never swept)')
     if (live.version && next.version.repo !== live.version) {
       diffs.push(`version.repo ${next.version.repo ?? '(none)'} -> ${live.version}`)
       next.version.repo = live.version
@@ -100,8 +119,13 @@ const main = () => {
     if (WRITE) fs.writeFileSync(recPath, JSON.stringify(next, null, 2) + '\n')
   }
 
+  for (const orphan of [...recordFiles].sort()) problems.push(`compliance/${orphan}: no member with that id (a block nobody reads is drift)`)
+
   for (const c of changed) console.log(`  ${WRITE ? 'wrote' : 'stale'}  ${c.id}: ${c.diffs.join('; ')}`)
-  if (skipped.length) console.log(`  skip   ${skipped.length} member(s) with no checkout under ${DIR}: ${skipped.join(', ')}`)
+  for (const why of [...new Set(skipped.map((s) => s.why))]) {
+    const ids = skipped.filter((s) => s.why === why).map((s) => s.id)
+    console.log(`  skip   ${ids.length} member(s) with ${why}: ${ids.join(', ')}`)
+  }
   const verb = WRITE ? 'refreshed' : CHECK ? 'stale' : 'would change'
   console.log(`refresh-compliance: ${changed.length} ${verb}, ${same.length} already true, ${skipped.length} unreadable`)
   if (problems.length) for (const p of problems) console.error(`  ${p}`)

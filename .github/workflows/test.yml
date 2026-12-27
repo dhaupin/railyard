@@ -88,6 +88,14 @@ jobs:
       - name: npm tracking ledger
         run: node scripts/check-npm-tracking.cjs
 
+      # The completeness half of the family joins: every package a checked-out
+      # tree declares must have a ledger row, and every row must belong to a repo
+      # the roster names. CI has no family checkouts, so it checks the ledger to
+      # roster half and says the trees were not read - a named state, never a
+      # silent pass. The run that has the trees is the one that enforces the rest.
+      - name: Family census (declared packages, ledger, roster)
+        run: node scripts/check-census.cjs
+
       # The family Dependabot flow (railyard#31): the config shape creadev
       # proved, made mechanical. Refuses a missing config, a wrong schema, a
       # floating schedule, and a config that would let the pins go stale.
@@ -99,6 +107,13 @@ jobs:
       # passes; the run that has them is the one that enforces it.
       - name: Family README links
         run: node scripts/check-family-links.cjs
+
+      # The referential half of the family joins, run by tresridge rather than by
+      # another hand-written join: every member npm must resolve to a ledger row.
+      # The root is staged in a temp dir (a pack is not a tree root) and scoped
+      # names are sanitized on both sides of the edge.
+      - name: Roster to ledger relations (tresridge)
+        run: node scripts/check-relations.cjs
 
       # The whole battery in one runner: the orchestrator suite (lib/, bin/)
       # and every guard's own self-test. The negative test is the product, so

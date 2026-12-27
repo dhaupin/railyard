@@ -47,6 +47,7 @@
     "check": "node scripts/check-railyard.cjs",
     "check:pins": "node scripts/check-action-pins.cjs",
     "check:ledger": "node scripts/check-npm-tracking.cjs",
+    "check:census": "node scripts/check-census.cjs",
     "check:dependabot": "node scripts/check-dependabot.cjs",
     "prepublishOnly": "npm run check && npm test",
     "sync": "coreforge sync",
@@ -67,6 +68,7 @@
   "devDependencies": {
     "coreforge": "1.11.1",
     "packstruct": "1.2.0",
-    "poststruct": "^1.5.0"
+    "poststruct": "^1.5.0",
+    "tresridge": "1.3.0"
   }
 }

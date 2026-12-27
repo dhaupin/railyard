@@ -68,3 +68,76 @@ test('refresh-compliance: a missing --dir is a usage refusal, not a silent skip'
     fs.rmSync(f.root, { recursive: true, force: true })
   }
 })
+
+// --- the members are the list -------------------------------------------------
+//
+// A tree added to the roster with no compliance block yet is stale by
+// definition. The sweep that iterated the records could not see it at all: the
+// member was invisible until someone hand-wrote the block it was supposed to
+// generate. These three prove the loop reads members, honours a subdirectory
+// package, and refuses a block that no member backs.
+
+function packWith(root, members, records) {
+  const pack = path.join(root, 'packs', 'public', 'family')
+  fs.mkdirSync(path.join(pack, 'members'), { recursive: true })
+  fs.mkdirSync(path.join(pack, 'compliance'), { recursive: true })
+  for (const [id, body] of Object.entries(members)) fs.writeFileSync(path.join(pack, 'members', `${id}.json`), JSON.stringify({ id, ...body }))
+  for (const [id, body] of Object.entries(records)) fs.writeFileSync(path.join(pack, 'compliance', `${id}.json`), JSON.stringify({ id, ...body }, null, 2) + '\n')
+  return pack
+}
+
+test('refresh-compliance: a member with no record is stale, and --write creates the block', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'railyard-compliance-new-'))
+  try {
+    const pack = packWith(root, { gamma: { repo: 'acme/gamma' } }, {})
+    const trees = path.join(root, 'trees')
+    fs.mkdirSync(path.join(trees, 'gamma'), { recursive: true })
+    fs.writeFileSync(path.join(trees, 'gamma', 'package.json'), JSON.stringify({ name: 'gamma', version: '3.1.0', engines: { node: '>=20.19' } }))
+
+    const stale = run(['--root', root, '--dir', trees, '--check'])
+    assert.equal(stale.status, 1, 'a member with no block must refuse')
+    assert.match(stale.stdout, /gamma: record is missing/)
+
+    const wrote = run(['--root', root, '--dir', trees, '--write'])
+    assert.equal(wrote.status, 0)
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(pack, 'compliance', 'gamma.json'), 'utf8')), {
+      id: 'gamma', env: [], pins: [], clause: {}, version: { repo: '3.1.0' }, floors: { consumer: '>=20.19', battery: '>=20.19' },
+    })
+    assert.equal(run(['--root', root, '--dir', trees, '--check']).status, 0)
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('refresh-compliance: a member with a path reads <path>/package.json, not the root', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'railyard-compliance-path-'))
+  try {
+    const pack = packWith(root, { delta: { repo: 'acme/delta', path: 'lib/part' } }, {})
+    const trees = path.join(root, 'trees')
+    fs.mkdirSync(path.join(trees, 'delta', 'lib', 'part'), { recursive: true })
+    fs.writeFileSync(path.join(trees, 'delta', 'package.json'), JSON.stringify({ name: 'delta', version: '1.0.0' }))
+    fs.writeFileSync(path.join(trees, 'delta', 'lib', 'part', 'package.json'), JSON.stringify({ name: 'delta-part', version: '9.9.9' }))
+
+    assert.equal(run(['--root', root, '--dir', trees, '--write']).status, 0)
+    const rec = JSON.parse(fs.readFileSync(path.join(pack, 'compliance', 'delta.json'), 'utf8'))
+    assert.equal(rec.version.repo, '9.9.9', 'the subdirectory package is the truth for that member')
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('refresh-compliance: a record with no member behind it is refused', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'railyard-compliance-orphan-'))
+  try {
+    packWith(root, { alpha: { repo: 'acme/alpha' } }, { alpha: { version: { repo: '1.0.0' } }, zeta: { version: { repo: '1.0.0' } } })
+    const trees = path.join(root, 'trees')
+    fs.mkdirSync(path.join(trees, 'alpha'), { recursive: true })
+    fs.writeFileSync(path.join(trees, 'alpha', 'package.json'), JSON.stringify({ name: 'alpha', version: '1.0.0' }))
+
+    const out = run(['--root', root, '--dir', trees, '--check'])
+    assert.equal(out.status, 1, 'an orphan block must refuse even when every member is true')
+    assert.match(out.stderr, /compliance\/zeta\.json: no member with that id/)
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true })
+  }
+})

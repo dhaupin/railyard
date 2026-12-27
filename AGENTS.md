@@ -9,7 +9,7 @@
 railyard is the parent product over the struct-family forges. It composes coreforge (the site shell) and monoforge (the fleet factory) into one service: mint, cut, create, update, push, track, download. The landing is live at `railyard.creadev.org` (the shell's web half); the web interface for the yard itself comes later.
 
 ## The family it drives
-Twenty-one trees, one per directory under `/workspace/family` unless noted. Read this before assuming what a name means - `flowforge` was renamed `coreforge`, so an old log entry naming flowforge means coreforge today. railyard's own site (`railyard.creadev.org`) is the 22nd surface.
+The roster is the pack, not this table: `packs/public/family/members/` holds 33 members and `node bin/railyard.js family` prints them. The table below is the sketch a reader needs first, and it is deliberately not a complete roster. Read it before assuming what a name means - `flowforge` was renamed `coreforge`, so an old log entry naming flowforge means coreforge today.
 
 | tree | package | what it is |
 | --- | --- | --- |
@@ -34,6 +34,8 @@ Twenty-one trees, one per directory under `/workspace/family` unless noted. Read
 | Creadev | `creadev` | the shop and the home site; the reference deployment |
 | synmergia | (no package) | a real family site; it renames its existing `/web` before joining the shell |
 | mycelium | `mycelium-db` | a 4D-geometry vector store with portable snapshots; stamped from the shell, published to npm, PyPI, and crates.io |
+| appstruct | `appstruct` | the app layer: the manager for the Creadev runtime components, and the monorepo their 19 `@creadev.org/*` packages publish from on their own tags |
+| mycelium-sync | `mycelium-sync` | the sync engine behind mycelium (`private`, unpublished); it works with gistory to piggyback gistory's sync engine in Python |
 
 Two family laws that bite in practice: every tree publishes its own battery (`npm test` is the entry point, and each one's gate adds docs/pins/claims on top), and every tree carries a version census that derives the truth from source rather than trusting a hand-copied number. When a count or a version in a doc disagrees with the tree, the tree wins and the doc moves.
 
