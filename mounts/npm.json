@@ -1,25 +1,25 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-14",
+  "updated": "2026-12-27",
   "registry": "https://registry.npmjs.org",
   "note": "The published-version view of the struct family: one row per package, the tree version beside the registry latest. This is the fleet's publish ledger (PRD section 8.6, G13) - railyard reads it, the forges own their cuts. Refresh with `node scripts/check-npm-tracking.cjs --live`; validate offline in CI.",
   "packages": {
     "prestruct": {
       "repo": "dhaupin/prestruct",
       "tier": "public",
-      "tree": "1.7.0",
-      "latest": "1.7.0",
-      "versions": 11,
-      "published": "2026-12-12",
+      "tree": "1.8.0",
+      "latest": "1.8.0",
+      "versions": 12,
+      "published": "2026-12-21",
       "status": "published"
     },
     "freestruct": {
       "repo": "dhaupin/freestruct",
       "tier": "public",
-      "tree": "1.6.0",
-      "latest": "1.6.0",
-      "versions": 10,
-      "published": "2026-12-14",
+      "tree": "1.7.0",
+      "latest": "1.7.0",
+      "versions": 11,
+      "published": "2026-12-21",
       "status": "published"
     },
     "crashtest": {
@@ -34,10 +34,10 @@
     "packstruct": {
       "repo": "dhaupin/packstruct",
       "tier": "public",
-      "tree": "1.1.5",
-      "latest": "1.1.5",
-      "versions": 9,
-      "published": "2026-12-04",
+      "tree": "1.3.0",
+      "latest": "1.3.0",
+      "versions": 11,
+      "published": "2026-12-27",
       "status": "published"
     },
     "eyestruct": {
@@ -70,28 +70,28 @@
     "poststruct": {
       "repo": "dhaupin/poststruct",
       "tier": "public",
-      "tree": "1.6.0",
-      "latest": "1.6.0",
-      "versions": 11,
-      "published": "2026-12-14",
+      "tree": "1.7.0",
+      "latest": "1.7.0",
+      "versions": 13,
+      "published": "2026-12-21",
       "status": "published"
     },
     "gistory-sync": {
       "repo": "dhaupin/gistory",
       "tier": "public",
-      "tree": "1.1.1",
-      "latest": "1.1.1",
-      "versions": 5,
-      "published": "2026-11-13",
+      "tree": "1.2.0",
+      "latest": "1.2.0",
+      "versions": 6,
+      "published": "2026-12-26",
       "status": "published"
     },
     "coreforge": {
       "repo": "dhaupin/coreforge",
       "tier": "public",
-      "tree": "1.7.0",
-      "latest": "1.7.0",
-      "versions": 24,
-      "published": "2026-12-14",
+      "tree": "1.11.1",
+      "latest": "1.11.1",
+      "versions": 37,
+      "published": "2026-12-27",
       "status": "published"
     },
     "memstruct": {
@@ -115,20 +115,67 @@
     "tresridge": {
       "repo": "dhaupin/tresridge",
       "tier": "public",
-      "tree": "1.2.0",
-      "latest": "1.2.0",
-      "versions": 5,
-      "published": "2026-11-29",
+      "tree": "1.3.0",
+      "latest": "1.3.0",
+      "versions": 6,
+      "published": "2026-12-21",
       "status": "published"
     },
     "mycelium-db": {
       "repo": "dhaupin/mycelium",
       "tier": "public",
-      "tree": "0.3.0",
-      "latest": "0.3.0",
-      "versions": 4,
-      "published": "2026-12-14",
+      "tree": "0.5.0",
+      "latest": "0.5.0",
+      "versions": 7,
+      "published": "2026-12-24",
       "status": "published"
+    },
+    "site-identity": {
+      "repo": "dhaupin/site-identity",
+      "tier": "public",
+      "tree": "1.0.1",
+      "latest": "1.0.1",
+      "versions": 4,
+      "published": "2026-12-21",
+      "status": "published"
+    },
+    "backstruct": {
+      "repo": "dhaupin/backstruct",
+      "tier": "public",
+      "tree": "1.1.0",
+      "latest": "1.1.0",
+      "versions": 4,
+      "published": "2026-12-27",
+      "status": "published"
+    },
+    "migrare": {
+      "repo": "dhaupin/migrare",
+      "tier": "public",
+      "tree": "0.1.0",
+      "latest": null,
+      "versions": 0,
+      "published": null,
+      "status": "held",
+      "note": "the name is reserved and not yet on the registry"
+    },
+    "pipestruct": {
+      "repo": "dhaupin/pipestruct",
+      "tier": "public",
+      "tree": "1.0.0",
+      "latest": "1.0.0",
+      "versions": 3,
+      "published": "2026-12-21",
+      "status": "published"
+    },
+    "vant-os": {
+      "repo": "dhaupin/vant",
+      "tier": "public",
+      "tree": "0.8.6",
+      "latest": null,
+      "versions": 0,
+      "published": null,
+      "status": "held",
+      "note": "the tree declares the name at 0.8.6; it is not on the registry yet, and the reserved entry is the tree name (vant), not this package name"
     }
   }
 }

@@ -4,7 +4,7 @@
   "role": "product",
   "url": "https://backstruct.creadev.org",
   "repo": "dhaupin/backstruct",
-  "npm": null,
+  "npm": "backstruct",
   "aliases": [],
   "home": null,
   "blurb": "The rewind schema: one registry for aliases, renames, shims and migrations, each with a proof that still runs and a date it dies.",
