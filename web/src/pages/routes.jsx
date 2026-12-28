@@ -11,9 +11,15 @@ import Home from './Home.jsx'
 import Terms from './Terms.jsx'
 import Privacy from './Privacy.jsx'
 import Kit from './Kit.jsx'
+import Why from './Why.jsx'
+import What from './What.jsx'
+import How from './How.jsx'
 
 export const routes = [
   { path: '/', element: <Home /> },
+  { path: '/why', element: <Why /> },
+  { path: '/what', element: <What /> },
+  { path: '/how', element: <How /> },
   { path: '/terms', element: <Terms /> },
   { path: '/privacy', element: <Privacy /> },
   { path: '/kit', element: <Kit /> },

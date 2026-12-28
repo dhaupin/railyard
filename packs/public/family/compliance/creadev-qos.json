@@ -2,5 +2,9 @@
   "id": "creadev-qos",
   "env": [],
   "pins": [],
-  "clause": {}
+  "clause": {},
+  "version": {
+    "repo": "0.7.2"
+  },
+  "floors": {}
 }

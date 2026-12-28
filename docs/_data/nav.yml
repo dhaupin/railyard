@@ -6,6 +6,12 @@
   items:
   - title: Overview
     url: /
+  - title: Why a yard
+    url: /why/
+  - title: What the yard is
+    url: /what/
+  - title: How the yard is driven
+    url: /how/
 
 - title: Operating it
   items:
@@ -26,6 +32,14 @@
 - title: The shell
   items:
   - title: The coreforge CLI
-    url: /cli/
+    url: /shell-cli/
   - title: The theme and its primitives
     url: /theme/
+  - title: App integrations
+    url: /apps/
+  - title: Publish and release
+    url: /release-lanes/
+  - title: Connectors
+    url: /connectors/
+  - title: A monorepo's docs
+    url: /packages/

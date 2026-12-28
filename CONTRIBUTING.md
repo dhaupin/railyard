@@ -16,7 +16,7 @@ node scripts/check-railyard.test.cjs     # proves the validator bites
 node scripts/check-action-pins.cjs       # workflow refs are pinned, never floating
 node scripts/check-npm-tracking.cjs      # the publish ledger
 node scripts/check-dependabot.cjs        # the dependabot config shape
-node --test tests/*.test.js              # the orchestrator battery
+npm test                                 # the battery (orchestrator + guard self-tests)
 ```
 
 The negative tests are the product. A validator that never fails proves nothing, so a new law ships with a fixture that breaks it, and a fix ships with the test that fails without it.

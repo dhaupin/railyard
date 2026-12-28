@@ -5,7 +5,7 @@
     "battery": ">=20"
   },
   "version": {
-    "repo": "0.3.0"
+    "repo": "0.5.0"
   },
   "env": [],
   "pins": [],

@@ -1,0 +1,13 @@
+{
+  "id": "appstruct",
+  "env": [],
+  "pins": [],
+  "clause": {},
+  "version": {
+    "repo": "1.0.0"
+  },
+  "floors": {
+    "consumer": ">=20.19",
+    "battery": ">=20.19"
+  }
+}

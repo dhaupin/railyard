@@ -47,11 +47,12 @@ jobs:
         with:
           node-version: '20'
 
-      # The one install this repo has: coreforge is a dev dependency, and its
-      # `sync` generates the docs identity (docs/_config.yml and
-      # docs/freestruct.config.yml) from site.config.js. Everything after this
-      # is dependency-free.
-      - name: Install (the one dev dependency)
+      # The installs this repo has: coreforge (its `sync` generates the docs
+      # identity from site.config.js), poststruct (the shipped-tree prose
+      # audit), and packstruct (the /packs linter). Every one is pinned, so the
+      # same commit gives the same findings. Everything after this is
+      # dependency-free.
+      - name: Install (the pinned dev dependencies)
         run: npm ci --no-audit --no-fund
 
       # Hand edits to the generated docs identity are drift: refuse them here
@@ -65,25 +66,21 @@ jobs:
         run: node scripts/check-railyard.cjs
 
       # The self-test drives the validator against broken fixture trees and
-      # asserts each law bites, so a green run above means something.
-      - name: Self-test the validator
-        run: node scripts/check-railyard.test.cjs
+      # asserts each law bites, so a green run above means something. It runs
+      # in the one battery step at the end (`npm test`), with every other
+      # guard's self-test.
 
       # The family is a pack under packs/public, so the shared /packs spec's
       # own linter proves the manifest, the entry, and the entry's default
-      # export. railyard carries no package.json, so the linter runs from the
-      # registry at an exact version (never a floating range).
+      # export. It runs from this tree's own exact devDependency, so the same
+      # commit gives the same findings and the lane never downloads a linter.
       - name: Pack spec (packstruct lint, deep)
-        run: npx --yes packstruct@1.1.4 lint packs --deep
+        run: npx --no-install packstruct lint packs --deep
 
       # The family pins-never-float guard (packstruct#69): every workflow
       # `uses:` must name a 40-hex commit SHA, never a floating @vN/branch.
       - name: Action pins (pins, never floats)
         run: node scripts/check-action-pins.cjs
-
-      # Its own battery: a floating ref must fail, a pinned ref must pass.
-      - name: Self-test the pin guard
-        run: node scripts/check-action-pins.test.cjs
 
       # The fleet's published-version ledger (PRD 8.6, G13): mounts/npm.json
       # must be self-consistent - each row's status derived from the versions,
@@ -91,9 +88,13 @@ jobs:
       - name: npm tracking ledger
         run: node scripts/check-npm-tracking.cjs
 
-      # Its own battery: an honest ledger passes, every way it can lie fails.
-      - name: Self-test the npm ledger guard
-        run: node scripts/check-npm-tracking.test.cjs
+      # The completeness half of the family joins: every package a checked-out
+      # tree declares must have a ledger row, and every row must belong to a repo
+      # the roster names. CI has no family checkouts, so it checks the ledger to
+      # roster half and says the trees were not read - a named state, never a
+      # silent pass. The run that has the trees is the one that enforces the rest.
+      - name: Family census (declared packages, ledger, roster)
+        run: node scripts/check-census.cjs
 
       # The family Dependabot flow (railyard#31): the config shape creadev
       # proved, made mechanical. Refuses a missing config, a wrong schema, a
@@ -101,25 +102,24 @@ jobs:
       - name: Dependabot config shape
         run: node scripts/check-dependabot.cjs
 
-      # Its own battery: the reference config passes, every break fails.
-      - name: Self-test the Dependabot guard
-        run: node scripts/check-dependabot.test.cjs
-
       # Every family tree's README reaches its three faces (site, docs, shop).
       # A railyard checkout has no family trees, so the guard says so and
       # passes; the run that has them is the one that enforces it.
       - name: Family README links
         run: node scripts/check-family-links.cjs
 
-      # Its own battery: a missing face fails naming the tree, a declared skip
-      # is honored, and a broken --dir is not a pass.
-      - name: Self-test the family links guard
-        run: node scripts/check-family-links.test.cjs
+      # The referential half of the family joins, run by tresridge rather than by
+      # another hand-written join: every member npm must resolve to a ledger row.
+      # The root is staged in a temp dir (a pack is not a tree root) and scoped
+      # names are sanitized on both sides of the edge.
+      - name: Roster to ledger relations (tresridge)
+        run: node scripts/check-relations.cjs
 
-      # The orchestrator layer (lib/, bin/): the one door every face calls.
-      # The same law as the validator: a door that never refuses proves
-      # nothing, so this suite drives every refusal path and holds the CLI,
-      # MCP, and headless faces to the SAME verb table. (The dash law over
-      # the new prose already ran above, in the main validator.)
-      - name: Orchestrator tests
-        run: node --test tests/*.test.js
+      # The whole battery in one runner: the orchestrator suite (lib/, bin/)
+      # and every guard's own self-test. The negative test is the product, so
+      # each guard ships one that proves it bites, and `npm test` is the same
+      # command a contributor runs. One runner also keeps every test file
+      # reachable (coreforge's check-test-reach gate): the guards' individual
+      # CI steps reached them, but nothing the gate could parse did.
+      - name: The battery (orchestrator + every guard self-test)
+        run: npm test

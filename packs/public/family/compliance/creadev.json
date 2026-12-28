@@ -2,5 +2,9 @@
   "id": "creadev",
   "env": [],
   "pins": [],
-  "clause": {}
+  "clause": {},
+  "version": {
+    "repo": "1.0.0"
+  },
+  "floors": {}
 }

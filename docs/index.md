@@ -7,15 +7,15 @@ permalink: /
 
 # railyard
 
-The composer over the struct family. Twenty trees, one roster, one door: the forges do the work, railyard routes it. These pages are the yard's engineering notes, written for whoever maintains the door next.
+The composer over the struct family. One roster, one door: the forges do the work, railyard routes it. These pages are the yard's engineering notes, written for whoever maintains the door next.
 
 ## The notes
 
-- [Publishing the package]({{ site.baseurl }}/publishing/) - the railyard-core lane: the manual 0.x publish, the trusted publisher, and the 1.0.0 flip.
-- [CI runners]({{ site.baseurl }}/ci-runners/) - why private-repo minutes are the constraint, and what to do about them.
-- [The landing copy]({{ site.baseurl }}/landing-copy/) - the copy and the family census behind it.
-- [The OSS file set]({{ site.baseurl }}/oss-files/) - the files every tree needs, and how to put them there.
-- [The fresh-history flip]({{ site.baseurl }}/oss-publish/) - taking a tree public without shipping its private history.
+- [Publishing the package]({{ '/publishing/' | relative_url }}) - the railyard-core lane: OIDC publishing on a tag, 0.x included, and the verify leg that judges what the registry serves.
+- [CI runners]({{ '/ci-runners/' | relative_url }}) - why private-repo minutes are the constraint, and what to do about them.
+- [The landing copy]({{ '/landing-copy/' | relative_url }}) - the copy and the family census behind it.
+- [The OSS file set]({{ '/oss-files/' | relative_url }}) - the files every tree needs, and how to put them there.
+- [The fresh-history flip]({{ '/oss-publish/' | relative_url }}) - taking a tree public without shipping its private history.
 
 ## The shape
 

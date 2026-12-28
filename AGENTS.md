@@ -9,7 +9,7 @@
 railyard is the parent product over the struct-family forges. It composes coreforge (the site shell) and monoforge (the fleet factory) into one service: mint, cut, create, update, push, track, download. The landing is live at `railyard.creadev.org` (the shell's web half); the web interface for the yard itself comes later.
 
 ## The family it drives
-Twenty-one trees, one per directory under `/workspace/family` unless noted. Read this before assuming what a name means - `flowforge` was renamed `coreforge`, so an old log entry naming flowforge means coreforge today. railyard's own site (`railyard.creadev.org`) is the 22nd surface.
+The roster is the pack, not this table: `packs/public/family/members/` holds 33 members and `node bin/railyard.js family` prints them. The table below is the sketch a reader needs first, and it is deliberately not a complete roster. Read it before assuming what a name means - `flowforge` was renamed `coreforge`, so an old log entry naming flowforge means coreforge today.
 
 | tree | package | what it is |
 | --- | --- | --- |
@@ -34,6 +34,8 @@ Twenty-one trees, one per directory under `/workspace/family` unless noted. Read
 | Creadev | `creadev` | the shop and the home site; the reference deployment |
 | synmergia | (no package) | a real family site; it renames its existing `/web` before joining the shell |
 | mycelium | `mycelium-db` | a 4D-geometry vector store with portable snapshots; stamped from the shell, published to npm, PyPI, and crates.io |
+| appstruct | `appstruct` | the app layer: the manager for the Creadev runtime components, and the monorepo their 19 `@creadev.org/*` packages publish from on their own tags |
+| mycelium-sync | `mycelium-sync` | the sync engine behind mycelium (`private`, unpublished); it works with gistory to piggyback gistory's sync engine in Python |
 
 Two family laws that bite in practice: every tree publishes its own battery (`npm test` is the entry point, and each one's gate adds docs/pins/claims on top), and every tree carries a version census that derives the truth from source rather than trusting a hand-copied number. When a count or a version in a doc disagrees with the tree, the tree wins and the doc moves.
 
@@ -121,7 +123,7 @@ And there are no breaks in the sense of rest - there is no between-turns state t
 
 Three version surfaces must agree, and the battery enforces it: `package.json`, `factory.json`, and the newest `## [x.y.z]` heading in `CHANGELOG.md`. The tarball's `files` allowlist is a law too, not a preference: it may never carry `horcrux/`, `labs/`, `models/`, `web/`, `docs/`, `tests/`, `mounts/private`, `mounts/local`, or the runtime ledger. That list is what keeps the stone, the log, and the live brain out of a public tarball, and the gate refuses an absent allowlist (an absent list ships the whole tree).
 
-The release ladder is `.github/workflows/publish.yml`, the family shape: a `v*` tag drives OIDC publish with provenance, the GH release object, and a verify leg that judges the served tarball. The 0.x refusal is the family law, so the first tag-driven cut is v1.0.0; a 0.x is the manual ship lane. The operator side lives in `DEPLOY.md` (surfaces, state, rollback).
+The release ladder is `.github/workflows/publish.yml`, the family shape: a `v*` tag drives OIDC publish with provenance, the GH release object, and a verify leg that judges the served tarball. A 0.x tag cut is a real cut: `release.refuseZero` is a per-tree declaration and it is off here, so railyard at 0.13.0 publishes on a tag like any tree. Turning the refusal on is a policy a tree can choose, never the family default. The operator side lives in `DEPLOY.md` (surfaces, state, rollback).
 
 ### How a family cut moves
 A published tree (prestruct, freestruct, poststruct, crashtest, eyestruct, packstruct, govstruct, memstruct, tresridge, gamestruct, gistory, coreforge) releases on a `v*` tag, and the tag drives the whole ladder: npm trusted publish, the GH release object, then verify against the served tarball. So the order is **branch -> PR -> main -> tag**, never a tag on a branch. `staging` is a fast-forward mirror of `main` (`staging-ff-sync.yml`), so it is a routing branch, not a second line of history - a PR merged *into* `staging` puts staging ahead of main and the mirror job fails with a non-fast-forward rejection. That is not a rare alarm: five dependabot PRs stranded on `staging` that way on 2026-12-12, and four more opened there the same day. So dependabot targets the default branch everywhere, and each tree's docs caller runs on `pull_request` as well as `push` (the lane's deploy job is main-gated), which is the validation `staging` was being used to buy. The mirror's health is one command: `git rev-list --count origin/main..origin/staging` must be 0. Two trees were found divergent on 2026-12-12 (freestruct carried two docs commits only on staging, gistory a packstruct bump merged there), each of which had been failing the mirror silently since; the repair is a promotion PR from `staging` to `main`, after which the mirror fast-forwards on its own. Never merge one with `--delete-branch`: in this repo the PR head *is* the permanent branch, so the flag deletes the route. That happened here on 2026-12-13 - `gh pr merge 171 --delete-branch` removed `staging` from the remote, and the stale `origin/staging` ref made it look fine for a minute. The repair is one push: `git push origin origin/main:refs/heads/staging` (the mirror wants the two at the same commit, and the merge commit satisfies both).
@@ -165,4 +167,4 @@ Two laws for this work. A fix that changes what a consumer's build DOES - a new 
     node bin/railyard.js create --dir <dir> --name <n> --url <u> --repo <r> --grant <id> --confirm  # drive coreforge
     node bin/railyard.js mcp                # the MCP face (stdio)
     node bin/railyard.js server             # the headless face (HTTP, loopback)
-    node --test tests/*.test.js             # the orchestrator battery
+    npm test                                # the battery (orchestrator + guard self-tests)
