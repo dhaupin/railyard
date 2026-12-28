@@ -4,7 +4,7 @@
   "role": "forge",
   "url": "https://monoforge.creadev.org",
   "repo": "dhaupin/monoforge",
-  "npm": null,
+  "npm": "monoforge",
   "aliases": [],
   "home": null,
   "blurb": "The stamp: new, cut, doctor, and lock, so a repo is born from proven blocks with its truth slots filled.",

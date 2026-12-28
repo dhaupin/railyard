@@ -65,8 +65,9 @@
       "memstruct",
       "gamestruct",
       "navstruct",
-      "flowforge",
-      "mycelium"
+      "mycelium",
+      "pipestruct",
+      "appstruct"
     ]
   },
   "lock": {

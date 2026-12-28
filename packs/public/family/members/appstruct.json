@@ -1,0 +1,22 @@
+{
+  "id": "appstruct",
+  "name": "Appstruct",
+  "role": "product",
+  "url": "https://appstruct.creadev.org",
+  "repo": "dhaupin/appstruct",
+  "npm": "appstruct",
+  "aliases": [],
+  "home": null,
+  "blurb": "The app layer, assembled from parts that ship on their own tags.",
+  "icon": "appstruct",
+  "order": 32,
+  "status": "Live",
+  "section": "open-source",
+  "needs": [
+    {
+      "id": "packstruct",
+      "floor": ">=1"
+    }
+  ],
+  "grants": []
+}

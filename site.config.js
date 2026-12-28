@@ -6,8 +6,8 @@
  * than hand-edited. `npm run sync` fans this file into docs/_config.yml and
  * docs/freestruct.config.yml; `npm run sync:check` refuses drift.
  *
- * railyard is docsOnly: it has no landing rig, so the web/* targets are
- * skipped and the docs are the whole surface.
+ * railyard carries both halves: `web/` is the stamped landing rig and `docs/`
+ * is the docs lane, so `docsOnly` is false and the web targets are live.
  *
  * ESM on purpose: the web lane (vite + prestruct SSR) evaluates this file, and
  * a CommonJS module cannot be inlined there. The service stays CJS through the
@@ -23,6 +23,14 @@ export default {
     'The composer over the struct family: mounts, gates, one door, three faces.',
   url: 'https://railyard.creadev.org',
   docsOnly: false,
+  // Which registries this tree publishes to; the publish lane is rendered from
+  // this set by `coreforge publish declare`. npm is the only one. refuseZero is
+  // off on purpose: a 0.x tag cut is a real cut, and the trees that live below
+  // 1.0 (railyard, mycelium, synmergia, vant) ship that way until they don't.
+  release: { publishers: ['npm'], refuseZero: false, tagTrigger: true },
+
+  // AI-crawler policy: prestruct writes dist/robots.txt from this block.
+  robots: { aeo: { aiBots: 'allow' } },
   repo: 'https://github.com/dhaupin/railyard',
   npm: 'https://www.npmjs.com/package/railyard-core',
   author: 'dhaupin',
@@ -35,6 +43,7 @@ export default {
 
   // --- docs ---------------------------------------------------------------
   // host is the Jekyll `url` (origin only); url is the full public docs URL.
+  profile: 'landing',
   docs: {
     enabled: true,
     title: 'railyard docs',
@@ -45,12 +54,32 @@ export default {
 
   // --- theme --------------------------------------------------------------
   // Protocol constants, not brand: they stay stable across rebrands.
+  layout: { kit: 'default' },
   theme: {
+    pack: 'default',
     themeKey: 'site-theme',
     schemeKey: 'site-paint-scheme',
     defaultMode: 'light',
     defaultScheme: 'petrol',
   },
+
+  // --- the web half -------------------------------------------------------
+  // 'shell': the landing rig this file stamps, and `update` keeps it current.
+  // An app with its own entry/layout/routes names 'external' plus a web.root;
+  // railyard is the shell's own shape, so it stays 'shell'.
+  web: { mode: 'shell' },
+
+  // --- build lifecycle ----------------------------------------------------
+  // The site's engine runs inside the shell. railyard declares no hooks: the
+  // build, the prerender, and the two output audits are the shell's own.
+  build: { prebuild: [], postbuild: [], check: [], verify: [] },
+
+  // --- performance budget (gzip KB) ---------------------------------------
+  // The landing shipped 93 KB of JS and 7 KB of CSS gzip at coreforge 1.11.0
+  // (the shell's own PERF reading, 2026-12-27), so these ceilings are that
+  // plus roughly 15%: enough for an engine patch, not enough for a new
+  // dependency to slip in unnoticed. Raise deliberately, with the number.
+  performance: { jsKb: 105, cssKb: 9 },
 
   // --- suite launcher -----------------------------------------------------
   // One list feeds the docs header; an empty list renders nothing.
@@ -93,6 +122,9 @@ export default {
   // host, so the header links out to them rather than pretending they are here.
   nav: [
     { label: 'Home', to: '/', end: true, group: 'site' },
+    { label: 'Why', to: '/why', group: 'site' },
+    { label: 'What', to: '/what', group: 'site' },
+    { label: 'How', to: '/how', group: 'site' },
     { label: 'Kit', to: '/kit', group: 'site' },
     { label: 'Docs', href: 'https://docs.creadev.org/railyard/', group: 'out' },
     { label: 'npm', href: 'https://www.npmjs.com/package/railyard-core', group: 'out' },
@@ -118,6 +150,36 @@ export default {
         title: 'railyard - the forge yard',
         description:
           'railyard composes coreforge (the site shell) and monoforge (the fleet factory) into one service: mint, cut, create, update, push, track, download.',
+      },
+    },
+    {
+      path: '/why',
+      priority: '0.8',
+      changefreq: 'monthly',
+      meta: {
+        title: 'Why a yard - the layer a single tree cannot see',
+        description:
+          'The forges each ship one tree well. Nothing yet answers which tree is on the current shell, what it published, and who was allowed to change it.',
+      },
+    },
+    {
+      path: '/what',
+      priority: '0.8',
+      changefreq: 'monthly',
+      meta: {
+        title: 'What the yard is - registry, roster, catalog, door, gates',
+        description:
+          'One registry, one roster, one verb catalog, one door on three faces, and the gates that stand between a request and a write.',
+      },
+    },
+    {
+      path: '/how',
+      priority: '0.8',
+      changefreq: 'monthly',
+      meta: {
+        title: 'How the yard is driven - read free, write with a grant',
+        description:
+          'One command to read the fleet, one grant to change it, and the battery that proves every refusal still refuses.',
       },
     },
     {

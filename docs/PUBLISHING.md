@@ -35,7 +35,7 @@ The registry files that DO ship are the truth surfaces the verbs answer from (`m
 
 **The verify step.** Install the served tarball into a scratch directory and run `npx railyard-core doctor`. A publish that nobody installed is a publish that nobody knows is broken. The workflow's `verify` job runs the registry half of this (version served, integrity served, provenance attested, release asset attached); the install half is the one to do by hand before the first cut, and it was done in scratch on 2026-12-13.
 
-**The 0.x law.** The family's OIDC lane refuses a 0.x: a 0.x is the manual ship lane. railyard is 0.13.0, so the first tag-driven cut is **v1.0.0** - the OSS flip is the natural moment for it. A maintainer who wants a 0.x on the registry before then publishes by hand (`npm publish --access public`, no provenance); the tag lane stays shut until 1.0.0.
+**0.x cuts like any other.** The lane refuses a 0.x only when the tree declares `release.refuseZero`, which is off, so a `v0.14.0` tag publishes exactly the way a `v1.0.0` tag will: OIDC, provenance, the release object, the verify leg. The trees that live below 1.0 (railyard at 0.13.0, mycelium, synmergia, vant) ship that way until they cross, and crossing is a version decision, not a gate. What the lane does refuse is a tag that disagrees with the packaged version, because that publishes something nobody asked for.
 
 ## What stays out
 

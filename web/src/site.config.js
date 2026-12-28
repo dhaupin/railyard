@@ -10,6 +10,18 @@ const site = {
   "description": "The composer over the struct family: mounts, gates, one door, three faces.",
   "url": "https://railyard.creadev.org",
   "docsOnly": false,
+  "release": {
+    "publishers": [
+      "npm"
+    ],
+    "refuseZero": false,
+    "tagTrigger": true
+  },
+  "robots": {
+    "aeo": {
+      "aiBots": "allow"
+    }
+  },
   "repo": "https://github.com/dhaupin/railyard",
   "npm": "https://www.npmjs.com/package/railyard-core",
   "author": "dhaupin",
@@ -23,6 +35,7 @@ const site = {
     "name": "Creadev.org",
     "url": "https://creadev.org"
   },
+  "profile": "landing",
   "docs": {
     "enabled": true,
     "title": "railyard docs",
@@ -30,11 +43,28 @@ const site = {
     "host": "https://docs.creadev.org",
     "baseurl": "/railyard"
   },
+  "layout": {
+    "kit": "default"
+  },
   "theme": {
+    "pack": "default",
     "themeKey": "site-theme",
     "schemeKey": "site-paint-scheme",
     "defaultMode": "light",
     "defaultScheme": "petrol"
+  },
+  "web": {
+    "mode": "shell"
+  },
+  "build": {
+    "prebuild": [],
+    "postbuild": [],
+    "check": [],
+    "verify": []
+  },
+  "performance": {
+    "jsKb": 105,
+    "cssKb": 9
   },
   "apps": [
     {
@@ -197,6 +227,21 @@ const site = {
       "group": "site"
     },
     {
+      "label": "Why",
+      "to": "/why",
+      "group": "site"
+    },
+    {
+      "label": "What",
+      "to": "/what",
+      "group": "site"
+    },
+    {
+      "label": "How",
+      "to": "/how",
+      "group": "site"
+    },
+    {
       "label": "Kit",
       "to": "/kit",
       "group": "site"
@@ -235,6 +280,33 @@ const site = {
       "meta": {
         "title": "railyard - the forge yard",
         "description": "railyard composes coreforge (the site shell) and monoforge (the fleet factory) into one service: mint, cut, create, update, push, track, download."
+      }
+    },
+    {
+      "path": "/why",
+      "priority": "0.8",
+      "changefreq": "monthly",
+      "meta": {
+        "title": "Why a yard - the layer a single tree cannot see",
+        "description": "The forges each ship one tree well. Nothing yet answers which tree is on the current shell, what it published, and who was allowed to change it."
+      }
+    },
+    {
+      "path": "/what",
+      "priority": "0.8",
+      "changefreq": "monthly",
+      "meta": {
+        "title": "What the yard is - registry, roster, catalog, door, gates",
+        "description": "One registry, one roster, one verb catalog, one door on three faces, and the gates that stand between a request and a write."
+      }
+    },
+    {
+      "path": "/how",
+      "priority": "0.8",
+      "changefreq": "monthly",
+      "meta": {
+        "title": "How the yard is driven - read free, write with a grant",
+        "description": "One command to read the fleet, one grant to change it, and the battery that proves every refusal still refuses."
       }
     },
     {

@@ -6,5 +6,8 @@
   },
   "env": [],
   "pins": [],
-  "clause": {}
+  "clause": {},
+  "version": {
+    "repo": "0.1.0"
+  }
 }
